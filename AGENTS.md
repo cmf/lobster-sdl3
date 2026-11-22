@@ -28,10 +28,12 @@ use these to check rendering without a person watching. Games open real windows.
   builtins match the compiler's.
 - VCS is jj (colocated git).
 
-## Lobster gotchas
+## Writing Lobster
 
-- `sin`/`cos`/`tan` take degrees.
-- No `'` inside string literals unless escaped. `union` etc. are keywords: not usable as names.
-- Unused multi-assign results warn unless named with a leading `_`.
+Read `docs/lobster_language.md` before writing Lobster code: the language in brief, the
+standard library, and common errors. Project specifics:
+
 - Struct calls go thru typed wrappers in `lib/sdl3_types.lobster` (`sdl.foo` calls the
   builtin `sdl._foo`), since builtins can't declare class types.
+- SDL functions return `bool` success and take/return `sdl.*` classes; out params come back
+  as extra return values (`let rect, ok = sdl.get_render_viewport(r)`).

@@ -43,6 +43,7 @@ JIT, put them after `--`.
 | `lib/sdl3_types.lobster` | Generated: a class per SDL struct, typed wrappers |
 | `lib/sdl3_constants.lobster` | Generated: enums, `#define`s, property and hint names |
 | `docs/sdl_bindings.md` | Generated: every function, how it maps, and what was skipped and why |
+| `docs/lobster_language.md` | The Lobster language in brief, for writing game code |
 | `game/` | Lobster code, and `shaders/` for the cube |
 | `tests/` | `bindings_test.lobster` |
 | `third_party/lobster` | Vendored Lobster: language core and `modules/` only, patched |
