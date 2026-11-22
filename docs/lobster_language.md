@@ -276,6 +276,8 @@ Builtins (no import): see `lobster-sdl3 --gen-builtins-html` for the full list.
 - Files and process: `read_file(name)` (nil on failure), `write_file(name, data)`,
   `command_line_arguments()`, `set_exit_code(n)`, `seconds_elapsed()`.
 - Data: `parse_data(typeof T, s)` parses Lobster-syntax data into a `T` (also enums by name).
+  Paths in `read_file`/`write_file` are relative to the main program's directory, and
+  `write_file` refuses absolute paths unless its 4th argument is `true`.
 
 Modules (import as needed):
 
@@ -289,6 +291,13 @@ Modules (import as needed):
   `d.get(k)` (nilable values only), `d.del(k)`.
 - `exception`: `try(): body` with `fn err, trace: handler`, `throw(v)` (built on `return from`).
 - `color`: `color` struct and `color_red` etc. Also `astar`, `quaternion`, `mat4x4`, `testing`.
+
+## More
+
+- `docs/lobster_serialization.md`: saving and loading data: Lobster text (`string` and
+  `parse_data`), JSON and FlexBuffers, Lobster binary, raw byte buffers, files.
+- `docs/lobster_threads.md`: worker threads, which share no memory and exchange copied
+  messages.
 
 ## Common errors and fixes
 

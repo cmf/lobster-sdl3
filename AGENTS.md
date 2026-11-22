@@ -31,7 +31,12 @@ use these to check rendering without a person watching. Games open real windows.
 ## Writing Lobster
 
 Read `docs/lobster_language.md` before writing Lobster code: the language in brief, the
-standard library, and common errors. Project specifics:
+standard library, and common errors. When needed, also read:
+
+- `docs/lobster_serialization.md`: save files, JSON, binary formats, byte buffers.
+- `docs/lobster_threads.md`: worker threads.
+
+Project specifics:
 
 - Struct calls go thru typed wrappers in `lib/sdl3_types.lobster` (`sdl.foo` calls the
   builtin `sdl._foo`), since builtins can't declare class types.

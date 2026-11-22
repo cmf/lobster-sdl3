@@ -44,6 +44,8 @@ JIT, put them after `--`.
 | `lib/sdl3_constants.lobster` | Generated: enums, `#define`s, property and hint names |
 | `docs/sdl_bindings.md` | Generated: every function, how it maps, and what was skipped and why |
 | `docs/lobster_language.md` | The Lobster language in brief, for writing game code |
+| `docs/lobster_serialization.md` | Saving and loading data: text, JSON, binary, byte buffers |
+| `docs/lobster_threads.md` | Worker threads |
 | `game/` | Lobster code, and `shaders/` for the cube |
 | `tests/` | `bindings_test.lobster` |
 | `third_party/lobster` | Vendored Lobster: language core and `modules/` only, patched |
