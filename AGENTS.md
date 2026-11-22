@@ -1,0 +1,37 @@
+# lobster-sdl3
+
+The Lobster language (vendored, engine off) with an SDL3 runtime: `sdl.*` builtins generated from
+SDL's headers. See README.md for the Lobster/SDL mapping.
+
+## Build, run, test
+
+```fish
+cmake --preset dev; and cmake --build --preset dev          # build/dev/lobster-sdl3 (JIT)
+cmake --preset release; and cmake --build --preset release  # build/release/<game> (native)
+./build/dev/lobster-sdl3 tests/bindings_test.lobster       # must print "all passed"
+./build/dev/lobster-sdl3 game/snake.lobster -- --frames 60 --shot /tmp/s.bmp
+cd game; ../build/dev/lobster-sdl3 gpu_cube.lobster -- --frames 25 --shot /tmp/c.bmp
+```
+
+`--frames N` quits after N frames, `--shot f.bmp` saves the last one and prints pixel colors:
+use these to check rendering without a person watching. Games open real windows.
+
+## Rules
+
+- Generated, never edit by hand: `runtime/sdl_generated.cpp`, `lib/sdl3_types.lobster`,
+  `lib/sdl3_constants.lobster`, `docs/sdl_bindings.md`. Change `scripts/gen_sdl_bindings.py`
+  (special cases are tables at its top), then run `python3 -I scripts/gen_sdl_bindings.py`.
+- Hand-written builtins go in `runtime/sdl_manual.cpp`; the generator skips those names.
+- `third_party/` is vendored: update it only with `scripts/vendor-lobster.sh` /
+  `scripts/vendor-sdl.sh`. Changes to Lobster go in `patches/lobster/` as a patch.
+- After a change to builtins, rebuild both presets: the release binaries check that their
+  builtins match the compiler's.
+- VCS is jj (colocated git).
+
+## Lobster gotchas
+
+- `sin`/`cos`/`tan` take degrees.
+- No `'` inside string literals unless escaped. `union` etc. are keywords: not usable as names.
+- Unused multi-assign results warn unless named with a leading `_`.
+- Struct calls go thru typed wrappers in `lib/sdl3_types.lobster` (`sdl.foo` calls the
+  builtin `sdl._foo`), since builtins can't declare class types.
