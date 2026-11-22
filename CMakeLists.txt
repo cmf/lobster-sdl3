@@ -73,6 +73,27 @@ endfunction()
 set(RUNTIME_SRCS
     runtime/engine.cpp runtime/sdl_handles.cpp runtime/sdl_manual.cpp runtime/sdl_generated.cpp)
 
+# Optional tooling. Neither the ImGui sources nor the im.* registrations enter a game-only build.
+option(LOBSTER_IMGUI "Build the SDL GPU Dear ImGui inspector" OFF)
+if(LOBSTER_IMGUI)
+    set(IMGUI_DIR "${CMAKE_SOURCE_DIR}/third_party/imgui")
+    add_library(game_imgui STATIC
+        ${IMGUI_DIR}/imgui.cpp ${IMGUI_DIR}/imgui_draw.cpp
+        ${IMGUI_DIR}/imgui_tables.cpp ${IMGUI_DIR}/imgui_widgets.cpp
+        ${IMGUI_DIR}/backends/imgui_impl_sdl3.cpp ${IMGUI_DIR}/backends/imgui_impl_sdlgpu3.cpp)
+    target_include_directories(game_imgui PUBLIC ${IMGUI_DIR})
+    target_link_libraries(game_imgui PUBLIC SDL3::SDL3-static)
+    target_compile_definitions(game_imgui INTERFACE LOBSTER_IMGUI=1)
+    list(APPEND RUNTIME_SRCS runtime/imgui_backend.cpp runtime/imgui_inspector.cpp)
+    set(SDL_RUNTIME_LIB game_imgui) # Carries SDL3 transitively.
+    set(TOOLING_VARIANT on)
+else()
+    set(SDL_RUNTIME_LIB SDL3::SDL3-static)
+    set(TOOLING_VARIANT off)
+endif()
+set(CUBE_TOOLS "${CMAKE_SOURCE_DIR}/tooling/${TOOLING_VARIANT}/cube_tools.lobster")
+configure_file("${CUBE_TOOLS}" "${CMAKE_BINARY_DIR}/modules/cube_tools.lobster" COPYONLY)
+
 # Puts the Lobster modules and our lib/ next to the executable, where the compiler looks
 # for imports: it searches modules/ relative to the exe's directory.
 function(stage_lobster_files target)
@@ -88,7 +109,7 @@ endfunction()
 # Dev: the full compiler with our builtins, JIT-runs .lobster files, and does --cpp-out.
 add_lobster_core(lobster_core_jit ON)
 add_executable(lobster-sdl3 "${LOBSTER}/dev/src/main.cpp" ${RUNTIME_SRCS})
-target_link_libraries(lobster-sdl3 PRIVATE lobster_core_jit SDL3::SDL3-static)
+target_link_libraries(lobster-sdl3 PRIVATE lobster_core_jit ${SDL_RUNTIME_LIB})
 stage_lobster_files(lobster-sdl3)
 
 # Release: each of GAME_MAINS translated to C++ by the lobster-sdl3 built above, then compiled
@@ -99,7 +120,7 @@ if(BUILD_GAME_AOT)
     set_property(TARGET lobster_core_aot PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
     # The runtime once, shared by all games.
     add_library(sdl_runtime_aot STATIC ${RUNTIME_SRCS})
-    target_link_libraries(sdl_runtime_aot PUBLIC lobster_core_aot SDL3::SDL3-static)
+    target_link_libraries(sdl_runtime_aot PUBLIC lobster_core_aot ${SDL_RUNTIME_LIB})
     file(GLOB_RECURSE GAME_LOBSTER_DEPS CONFIGURE_DEPENDS
         "${CMAKE_SOURCE_DIR}/game/*.lobster" "${CMAKE_SOURCE_DIR}/lib/*.lobster")
     foreach(GAME_MAIN ${GAME_MAINS})
@@ -108,7 +129,7 @@ if(BUILD_GAME_AOT)
         add_custom_command(
             OUTPUT "${GAME_CPP}"
             COMMAND lobster-sdl3 --silent --cpp-out "${GAME_CPP}" "${GAME_MAIN}"
-            DEPENDS ${GAME_LOBSTER_DEPS} lobster-sdl3
+            DEPENDS ${GAME_LOBSTER_DEPS} "${CMAKE_BINARY_DIR}/modules/cube_tools.lobster" lobster-sdl3
             COMMENT "Lobster -> C++: ${GAME_MAIN}"
             VERBATIM)
         add_executable(${GAME_NAME} "${GAME_CPP}")

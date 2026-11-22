@@ -23,7 +23,10 @@ use these to check rendering without a person watching. Games open real windows.
   (special cases are tables at its top), then run `python3 -I scripts/gen_sdl_bindings.py`.
 - Hand-written builtins go in `runtime/sdl_manual.cpp`; the generator skips those names.
 - `third_party/` is vendored: update it only with `scripts/vendor-lobster.sh` /
-  `scripts/vendor-sdl.sh`. Changes to Lobster go in `patches/lobster/` as a patch.
+  `scripts/vendor-sdl.sh` / `scripts/vendor-imgui.sh`. Changes to Lobster go in `patches/lobster/` as a patch.
+- Optional `im.*` tooling lives in `runtime/imgui_*.cpp`. The `dev` preset enables
+  `LOBSTER_IMGUI`; `release` disables it. Keep game-only builds free of ImGui imports:
+  see `tooling/{on,off}/cube_tools.lobster` for build-selected modules.
 - After a change to builtins, rebuild both presets: the release binaries check that their
   builtins match the compiler's.
 - VCS is jj (colocated git).

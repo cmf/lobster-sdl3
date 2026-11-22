@@ -2740,14 +2740,6 @@ BUILTIN(destroy_environment, "env", "R:environment?", "",
     MarkDead(env);
 }
 
-BUILTIN(destroy_gpu_device, "device", "R:gpudevice?", "",
-    "Destroys a GPU context previously returned by sdl.create_gpu_device.\ndevice: a GPU Context to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyGPUDevice")
-(VM &vm, LResource * device) {
-    (void)vm;
-    SDL_DestroyGPUDevice((SDL_GPUDevice *)HP(device));
-    MarkDead(device);
-}
-
 BUILTIN(destroy_gpu_render_state, "state", "R:gpurenderstate?", "",
     "Destroy custom GPU render state.\nstate: the state to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyGPURenderState")
 (VM &vm, LResource * state) {
@@ -2840,14 +2832,6 @@ BUILTIN(destroy_tray, "tray", "R:tray?", "",
     (void)vm;
     SDL_DestroyTray((SDL_Tray *)HP(tray));
     MarkDead(tray);
-}
-
-BUILTIN(destroy_window, "window", "R:window?", "",
-    "Destroy a window.\nwindow: the window to destroy.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyWindow")
-(VM &vm, LResource * window) {
-    (void)vm;
-    SDL_DestroyWindow((SDL_Window *)HP(window));
-    MarkDead(window);
 }
 
 BUILTIN(destroy_window_surface, "window", "R:window?", "B",

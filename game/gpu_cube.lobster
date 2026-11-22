@@ -1,16 +1,16 @@
 // A port of SDL3's test/testgpu_spinning_cube.c to Lobster: a spinning colored cube drawn with
 // the SDL GPU API (Metal on macOS, Vulkan or D3D12 elsewhere).
 //
-// Left out from the C version: multiple windows (SDLTest_CommonInit), and the 2D sprite overlay,
-// which the C file itself says is only there to demo the 2D renderer on top of the GPU API.
-// Kept: the vertex buffer upload, depth buffer, optional MSAA (--msaa) with a resolve texture
-// blitted to the swapchain, and the shaders, which are the C test's own (game/shaders).
+// The cube uses SDL's original shaders and optional MSAA (--msaa). The imported cube_tools
+// module is selected at build time: either an interactive overlay or no-op hooks.
+// In Cube controls, toggle paused, edit speed (0 to 5), or expand background to edit RGB (0 to 1).
 //
-//   ./build/dev/lobster-sdl3 game/gpu_cube.lobster [-- --msaa] [--frames N] [--shot file.bmp]
+// From game/: ../build/dev/lobster-sdl3 gpu_cube.lobster [-- [--msaa] [--frames N] [--shot file.bmp]]
 
 import std
 import vec
 import sdl3
+import cube_tools
 
 // --- Matrices, column-major like the C version ---
 
@@ -160,6 +160,7 @@ let msaa_ok = msaa and sdl.gpu_texture_supports_sample_count(device, swapchain_f
                                                              sdl.GPU_SAMPLECOUNT_4)
 let sample_count = if msaa_ok: sdl.GPU_SAMPLECOUNT_4 else: sdl.GPU_SAMPLECOUNT_1
 sdl.log("sample count: {if sample_count == sdl.GPU_SAMPLECOUNT_4: 4 else: 1}")
+cube_tools.init(window, device, swapchain_format)
 
 // The graphics pipeline.
 let pipeline = sdl.ok(sdl.create_gpu_graphics_pipeline(device, sdl.GPUGraphicsPipelineCreateInfo {
@@ -193,10 +194,16 @@ def create_target(w:int, h:int, format:int, samples:int, usage:int):
         type: sdl.GPU_TEXTURETYPE_2D, format: format, usage: usage, width: w, height: h,
         layer_count_or_depth: 1, num_levels: 1, sample_count: samples }), "texture")
 
+class cube_controls:
+    paused = false
+    speed = 1.0
+    background = float3_0
+
 class window_state:
-    angle_x = 0
-    angle_y = 0
-    angle_z = 0
+    angle_x = 0.0
+    angle_y = 0.0
+    angle_z = 0.0
+    controls = cube_controls {}
     tex_depth:resource<gputexture>? = nil
     tex_msaa:resource<gputexture>? = nil
     tex_resolve:resource<gputexture>? = nil
@@ -215,16 +222,21 @@ def render():
         sdl.cancel_gpu_command_buffer(cmd)
         return
 
+    cube_tools.update("Cube controls", ws.controls)
+    let speed = clamp(ws.controls.speed, 0.0, 5.0)
+    let background = clamp(ws.controls.background, float3_0, float3_1)
+
     // Some Euler angle rotation, then pull the camera back from the cube.
-    var modelview = rotate_matrix(float(ws.angle_x), 1.0, 0.0, 0.0)
-    modelview = multiply_matrix(rotate_matrix(float(ws.angle_y), 0.0, 1.0, 0.0), modelview)
-    modelview = multiply_matrix(rotate_matrix(float(ws.angle_z), 0.0, 1.0, 0.0), modelview)
+    var modelview = rotate_matrix(ws.angle_x, 1.0, 0.0, 0.0)
+    modelview = multiply_matrix(rotate_matrix(ws.angle_y, 0.0, 1.0, 0.0), modelview)
+    modelview = multiply_matrix(rotate_matrix(ws.angle_z, 0.0, 1.0, 0.0), modelview)
     modelview[14] -= 2.5
     let final = multiply_matrix(perspective_matrix(45.0, float(dw) / float(dh), 0.01, 100.0),
                                 modelview)
-    ws.angle_x = (ws.angle_x + 3) % 360
-    ws.angle_y = (ws.angle_y + 2) % 360
-    ws.angle_z = (ws.angle_z + 1) % 360
+    if not ws.controls.paused:
+        ws.angle_x = (ws.angle_x + 3.0 * speed) % 360.0
+        ws.angle_y = (ws.angle_y + 2.0 * speed) % 360.0
+        ws.angle_z = (ws.angle_z + speed) % 360.0
 
     // Resize the depth (and MSAA) textures if the window size changed.
     if ws.prev_w != dw or ws.prev_h != dh:
@@ -239,7 +251,8 @@ def render():
         ws.prev_h = dh
 
     let color_target = sdl.GPUColorTargetInfo {
-        clear_color: sdl.FColor { a: 1.0 }, load_op: sdl.GPU_LOADOP_CLEAR }
+        clear_color: sdl.FColor { r: background.x, g: background.y, b: background.z, a: 1.0 },
+        load_op: sdl.GPU_LOADOP_CLEAR }
     if ws.tex_msaa:
         color_target.store_op = sdl.GPU_STOREOP_RESOLVE
         color_target.texture = ws.tex_msaa
@@ -267,6 +280,9 @@ def render():
             source: sdl.GPUBlitRegion { texture: ws.tex_resolve, w: dw, h: dh },
             destination: sdl.GPUBlitRegion { texture: swapchain, w: dw, h: dh },
             load_op: sdl.GPU_LOADOP_DONT_CARE, filter: sdl.GPU_FILTER_LINEAR })
+
+    // The overlay, when enabled, loads the single-sample swapchain contents.
+    cube_tools.render(cmd, swapchain)
 
     // For automated runs: copy the frame back and save it.
     var download:resource<gputransferbuffer>? = nil
@@ -308,7 +324,8 @@ while not done:
         let ev = sdl.poll_event()
         if not ev: break
         if ev == sdl.EVENT_QUIT: done = true
-        if ev == sdl.EVENT_KEY_DOWN and sdl.event_key().key == sdl.K_ESCAPE: done = true
+        if ev == sdl.EVENT_KEY_DOWN and sdl.event_key().key == sdl.K_ESCAPE:
+            if not cube_tools.wants_keyboard(): done = true
     if not done:
         render()
         if frames_left > 0:
@@ -318,4 +335,5 @@ while not done:
 let now = sdl.get_ticks()
 if now > then:
     sdl.log("{frames * 1000.0 / (now - then)} frames per second")
+cube_tools.shutdown()
 sdl.release_window_from_gpu_device(device, window)

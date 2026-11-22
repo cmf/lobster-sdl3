@@ -2,7 +2,7 @@
 
 The [Lobster](https://github.com/aardappel/lobster) language with its own runtime: SDL3,
 exposed close to the C API, instead of Lobster's built-in OpenGL engine. The bindings are
-generated from SDL's headers: 933 functions, 63 structs, every enum and constant.
+generated from SDL's headers, with hand-written bindings for events and resource lifetimes.
 
 Samples, ported from SDL:
 
@@ -30,6 +30,49 @@ cmake --preset release; and cmake --build --preset release
 
 Automated runs: `--frames N` quits after N frames, `--shot file.bmp` saves the last one. For the
 JIT, put them after `--`.
+
+## Live inspector (GPU cube)
+
+Run the cube from `game/` with the `dev` preset to inspect and edit its live state. The
+inspector uses Dear ImGui with `imgui_impl_sdl3` for input and `imgui_impl_sdlgpu3` for
+drawing. It uses the game's SDL window, GPU device and command buffer; there is no OpenGL
+context or second event loop. Snake uses SDL's 2D renderer and does not draw this overlay.
+
+`LOBSTER_IMGUI` is a CMake option: **on in `dev`, off in `release`**. To keep the inspector
+in a native build, configure with `cmake --preset release -DLOBSTER_IMGUI=ON`, then
+`cmake --build --preset release`. Reconfigure with the plain release preset to remove it.
+When off, CMake does not compile or link ImGui or register the `im.*` builtins. The cube
+imports a no-op `cube_tools` module instead. Use the same module-boundary pattern for tools
+in your own games: an unexecuted branch still has to type-check.
+
+For a complete frame, see [`tooling/on/cube_tools.lobster`](tooling/on/cube_tools.lobster)
+and [`game/gpu_cube.lobster`](game/gpu_cube.lobster). Forward input by polling through
+`sdl.poll_event()` as usual. Prepare the UI draw data **outside** a render pass; draw it
+in a single-sample color pass with `GPU_LOADOP_LOAD` after the scene (and any MSAA resolve).
+Shut the inspector down before releasing its SDL window or GPU device.
+
+Inside an ImGui window:
+
+- `im.edit_anything(object, "Settings")` discovers fields from the live object's type.
+  Numbers, booleans and enums can be edited in place, including inside nested objects,
+  structs and vectors. It does not resize vectors or replace references in fields: the
+  running game can still be using them. To edit a string, assign the returned value.
+- `im.show_vars()` inspects globals stored in the VM. Compiler-eliminated variables and
+  locals are not available here. Constants are read-only.
+- `im.text(message)` and `im.button(label)` let you add custom controls alongside fields.
+- For an editor palette, `im.type_subclasses(typeof Actor)` returns descendant names from
+  program metadata, not live instances or factories. It does not need an open window.
+
+Always end a window, even if `im.window_begin(title)` returns false. SDL events still go to
+both ImGui and the game; use `im.wants_keyboard()` and `im.wants_mouse()` to suppress game
+shortcuts and clicks while the UI has focus.
+
+Tooling checks:
+
+```fish
+./build/dev/lobster-sdl3 tests/imgui_type_subclasses_test.lobster
+python3 tests/imgui_gpu_smoke.py --msaa     # macOS desktop + LLDB; edits a field via SDL input
+```
 
 ## Layout
 
@@ -109,6 +152,7 @@ The JIT and the release build always see the same builtins, since both get them 
 ```fish
 scripts/vendor-lobster.sh ~/dev/lobster          # copies the core, reapplies patches/
 scripts/vendor-sdl.sh 3.4.20 <sha256>             # from the SDL release page
+scripts/vendor-imgui.sh                          # pinned Dear ImGui core + SDL3 GPU backends
 python3 -I scripts/gen_sdl_bindings.py
 ```
 

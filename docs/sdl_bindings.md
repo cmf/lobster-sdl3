@@ -1,6 +1,6 @@
 # SDL3 bindings
 
-Generated from SDL 3.4.20 by `scripts/gen_sdl_bindings.py`. 933 functions bound, 337 skipped, 63 structs, 39 handle types.
+Generated from SDL 3.4.20 by `scripts/gen_sdl_bindings.py`. 931 functions bound, 339 skipped, 63 structs, 39 handle types.
 
 ## Skipped
 
@@ -29,6 +29,8 @@ Generated from SDL 3.4.20 by `scripts/gen_sdl_bindings.py`. 933 functions bound,
 | `SDL_CreateSurfaceFrom` | parameter `void * pixels` |
 | `SDL_CreateThreadRuntime` | not useful from Lobster, or bound by hand |
 | `SDL_CreateThreadWithPropertiesRuntime` | not useful from Lobster, or bound by hand |
+| `SDL_DestroyGPUDevice` | written by hand in runtime/sdl_manual.cpp |
+| `SDL_DestroyWindow` | written by hand in runtime/sdl_manual.cpp |
 | `SDL_DetachThread` | not useful from Lobster, or bound by hand |
 | `SDL_EGL_GetCurrentConfig` | not useful from Lobster, or bound by hand |
 | `SDL_EGL_GetCurrentDisplay` | not useful from Lobster, or bound by hand |
@@ -1668,14 +1670,6 @@ Destroy a set of environment variables.
 
 [SDL_DestroyEnvironment on the SDL wiki](https://wiki.libsdl.org/SDL3/SDL_DestroyEnvironment)
 
-### `sdl.destroy_gpu_device`
-
-`SDL_DestroyGPUDevice(resource<gpudevice>? device)`
-
-Destroys a GPU context previously returned by sdl.create_gpu_device.
-
-[SDL_DestroyGPUDevice on the SDL wiki](https://wiki.libsdl.org/SDL3/SDL_DestroyGPUDevice)
-
 ### `sdl.destroy_gpu_render_state`
 
 `SDL_DestroyGPURenderState(resource<gpurenderstate>? state)`
@@ -1791,17 +1785,6 @@ Destroys a tray object.
 This also destroys all associated menus and entries.
 
 [SDL_DestroyTray on the SDL wiki](https://wiki.libsdl.org/SDL3/SDL_DestroyTray)
-
-### `sdl.destroy_window`
-
-`SDL_DestroyWindow(resource<window>? window)`
-
-Destroy a window.
-
-Any child windows owned by the window will be recursively destroyed as well.
-Note that on some platforms, the visible window may not actually be removed from the screen until the SDL event loop is pumped again, even though the sdl.Window is no longer valid after this call.
-
-[SDL_DestroyWindow on the SDL wiki](https://wiki.libsdl.org/SDL3/SDL_DestroyWindow)
 
 ### `sdl.destroy_window_surface`
 

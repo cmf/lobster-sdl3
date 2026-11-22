@@ -38,11 +38,7 @@ struct Handle : Resource {
     vector<LResource *> deps;
     VM *vm = nullptr;
 
-    ~Handle() override {
-        if (p && owned && destroy && !(dies_with_owner && OwnerDead())) destroy(*this);
-        p = nullptr;
-        for (auto d : deps) d->Dec(*vm);
-    }
+    ~Handle() override;
 
     bool OwnerDead() const;
     void *OwnerPtr() const;
@@ -97,5 +93,16 @@ LVector *NewResourceVec(VM &vm, iint n);
 // The event the last sdl.poll_event / sdl.wait_event returned, which the generated
 // sdl.event_key(into) etc. read, like event.key in C.
 extern SDL_Event g_event;
+
+// Hooks for ImGui. Events still go to the Lobster caller. Teardown must run
+// before destroying either SDL object that the backend uses.
+#ifdef LOBSTER_IMGUI
+void ImGuiRequireFrame(VM &vm);
+void ImGuiProcessEvent(const SDL_Event &event);
+void ImGuiBeforeDestroy(void *object);
+#else
+inline void ImGuiProcessEvent(const SDL_Event &) {}
+inline void ImGuiBeforeDestroy(void *) {}
+#endif
 
 }  // namespace sdlrt

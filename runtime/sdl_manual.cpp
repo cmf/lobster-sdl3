@@ -49,12 +49,16 @@ BUILTIN(poll_event, "", "", "I",
     "SDL_PollEvent: the type of the next event (sdl.EVENT_*), 0 when there is none."
     " Read it with the sdl.event_* function for its type, like event.key in C.")
 (VM &) {
-    return SDL_PollEvent(&g_event) ? (iint)g_event.type : 0;
+    if (!SDL_PollEvent(&g_event)) return (iint)0;
+    ImGuiProcessEvent(g_event);
+    return (iint)g_event.type;
 }
 
 BUILTIN(wait_event_timeout, "ms", "I", "I", "SDL_WaitEventTimeout: like sdl.poll_event")
 (VM &, iint ms) {
-    return SDL_WaitEventTimeout(&g_event, (Sint32)ms) ? (iint)g_event.type : 0;
+    if (!SDL_WaitEventTimeout(&g_event, (Sint32)ms)) return (iint)0;
+    ImGuiProcessEvent(g_event);
+    return (iint)g_event.type;
 }
 
 BUILTIN(event_type, "", "", "I", "event.type")
@@ -136,6 +140,22 @@ BUILTIN(load_file, "file", "S", "S?", "SDL_LoadFile: the contents, nil on failur
 }
 
 // --- Handles ---
+
+BUILTIN(destroy_window, "window", "R:window?", "", "Destroy a window. Main thread only.")
+(VM &, LResource *window) {
+    auto p = (SDL_Window *)HP(window);
+    ImGuiBeforeDestroy(p);
+    SDL_DestroyWindow(p);
+    MarkDead(window);
+}
+
+BUILTIN(destroy_gpu_device, "device", "R:gpudevice?", "", "Destroy a GPU device.")
+(VM &, LResource *device) {
+    auto p = (SDL_GPUDevice *)HP(device);
+    ImGuiBeforeDestroy(p);
+    SDL_DestroyGPUDevice(p);
+    MarkDead(device);
+}
 
 BUILTIN(is_alive, "handle", "A", "B",
     "whether a resource from sdl still refers to a live SDL object (not destroyed explicitly)")

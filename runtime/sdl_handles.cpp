@@ -6,6 +6,15 @@ namespace sdlrt {
 
 SDL_Event g_event;
 
+Handle::~Handle() {
+    if (p && owned && destroy && !(dies_with_owner && OwnerDead())) {
+        ImGuiBeforeDestroy(p);
+        destroy(*this);
+    }
+    p = nullptr;
+    for (auto d : deps) d->Dec(*vm);
+}
+
 LResource *NewHandle(VM &vm, const ResourceType *rt, void *p, bool owned,
                      void (*destroy)(Handle &), const ResourceType *owner_type,
                      bool dies_with_owner, std::initializer_list<LResource *> args) {

@@ -10,6 +10,10 @@ using namespace lobster;
 
 extern BuiltinGroup sdl_generated_builtins;
 extern BuiltinGroup sdl_manual_builtins;
+#ifdef LOBSTER_IMGUI
+extern BuiltinGroup imgui_backend_builtins;
+extern BuiltinGroup imgui_inspector_builtins;
+#endif
 
 namespace lobster {
 
@@ -17,6 +21,10 @@ FileLoader EnginePreInit(NativeRegistry &nfr) {
     // Both groups share the sdl namespace, so a manual builtin can't reuse a generated name.
     RegisterBuiltin(nfr, "sdl", "sdl", sdl_generated_builtins);
     RegisterBuiltin(nfr, "sdl", "sdl_manual", sdl_manual_builtins);
+#ifdef LOBSTER_IMGUI
+    RegisterBuiltin(nfr, "im", "imgui_backend", imgui_backend_builtins);
+    RegisterBuiltin(nfr, "im", "imgui_inspector", imgui_inspector_builtins);
+#endif
     nfr.DoneRegistering();
     return DefaultLoadFile;
 }
