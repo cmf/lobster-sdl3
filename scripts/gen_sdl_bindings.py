@@ -183,6 +183,13 @@ class Model:
                                                     f["type"].get("desugaredQualType", "")))
                               for f in n.get("inner", []) if f["kind"] == "FieldDecl"]
                     self.records[name] = (n.get("tagUsed"), fields)
+                    for x in n.get("inner", []):
+                        if x["kind"] == "FullComment":
+                            self.comments[name] = x
+                        elif x["kind"] == "FieldDecl":
+                            fc = [y for y in x.get("inner", []) if y["kind"] == "FullComment"]
+                            if fc:
+                                self.comments[f"{name}.{x.get('name')}"] = fc[0]
                     self.opaque.discard(name)
                 elif name not in self.records:
                     self.opaque.add(name)
@@ -211,6 +218,9 @@ class Model:
                 variadic = n.get("variadic", False)
                 if not variadic:
                     self.funcs[name] = (CType(ret, ""), ps)
+                fc = [x for x in n.get("inner", []) if x["kind"] == "FullComment"]
+                if fc:
+                    self.comments[name] = fc[0]
 
     def resolve(self, t):
         """Strips typedefs down to a canonical type string."""
@@ -249,6 +259,128 @@ def handle_rt(sdl_name):
     return re.sub(r"[^a-z]", "", sdl_name[4:].lower())
 
 
+# --- Docs, from the doc comment clang parsed out of the header ---
+
+def _text(n):
+    """The text of a comment node, with SDL's line wrapping undone."""
+    parts = []
+    for c in n.get("inner", []):
+        k = c["kind"]
+        if k == "TextComment":
+            # One per source line, except clang also splits at a `<`; a line's own leading
+            # space separates it from the one before.
+            parts.append(c["text"])
+        elif k == "InlineCommandComment":
+            # \threadsafety etc. inline: keep as a label.
+            parts.append(" " + c["name"] + ":")
+        else:
+            parts.append(" " + _text(c))
+    return re.sub(r"\s+", " ", "".join(parts)).strip()
+
+
+KNOWN_FUNCS = set()  # Every exported SDL function, filled in by main().
+
+
+def lobsterize(text):
+    """C names in SDL's prose to the Lobster ones, so the docs match what you call."""
+    text = re.sub(r"\bSDL_([A-Z][A-Za-z0-9_]*)\(\)", lambda m: f"sdl.{snake('SDL_' + m.group(1))}()", text)
+    # A function named without its (): SDL_Init -> sdl.init.
+    text = re.sub(r"\bSDL_([A-Z][A-Za-z0-9_]*)\b(?!\()",
+                  lambda m: f"sdl.{snake('SDL_' + m.group(1))}" if "SDL_" + m.group(1) in KNOWN_FUNCS
+                  else m.group(0), text)
+    # A struct name: SDL_FRect -> sdl.FRect (mixed case, unlike a constant).
+    text = re.sub(r"\bSDL_([A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*)\b(?!\()",
+                  lambda m: f"sdl.{m.group(1)}", text)
+    text = re.sub(r"\bSDL_([A-Z][A-Z0-9_]+)\b", lambda m: f"sdl.{m.group(1)}", text)
+    text = re.sub(r"\bSDLK_(\w+)\b", lambda m: f"sdl.K_{m.group(1)}", text)
+    text = re.sub(r"\bNULL\b", "nil", text)
+    return text
+
+
+@dataclass
+class FuncDoc:
+    summary: str = ""          # The first paragraph.
+    details: list = field(default_factory=list)   # The other paragraphs.
+    params: dict = field(default_factory=dict)    # name -> description
+    returns: str = ""
+    threadsafety: str = ""
+    since: str = ""
+    see_also: list = field(default_factory=list)
+
+
+def parse_doc(fc):
+    d = FuncDoc()
+    if not fc:
+        return d
+    pending_inline = None
+    for c in fc.get("inner", []):
+        k = c["kind"]
+        if k == "ParagraphComment":
+            inl = [x for x in c.get("inner", []) if x["kind"] == "InlineCommandComment"]
+            t = _text(c)
+            if inl and inl[0]["name"] == "threadsafety":
+                d.threadsafety = t.split(":", 1)[1].strip() if ":" in t else t
+            elif t:
+                if d.summary:
+                    d.details.append(t)
+                else:
+                    d.summary = t
+        elif k == "ParamCommandComment":
+            name = c.get("param") or c.get("paramName") or ""
+            d.params[name] = _text(c)
+        elif k == "BlockCommandComment":
+            nm = c.get("name")
+            t = _text(c)
+            if nm in ("returns", "return"):
+                d.returns = t
+            elif nm == "since":
+                d.since = t
+            elif nm == "sa":
+                d.see_also.append(t)
+    return d
+
+
+def doc_text(fname, d: FuncDoc, args, outs_count, param_names):
+    """One builtin's help: SDL's summary, its arguments, what it returns, in plain text.
+
+    `args` are the Lobster argument names, `param_names` all the C parameter names (out
+    parameters show up as return values)."""
+    lines = []
+    if d.summary:
+        lines.append(lobsterize(d.summary))
+    arg_docs = [(a, d.params[a]) for a in args if a in d.params]
+    for a, t in arg_docs:
+        lines.append(f"{a}: {lobsterize(t)}")
+    # Out parameters are return values here, ahead of the C return value.
+    def out_doc(t):
+        t = re.sub(r"^(a |an )?pointer (that will be |to be )?filled( in)? with (the |a )?", "", t,
+                   flags=re.I)
+        t = re.sub(r"^(a |an )?pointer to (the |a )?", "", t, flags=re.I)
+        t = re.sub(r",? (and )?(it )?(may|can) be nil( if [^.]*)?\.?$", ".", t)
+        t = lobsterize(t)
+        t = re.sub(r",? or nil (to ignore|if you don't care)[^.;]*", "", t)
+        t = re.sub(r"^(an? )?sdl\.\w+ (structure )?(to be |that will be )?filled (in )?with ",
+                   "", t)
+        return t.rstrip(". ") + "."
+    outs = [p for p in param_names if p not in args and p in d.params]
+    rets = [f"{p}: {out_doc(d.params[p])}" for p in outs]
+    if d.returns:
+        r = lobsterize(d.returns)
+        rets.append(r if not outs else f"{'ok' if d.returns.startswith('true') else 'result'}: {r}")
+    if len(rets) == 1:
+        lines.append("Returns " + rets[0])
+    elif rets:
+        lines.append("Returns, in order:\n  " + "\n  ".join(rets))
+    if d.threadsafety and "main thread" in d.threadsafety:
+        lines.append("Main thread only.")
+    lines.append(f"SDL docs: https://wiki.libsdl.org/SDL3/{fname}")
+    return "\n".join(lines)
+
+
+def c_escape(t):
+    return t.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
 class Gen:
     def __init__(self, m: Model):
         self.m = m
@@ -278,6 +410,8 @@ class Gen:
         # Lobster wrappers for builtins that take or return SDL structs: the builtin is
         # sdl._name, untyped; the wrapper sdl.name gives it a typed signature.
         self.wrappers = []
+        # sdl name -> (C signature, FuncDoc, help text), for the docs and wrappers.
+        self.docs = {}
 
     # -- type classification --
 
@@ -691,7 +825,7 @@ class Gen:
                     ps_l.append(lobster_ident(a[0]))
             call_l = [f"typeof {t[1][4:]}" for t in typeid_args] + \
                 [lobster_ident(a[0]) for a in args]
-            self.wrappers.append(f"def {lname}({', '.join(ps_l)}): return _{lname}({', '.join(call_l)})")
+            self.wrappers.append((lname, f"def {lname}({', '.join(ps_l)}): return _{lname}({', '.join(call_l)})"))
         sig_args = ["VM &vm"]
         n_outs = max(0, len(all_rets) - 1)
         for k in range(n_outs):
@@ -701,8 +835,12 @@ class Gen:
         doc = f"{fname}({', '.join(a[3] + ' ' + a[0] for a in args)})"
         if all_rets:
             doc += " -> " + ", ".join(r[3] for r in all_rets)
+        fdoc = parse_doc(self.m.comments.get(fname))
+        help_text = doc_text(fname, fdoc, [a[0] for a in args], len(outs),
+                             [re.sub(r"\W", "", p[0]) for p in ps])
+        self.docs[lname] = (doc, fdoc, help_text)
         lines = [f'BUILTIN({bname}, "{ids}", "{tids}", "{rids}",',
-                 f'    "{doc}")',
+                 f'    "{c_escape(help_text)}")',
                  f"({', '.join(sig_args)}) {{",
                  "    (void)vm;"] + [f"    (void){t[0]};" for t in typeid_args]
         if any("arena" in p for p in pre):
@@ -725,7 +863,12 @@ class Gen:
     def gen_struct(self, sname):
         kind, fields = self.m.records[sname]
         cls = self.lob_class(sname)
-        lob = [f"class {sname[4:]}:"]
+        sdoc = parse_doc(self.m.comments.get(sname))
+        lob = []
+        if sdoc.summary:
+            lob += ["// " + lobsterize(sdoc.summary)]
+        lob += [f"// SDL docs: https://wiki.libsdl.org/SDL3/{sname}", f"class {sname[4:]}:"]
+        header_lines = len(lob)
         frm = [f"void From_{sname}(VM &vm, Arena &arena, RefObj *ref, {sname} &c) {{",
                f'    auto o = CheckObj(vm, ref, "{cls}");',
                "    (void)arena;",
@@ -841,8 +984,17 @@ class Gen:
                           f"v->Push(vm, Value(({'iint' if sk == 'int' else 'double'})c.{fname}[i])); "
                           f"SetRefSlot(vm, o, {slot}, v); }}")
                 slot += 1
-        if len(lob) == 1:
+        if len(lob) == header_lines:
             lob.append("    _unused:int = 0")
+        # Each field's own doc, as a comment after it.
+        for i, l in enumerate(lob[header_lines:], header_lines):
+            fm = re.match(r"    (\w+):", l)
+            if not fm:
+                continue
+            fname_c = fm.group(1).rstrip("_")
+            fd = parse_doc(self.m.comments.get(f"{sname}.{fname_c}"))
+            if fd.summary:
+                lob[i] = f"{l}  // {lobsterize(fd.summary)}"
         frm.append("}")
         to.append("    return o;")
         to.append("}")
@@ -983,6 +1135,7 @@ def main():
     ast = run_clang()
     exported = exported_functions()
     m = Model(ast, exported)
+    KNOWN_FUNCS.update(exported)
     enum_values(m)
     g = Gen(m)
     funcs_cpp = []
@@ -1079,7 +1232,10 @@ def main():
              "", "namespace sdl", ""]
     types += [c + "\n" for c in lob_classes]
     types += ["// Typed wrappers for the builtins that take or return the classes above.", ""]
-    types += g.wrappers
+    for lname, line in g.wrappers:
+        # The `//` lines above a def are its docs for the language server, as for any function.
+        types += ["// " + l for l in g.docs[lname][2].split("\n")]
+        types += [line, ""]
     (ROOT / "lib/sdl3_types.lobster").write_text("\n".join(types))
 
     (ROOT / "lib/sdl3_constants.lobster").write_text(gen_constants(m, g))
@@ -1091,8 +1247,17 @@ def main():
            f"{len(g.resource_types)} handle types.", "",
            "## Skipped", "", "| Function | Why |", "|---|---|"]
     doc += [f"| `{k}` | {v} |" for k, v in sorted(g.skipped.items())]
-    doc += ["", "## Bound", "", "| SDL | Lobster |", "|---|---|"]
-    doc += [f"| `{f}` | `{d.replace('|', '/')}` |" for f, _, d in g.bound]
+    doc += ["", "## Bound", ""]
+    for f, lname, sig in g.bound:
+        short = lname[4:]
+        _, fd, _ = g.docs[short.lstrip("_")] if short.lstrip("_") in g.docs else (None, None, None)
+        doc += [f"### `{lname.replace('sdl._', 'sdl.')}`", "", f"`{sig}`", ""]
+        if fd and fd.summary:
+            doc += [lobsterize(fd.summary), ""]
+            doc += [lobsterize(p) for p in fd.details if not p.startswith("\\")]
+            if fd.details:
+                doc += [""]
+        doc += [f"[{f} on the SDL wiki](https://wiki.libsdl.org/SDL3/{f})", ""]
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs/sdl_bindings.md").write_text("\n".join(doc) + "\n")
     print(f"{len(g.bound)} functions bound, {len(g.skipped)} skipped, {len(order)} structs, "

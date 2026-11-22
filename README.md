@@ -76,6 +76,17 @@ JIT, put them after `--`.
 What isn't bound (callbacks, `void *` user data, the C library functions, threads, ...) is
 listed in `docs/sdl_bindings.md`, with the reason.
 
+## Docs
+
+SDL's own doc comments come along with the bindings, with C names turned into the Lobster ones
+(`SDL_GetError()` becomes `sdl.get_error()`, `NULL` becomes `nil`):
+
+- Every builtin's help text, which is what `--gen-builtins-html`/`--gen-builtins-json` print and
+  what the VS Code extension shows on hover: the summary, each argument, the return values in
+  order (out parameters first), main-thread-only, and a link to the SDL wiki page.
+- `//` comments above each typed wrapper and on each class and field in `lib/sdl3_types.lobster`.
+- `docs/sdl_bindings.md`: every function with its signature and SDL's full description.
+
 ## Changing the bindings
 
 ```fish

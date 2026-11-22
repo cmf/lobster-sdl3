@@ -3,442 +3,558 @@
 
 namespace sdl
 
+// Information about an assertion failure.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_AssertData
 class AssertData:
-    always_ignore:bool = false
-    trigger_count:int = 0
-    condition:string? = nil
-    filename:string? = nil
-    linenum:int = 0
-    function:string? = nil
-    next:sdl.AssertData? = nil
+    always_ignore:bool = false  // true if app should always continue when assertion is triggered.
+    trigger_count:int = 0  // Number of times this assertion has been triggered.
+    condition:string? = nil  // A string of this assert's test code.
+    filename:string? = nil  // The source file where this assert lives.
+    linenum:int = 0  // The line in `filename` where this assert lives.
+    function:string? = nil  // The name of the function where this assert lives.
+    next:sdl.AssertData? = nil  // next item in the linked list.
 
+// Format specifier for audio data.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_AudioSpec
 class AudioSpec:
-    format:int = 0
-    channels:int = 0
-    freq:int = 0
+    format:int = 0  // Audio data format
+    channels:int = 0  // Number of channels: 1 mono, 2 stereo, etc
+    freq:int = 0  // sample rate: sample frames per second
 
+// The details of an output format for a camera device.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CameraSpec
 class CameraSpec:
-    format:int = 0
-    colorspace:int = 0
-    width:int = 0
-    height:int = 0
-    framerate_numerator:int = 0
-    framerate_denominator:int = 0
+    format:int = 0  // Frame format
+    colorspace:int = 0  // Frame colorspace
+    width:int = 0  // Frame width
+    height:int = 0  // Frame height
+    framerate_numerator:int = 0  // Frame rate numerator ((num / denom) == FPS, (denom / num) == duration in seconds)
+    framerate_denominator:int = 0  // Frame rate denominator ((num / denom) == FPS, (denom / num) == duration in seconds)
 
+// A structure that represents a color as RGBA components.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_Color
 class Color:
     r:int = 0
     g:int = 0
     b:int = 0
     a:int = 0
 
+// Animated cursor frame info.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CursorFrameInfo
 class CursorFrameInfo:
-    surface:resource<surface>? = nil
-    duration:int = 0
+    surface:resource<surface>? = nil  // The surface data for this frame
+    duration:int = 0  // The frame duration in milliseconds (a duration of 0 is infinite)
 
+// A structure holding a calendar date and time broken down into its components.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_DateTime
 class DateTime:
-    year:int = 0
-    month:int = 0
-    day:int = 0
-    hour:int = 0
-    minute:int = 0
-    second:int = 0
-    nanosecond:int = 0
-    day_of_week:int = 0
-    utc_offset:int = 0
+    year:int = 0  // Year
+    month:int = 0  // Month [01-12]
+    day:int = 0  // Day of the month [01-31]
+    hour:int = 0  // Hour [0-23]
+    minute:int = 0  // Minute [0-59]
+    second:int = 0  // Seconds [0-60]
+    nanosecond:int = 0  // Nanoseconds [0-999999999]
+    day_of_week:int = 0  // Day of the week [0-6] (0 being Sunday)
+    utc_offset:int = 0  // Seconds east of UTC
 
+// The structure that defines a display mode.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_DisplayMode
 class DisplayMode:
-    displayID:int = 0
-    format:int = 0
-    w:int = 0
-    h:int = 0
-    pixel_density:float = 0.0
-    refresh_rate:float = 0.0
-    refresh_rate_numerator:int = 0
-    refresh_rate_denominator:int = 0
+    displayID:int = 0  // the display this mode is associated with
+    format:int = 0  // pixel format
+    w:int = 0  // width
+    h:int = 0  // height
+    pixel_density:float = 0.0  // scale converting size to pixels (e.g. a 1920x1080 mode with 2.0 scale would have 3840x2160 pixels)
+    refresh_rate:float = 0.0  // refresh rate (or 0.0f for unspecified)
+    refresh_rate_numerator:int = 0  // precise refresh rate numerator (or 0 for unspecified)
+    refresh_rate_denominator:int = 0  // precise refresh rate denominator
 
+// An event used to drop text or request a file open by the system (event.drop.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_DropEvent
 class DropEvent:
-    type:int = 0
-    timestamp:int = 0
-    windowID:int = 0
-    x:float = 0.0
-    y:float = 0.0
-    source:string? = nil
-    data:string? = nil
+    type:int = 0  // sdl.EVENT_DROP_BEGIN or sdl.EVENT_DROP_FILE or sdl.EVENT_DROP_TEXT or sdl.EVENT_DROP_COMPLETE or sdl.EVENT_DROP_POSITION
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    windowID:int = 0  // The window that was dropped on, if any
+    x:float = 0.0  // X coordinate, relative to window (not on begin)
+    y:float = 0.0  // Y coordinate, relative to window (not on begin)
+    source:string? = nil  // The source app that sent this drop event, or nil if that isn't available
+    data:string? = nil  // The text for sdl.EVENT_DROP_TEXT and the file name for sdl.EVENT_DROP_FILE, nil for other events
 
+// The bits of this structure can be directly reinterpreted as a float-packed color which uses the sdl.PIXELFORMAT_RGBA128_FLOAT format
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_FColor
 class FColor:
     r:float = 0.0
     g:float = 0.0
     b:float = 0.0
     a:float = 0.0
 
+// The structure that defines a point (using floating point values).
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_FPoint
 class FPoint:
     x:float = 0.0
     y:float = 0.0
 
+// A rectangle stored using floating point values.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_FRect
 class FRect:
     x:float = 0.0
     y:float = 0.0
     w:float = 0.0
     h:float = 0.0
 
+// A structure specifying a region of a texture used in the blit operation.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUBlitRegion
 class GPUBlitRegion:
-    texture:resource<gputexture>? = nil
-    mip_level:int = 0
-    layer_or_depth_plane:int = 0
-    x:int = 0
-    y:int = 0
-    w:int = 0
-    h:int = 0
+    texture:resource<gputexture>? = nil  // The texture.
+    mip_level:int = 0  // The mip level index of the region.
+    layer_or_depth_plane:int = 0  // The layer index or depth plane of the region. This value is treated as a layer index on 2D array and cube textures, and as a depth plane on 3D textures.
+    x:int = 0  // The left offset of the region.
+    y:int = 0  // The top offset of the region.
+    w:int = 0  // The width of the region.
+    h:int = 0  // The height of the region.
 
+// A structure containing parameters for a blit command.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUBlitInfo
 class GPUBlitInfo:
-    source:sdl.GPUBlitRegion = sdl.GPUBlitRegion {}
-    destination:sdl.GPUBlitRegion = sdl.GPUBlitRegion {}
-    load_op:int = 0
-    clear_color:sdl.FColor = sdl.FColor {}
-    flip_mode:int = 0
-    filter:int = 0
-    cycle:bool = false
+    source:sdl.GPUBlitRegion = sdl.GPUBlitRegion {}  // The source region for the blit.
+    destination:sdl.GPUBlitRegion = sdl.GPUBlitRegion {}  // The destination region for the blit.
+    load_op:int = 0  // What is done with the contents of the destination before the blit.
+    clear_color:sdl.FColor = sdl.FColor {}  // The color to clear the destination region to before the blit. Ignored if load_op is not sdl.GPU_LOADOP_CLEAR.
+    flip_mode:int = 0  // The flip mode for the source region.
+    filter:int = 0  // The filter mode used when blitting.
+    cycle:bool = false  // true cycles the destination texture if it is already bound.
 
+// A structure specifying parameters in a buffer binding call.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUBufferBinding
 class GPUBufferBinding:
-    buffer:resource<gpubuffer>? = nil
-    offset:int = 0
+    buffer:resource<gpubuffer>? = nil  // The buffer to bind. Must have been created with sdl.GPU_BUFFERUSAGE_VERTEX for sdl.bind_gpu_vertex_buffers, or sdl.GPU_BUFFERUSAGE_INDEX for sdl.bind_gpu_index_buffer.
+    offset:int = 0  // The starting byte of the data to bind in the buffer.
 
+// A structure specifying the parameters of a buffer.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUBufferCreateInfo
 class GPUBufferCreateInfo:
-    usage:int = 0
-    size:int = 0
-    props:int = 0
+    usage:int = 0  // How the buffer is intended to be used by the client.
+    size:int = 0  // The size in bytes of the buffer.
+    props:int = 0  // A properties ID for extensions. Should be 0 if no extensions are needed.
 
+// A structure specifying a location in a buffer.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUBufferLocation
 class GPUBufferLocation:
-    buffer:resource<gpubuffer>? = nil
-    offset:int = 0
+    buffer:resource<gpubuffer>? = nil  // The buffer.
+    offset:int = 0  // The starting byte within the buffer.
 
+// A structure specifying a region of a buffer.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUBufferRegion
 class GPUBufferRegion:
-    buffer:resource<gpubuffer>? = nil
-    offset:int = 0
-    size:int = 0
+    buffer:resource<gpubuffer>? = nil  // The buffer.
+    offset:int = 0  // The starting byte within the buffer.
+    size:int = 0  // The size in bytes of the region.
 
+// A structure specifying the blend state of a color target.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUColorTargetBlendState
 class GPUColorTargetBlendState:
-    src_color_blendfactor:int = 0
-    dst_color_blendfactor:int = 0
-    color_blend_op:int = 0
-    src_alpha_blendfactor:int = 0
-    dst_alpha_blendfactor:int = 0
-    alpha_blend_op:int = 0
-    color_write_mask:int = 0
-    enable_blend:bool = false
-    enable_color_write_mask:bool = false
+    src_color_blendfactor:int = 0  // The value to be multiplied by the source RGB value.
+    dst_color_blendfactor:int = 0  // The value to be multiplied by the destination RGB value.
+    color_blend_op:int = 0  // The blend operation for the RGB components.
+    src_alpha_blendfactor:int = 0  // The value to be multiplied by the source alpha.
+    dst_alpha_blendfactor:int = 0  // The value to be multiplied by the destination alpha.
+    alpha_blend_op:int = 0  // The blend operation for the alpha component.
+    color_write_mask:int = 0  // A bitmask specifying which of the RGBA components are enabled for writing. Writes to all channels if enable_color_write_mask is false.
+    enable_blend:bool = false  // Whether blending is enabled for the color target.
+    enable_color_write_mask:bool = false  // Whether the color write mask is enabled.
 
+// A structure specifying the parameters of color targets used in a graphics pipeline.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUColorTargetDescription
 class GPUColorTargetDescription:
-    format:int = 0
-    blend_state:sdl.GPUColorTargetBlendState = sdl.GPUColorTargetBlendState {}
+    format:int = 0  // The pixel format of the texture to be used as a color target.
+    blend_state:sdl.GPUColorTargetBlendState = sdl.GPUColorTargetBlendState {}  // The blend state to be used for the color target.
 
+// A structure specifying the parameters of a color target used by a render pass.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUColorTargetInfo
 class GPUColorTargetInfo:
-    texture:resource<gputexture>? = nil
-    mip_level:int = 0
-    layer_or_depth_plane:int = 0
-    clear_color:sdl.FColor = sdl.FColor {}
-    load_op:int = 0
-    store_op:int = 0
-    resolve_texture:resource<gputexture>? = nil
-    resolve_mip_level:int = 0
-    resolve_layer:int = 0
-    cycle:bool = false
-    cycle_resolve_texture:bool = false
+    texture:resource<gputexture>? = nil  // The texture that will be used as a color target by a render pass.
+    mip_level:int = 0  // The mip level to use as a color target.
+    layer_or_depth_plane:int = 0  // The layer index or depth plane to use as a color target. This value is treated as a layer index on 2D array and cube textures, and as a depth plane on 3D textures.
+    clear_color:sdl.FColor = sdl.FColor {}  // The color to clear the color target to at the start of the render pass. Ignored if sdl.GPU_LOADOP_CLEAR is not used.
+    load_op:int = 0  // What is done with the contents of the color target at the beginning of the render pass.
+    store_op:int = 0  // What is done with the results of the render pass.
+    resolve_texture:resource<gputexture>? = nil  // The texture that will receive the results of a multisample resolve operation. Ignored if a RESOLVE* store_op is not used.
+    resolve_mip_level:int = 0  // The mip level of the resolve texture to use for the resolve operation. Ignored if a RESOLVE* store_op is not used.
+    resolve_layer:int = 0  // The layer index of the resolve texture to use for the resolve operation. Ignored if a RESOLVE* store_op is not used.
+    cycle:bool = false  // true cycles the texture if the texture is bound and load_op is not LOAD
+    cycle_resolve_texture:bool = false  // true cycles the resolve texture if the resolve texture is bound. Ignored if a RESOLVE* store_op is not used.
 
+// A structure specifying the parameters of a compute pipeline state.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUComputePipelineCreateInfo
 class GPUComputePipelineCreateInfo:
-    code:string = ""
-    entrypoint:string? = nil
-    format:int = 0
-    num_samplers:int = 0
-    num_readonly_storage_textures:int = 0
-    num_readonly_storage_buffers:int = 0
-    num_readwrite_storage_textures:int = 0
-    num_readwrite_storage_buffers:int = 0
-    num_uniform_buffers:int = 0
-    threadcount_x:int = 0
-    threadcount_y:int = 0
-    threadcount_z:int = 0
-    props:int = 0
+    code:string = ""  // A pointer to compute shader code.
+    entrypoint:string? = nil  // A pointer to a null-terminated UTF-8 string specifying the entry point function name for the shader.
+    format:int = 0  // The format of the compute shader code.
+    num_samplers:int = 0  // The number of samplers defined in the shader.
+    num_readonly_storage_textures:int = 0  // The number of readonly storage textures defined in the shader.
+    num_readonly_storage_buffers:int = 0  // The number of readonly storage buffers defined in the shader.
+    num_readwrite_storage_textures:int = 0  // The number of read-write storage textures defined in the shader.
+    num_readwrite_storage_buffers:int = 0  // The number of read-write storage buffers defined in the shader.
+    num_uniform_buffers:int = 0  // The number of uniform buffers defined in the shader.
+    threadcount_x:int = 0  // The number of threads in the X dimension. This should match the value in the shader.
+    threadcount_y:int = 0  // The number of threads in the Y dimension. This should match the value in the shader.
+    threadcount_z:int = 0  // The number of threads in the Z dimension. This should match the value in the shader.
+    props:int = 0  // A properties ID for extensions. Should be 0 if no extensions are needed.
 
+// A structure specifying the stencil operation state of a graphics pipeline.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUStencilOpState
 class GPUStencilOpState:
-    fail_op:int = 0
-    pass_op:int = 0
-    depth_fail_op:int = 0
-    compare_op:int = 0
+    fail_op:int = 0  // The action performed on samples that fail the stencil test.
+    pass_op:int = 0  // The action performed on samples that pass the depth and stencil tests.
+    depth_fail_op:int = 0  // The action performed on samples that pass the stencil test and fail the depth test.
+    compare_op:int = 0  // The comparison operator used in the stencil test.
 
+// A structure specifying the parameters of the graphics pipeline depth stencil state.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUDepthStencilState
 class GPUDepthStencilState:
-    compare_op:int = 0
-    back_stencil_state:sdl.GPUStencilOpState = sdl.GPUStencilOpState {}
-    front_stencil_state:sdl.GPUStencilOpState = sdl.GPUStencilOpState {}
-    compare_mask:int = 0
-    write_mask:int = 0
-    enable_depth_test:bool = false
-    enable_depth_write:bool = false
-    enable_stencil_test:bool = false
+    compare_op:int = 0  // The comparison operator used for depth testing.
+    back_stencil_state:sdl.GPUStencilOpState = sdl.GPUStencilOpState {}  // The stencil op state for back-facing triangles.
+    front_stencil_state:sdl.GPUStencilOpState = sdl.GPUStencilOpState {}  // The stencil op state for front-facing triangles.
+    compare_mask:int = 0  // Selects the bits of the stencil values participating in the stencil test.
+    write_mask:int = 0  // Selects the bits of the stencil values updated by the stencil test.
+    enable_depth_test:bool = false  // true enables the depth test.
+    enable_depth_write:bool = false  // true enables depth writes. Depth writes are always disabled when enable_depth_test is false.
+    enable_stencil_test:bool = false  // true enables the stencil test.
 
+// A structure specifying the parameters of a depth-stencil target used by a render pass.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUDepthStencilTargetInfo
 class GPUDepthStencilTargetInfo:
-    texture:resource<gputexture>? = nil
-    clear_depth:float = 0.0
-    load_op:int = 0
-    store_op:int = 0
-    stencil_load_op:int = 0
-    stencil_store_op:int = 0
-    cycle:bool = false
-    clear_stencil:int = 0
-    mip_level:int = 0
-    layer:int = 0
+    texture:resource<gputexture>? = nil  // The texture that will be used as the depth stencil target by the render pass.
+    clear_depth:float = 0.0  // The value to clear the depth component to at the beginning of the render pass. Ignored if sdl.GPU_LOADOP_CLEAR is not used.
+    load_op:int = 0  // What is done with the depth contents at the beginning of the render pass.
+    store_op:int = 0  // What is done with the depth results of the render pass.
+    stencil_load_op:int = 0  // What is done with the stencil contents at the beginning of the render pass.
+    stencil_store_op:int = 0  // What is done with the stencil results of the render pass.
+    cycle:bool = false  // true cycles the texture if the texture is bound and any load ops are not LOAD
+    clear_stencil:int = 0  // The value to clear the stencil component to at the beginning of the render pass. Ignored if sdl.GPU_LOADOP_CLEAR is not used.
+    mip_level:int = 0  // The mip level to use as the depth stencil target.
+    layer:int = 0  // The layer index to use as the depth stencil target.
 
+// A structure specifying the parameters of vertex buffers used in a graphics pipeline.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUVertexBufferDescription
 class GPUVertexBufferDescription:
-    slot:int = 0
-    pitch:int = 0
-    input_rate:int = 0
-    instance_step_rate:int = 0
+    slot:int = 0  // The binding slot of the vertex buffer.
+    pitch:int = 0  // The size of a single element + the offset between elements.
+    input_rate:int = 0  // Whether attribute addressing is a function of the vertex index or instance index.
+    instance_step_rate:int = 0  // Reserved for future use. Must be set to 0.
 
+// A structure specifying a vertex attribute.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUVertexAttribute
 class GPUVertexAttribute:
-    location:int = 0
-    buffer_slot:int = 0
-    format:int = 0
-    offset:int = 0
+    location:int = 0  // The shader input location index.
+    buffer_slot:int = 0  // The binding slot of the associated vertex buffer.
+    format:int = 0  // The size and type of the attribute data.
+    offset:int = 0  // The byte offset of this attribute relative to the start of the vertex element.
 
+// A structure specifying the parameters of a graphics pipeline vertex input state.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUVertexInputState
 class GPUVertexInputState:
-    vertex_buffer_descriptions:[sdl.GPUVertexBufferDescription] = []
-    vertex_attributes:[sdl.GPUVertexAttribute] = []
+    vertex_buffer_descriptions:[sdl.GPUVertexBufferDescription] = []  // A pointer to an array of vertex buffer descriptions.
+    vertex_attributes:[sdl.GPUVertexAttribute] = []  // A pointer to an array of vertex attribute descriptions.
 
+// A structure specifying the parameters of the graphics pipeline rasterizer state.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPURasterizerState
 class GPURasterizerState:
-    fill_mode:int = 0
-    cull_mode:int = 0
-    front_face:int = 0
-    depth_bias_constant_factor:float = 0.0
-    depth_bias_clamp:float = 0.0
-    depth_bias_slope_factor:float = 0.0
-    enable_depth_bias:bool = false
-    enable_depth_clip:bool = false
+    fill_mode:int = 0  // Whether polygons will be filled in or drawn as lines.
+    cull_mode:int = 0  // The facing direction in which triangles will be culled.
+    front_face:int = 0  // The vertex winding that will cause a triangle to be determined as front-facing.
+    depth_bias_constant_factor:float = 0.0  // A scalar factor controlling the depth value added to each fragment.
+    depth_bias_clamp:float = 0.0  // The maximum depth bias of a fragment.
+    depth_bias_slope_factor:float = 0.0  // A scalar factor applied to a fragment's slope in depth calculations.
+    enable_depth_bias:bool = false  // true to bias fragment depth values.
+    enable_depth_clip:bool = false  // true to enable depth clip, false to enable depth clamp.
 
+// A structure specifying the parameters of the graphics pipeline multisample state.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUMultisampleState
 class GPUMultisampleState:
-    sample_count:int = 0
-    sample_mask:int = 0
-    enable_mask:bool = false
-    enable_alpha_to_coverage:bool = false
+    sample_count:int = 0  // The number of samples to be used in rasterization.
+    sample_mask:int = 0  // Reserved for future use. Must be set to 0.
+    enable_mask:bool = false  // Reserved for future use. Must be set to false.
+    enable_alpha_to_coverage:bool = false  // true enables the alpha-to-coverage feature.
 
+// A structure specifying the descriptions of render targets used in a graphics pipeline.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUGraphicsPipelineTargetInfo
 class GPUGraphicsPipelineTargetInfo:
-    color_target_descriptions:[sdl.GPUColorTargetDescription] = []
-    depth_stencil_format:int = 0
-    has_depth_stencil_target:bool = false
+    color_target_descriptions:[sdl.GPUColorTargetDescription] = []  // A pointer to an array of color target descriptions.
+    depth_stencil_format:int = 0  // The pixel format of the depth-stencil target. Ignored if has_depth_stencil_target is false.
+    has_depth_stencil_target:bool = false  // true specifies that the pipeline uses a depth-stencil target.
 
+// A structure specifying the parameters of a graphics pipeline state.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUGraphicsPipelineCreateInfo
 class GPUGraphicsPipelineCreateInfo:
-    vertex_shader:resource<gpushader>? = nil
-    fragment_shader:resource<gpushader>? = nil
-    vertex_input_state:sdl.GPUVertexInputState = sdl.GPUVertexInputState {}
-    primitive_type:int = 0
-    rasterizer_state:sdl.GPURasterizerState = sdl.GPURasterizerState {}
-    multisample_state:sdl.GPUMultisampleState = sdl.GPUMultisampleState {}
-    depth_stencil_state:sdl.GPUDepthStencilState = sdl.GPUDepthStencilState {}
-    target_info:sdl.GPUGraphicsPipelineTargetInfo = sdl.GPUGraphicsPipelineTargetInfo {}
-    props:int = 0
+    vertex_shader:resource<gpushader>? = nil  // The vertex shader used by the graphics pipeline.
+    fragment_shader:resource<gpushader>? = nil  // The fragment shader used by the graphics pipeline.
+    vertex_input_state:sdl.GPUVertexInputState = sdl.GPUVertexInputState {}  // The vertex layout of the graphics pipeline.
+    primitive_type:int = 0  // The primitive topology of the graphics pipeline.
+    rasterizer_state:sdl.GPURasterizerState = sdl.GPURasterizerState {}  // The rasterizer state of the graphics pipeline.
+    multisample_state:sdl.GPUMultisampleState = sdl.GPUMultisampleState {}  // The multisample state of the graphics pipeline.
+    depth_stencil_state:sdl.GPUDepthStencilState = sdl.GPUDepthStencilState {}  // The depth-stencil state of the graphics pipeline.
+    target_info:sdl.GPUGraphicsPipelineTargetInfo = sdl.GPUGraphicsPipelineTargetInfo {}  // Formats and blend modes for the render targets of the graphics pipeline.
+    props:int = 0  // A properties ID for extensions. Should be 0 if no extensions are needed.
 
+// A structure specifying parameters in a sampler binding call.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUTextureSamplerBinding
 class GPUTextureSamplerBinding:
-    texture:resource<gputexture>? = nil
-    sampler:resource<gpusampler>? = nil
+    texture:resource<gputexture>? = nil  // The texture to bind. Must have been created with sdl.GPU_TEXTUREUSAGE_SAMPLER.
+    sampler:resource<gpusampler>? = nil  // The sampler to bind.
 
+// A structure specifying the parameters of a GPU render state.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPURenderStateCreateInfo
 class GPURenderStateCreateInfo:
-    fragment_shader:resource<gpushader>? = nil
-    sampler_bindings:[sdl.GPUTextureSamplerBinding] = []
-    storage_textures:[resource<gputexture>] = []
-    storage_buffers:[resource<gpubuffer>] = []
-    props:int = 0
+    fragment_shader:resource<gpushader>? = nil  // The fragment shader to use when this render state is active
+    sampler_bindings:[sdl.GPUTextureSamplerBinding] = []  // Additional fragment samplers to bind when this render state is active
+    storage_textures:[resource<gputexture>] = []  // Storage textures to bind when this render state is active
+    storage_buffers:[resource<gpubuffer>] = []  // Storage buffers to bind when this render state is active
+    props:int = 0  // A properties ID for extensions. Should be 0 if no extensions are needed.
 
+// A structure specifying the parameters of a sampler.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUSamplerCreateInfo
 class GPUSamplerCreateInfo:
-    min_filter:int = 0
-    mag_filter:int = 0
-    mipmap_mode:int = 0
-    address_mode_u:int = 0
-    address_mode_v:int = 0
-    address_mode_w:int = 0
-    mip_lod_bias:float = 0.0
-    max_anisotropy:float = 0.0
-    compare_op:int = 0
-    min_lod:float = 0.0
-    max_lod:float = 0.0
-    enable_anisotropy:bool = false
-    enable_compare:bool = false
-    props:int = 0
+    min_filter:int = 0  // The minification filter to apply to lookups.
+    mag_filter:int = 0  // The magnification filter to apply to lookups.
+    mipmap_mode:int = 0  // The mipmap filter to apply to lookups.
+    address_mode_u:int = 0  // The addressing mode for U coordinates outside [0, 1).
+    address_mode_v:int = 0  // The addressing mode for V coordinates outside [0, 1).
+    address_mode_w:int = 0  // The addressing mode for W coordinates outside [0, 1).
+    mip_lod_bias:float = 0.0  // The bias to be added to mipmap LOD calculation.
+    max_anisotropy:float = 0.0  // The anisotropy value clamp used by the sampler. If enable_anisotropy is false, this is ignored.
+    compare_op:int = 0  // The comparison operator to apply to fetched data before filtering.
+    min_lod:float = 0.0  // Clamps the minimum of the computed LOD value.
+    max_lod:float = 0.0  // Clamps the maximum of the computed LOD value.
+    enable_anisotropy:bool = false  // true to enable anisotropic filtering.
+    enable_compare:bool = false  // true to enable comparison against a reference value during lookups.
+    props:int = 0  // A properties ID for extensions. Should be 0 if no extensions are needed.
 
+// A structure specifying code and metadata for creating a shader object.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUShaderCreateInfo
 class GPUShaderCreateInfo:
-    code:string = ""
-    entrypoint:string? = nil
-    format:int = 0
-    stage:int = 0
-    num_samplers:int = 0
-    num_storage_textures:int = 0
-    num_storage_buffers:int = 0
-    num_uniform_buffers:int = 0
-    props:int = 0
+    code:string = ""  // A pointer to shader code.
+    entrypoint:string? = nil  // A pointer to a null-terminated UTF-8 string specifying the entry point function name for the shader.
+    format:int = 0  // The format of the shader code.
+    stage:int = 0  // The stage the shader program corresponds to.
+    num_samplers:int = 0  // The number of samplers defined in the shader.
+    num_storage_textures:int = 0  // The number of storage textures defined in the shader.
+    num_storage_buffers:int = 0  // The number of storage buffers defined in the shader.
+    num_uniform_buffers:int = 0  // The number of uniform buffers defined in the shader.
+    props:int = 0  // A properties ID for extensions. Should be 0 if no extensions are needed.
 
+// A structure specifying parameters related to binding buffers in a compute pass.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUStorageBufferReadWriteBinding
 class GPUStorageBufferReadWriteBinding:
-    buffer:resource<gpubuffer>? = nil
-    cycle:bool = false
+    buffer:resource<gpubuffer>? = nil  // The buffer to bind. Must have been created with sdl.GPU_BUFFERUSAGE_COMPUTE_STORAGE_WRITE.
+    cycle:bool = false  // true cycles the buffer if it is already bound.
 
+// A structure specifying parameters related to binding textures in a compute pass.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUStorageTextureReadWriteBinding
 class GPUStorageTextureReadWriteBinding:
-    texture:resource<gputexture>? = nil
-    mip_level:int = 0
-    layer:int = 0
-    cycle:bool = false
+    texture:resource<gputexture>? = nil  // The texture to bind. Must have been created with sdl.GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE or sdl.GPU_TEXTUREUSAGE_COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE.
+    mip_level:int = 0  // The mip level index to bind.
+    layer:int = 0  // The layer index to bind.
+    cycle:bool = false  // true cycles the texture if it is already bound.
 
+// A structure specifying the parameters of a texture.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUTextureCreateInfo
 class GPUTextureCreateInfo:
-    type:int = 0
-    format:int = 0
-    usage:int = 0
-    width:int = 0
-    height:int = 0
-    layer_count_or_depth:int = 0
-    num_levels:int = 0
-    sample_count:int = 0
-    props:int = 0
+    type:int = 0  // The base dimensionality of the texture.
+    format:int = 0  // The pixel format of the texture.
+    usage:int = 0  // How the texture is intended to be used by the client.
+    width:int = 0  // The width of the texture.
+    height:int = 0  // The height of the texture.
+    layer_count_or_depth:int = 0  // The layer count or depth of the texture. This value is treated as a layer count on 2D array textures, and as a depth value on 3D textures.
+    num_levels:int = 0  // The number of mip levels in the texture.
+    sample_count:int = 0  // The number of samples per texel. Only applies if the texture is used as a render target.
+    props:int = 0  // A properties ID for extensions. Should be 0 if no extensions are needed.
 
+// A structure specifying a location in a texture.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUTextureLocation
 class GPUTextureLocation:
-    texture:resource<gputexture>? = nil
-    mip_level:int = 0
-    layer:int = 0
-    x:int = 0
-    y:int = 0
-    z:int = 0
+    texture:resource<gputexture>? = nil  // The texture used in the copy operation.
+    mip_level:int = 0  // The mip level index of the location.
+    layer:int = 0  // The layer index of the location.
+    x:int = 0  // The left offset of the location.
+    y:int = 0  // The top offset of the location.
+    z:int = 0  // The front offset of the location.
 
+// A structure specifying a region of a texture.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUTextureRegion
 class GPUTextureRegion:
-    texture:resource<gputexture>? = nil
-    mip_level:int = 0
-    layer:int = 0
-    x:int = 0
-    y:int = 0
-    z:int = 0
-    w:int = 0
-    h:int = 0
-    d:int = 0
+    texture:resource<gputexture>? = nil  // The texture used in the copy operation.
+    mip_level:int = 0  // The mip level index to transfer.
+    layer:int = 0  // The layer index to transfer.
+    x:int = 0  // The left offset of the region.
+    y:int = 0  // The top offset of the region.
+    z:int = 0  // The front offset of the region.
+    w:int = 0  // The width of the region.
+    h:int = 0  // The height of the region.
+    d:int = 0  // The depth of the region.
 
+// A structure specifying parameters related to transferring data to or from a texture.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUTextureTransferInfo
 class GPUTextureTransferInfo:
-    transfer_buffer:resource<gputransferbuffer>? = nil
-    offset:int = 0
-    pixels_per_row:int = 0
-    rows_per_layer:int = 0
+    transfer_buffer:resource<gputransferbuffer>? = nil  // The transfer buffer used in the transfer operation.
+    offset:int = 0  // The starting byte of the image data in the transfer buffer.
+    pixels_per_row:int = 0  // The number of pixels from one row to the next.
+    rows_per_layer:int = 0  // The number of rows from one layer/depth-slice to the next.
 
+// A structure specifying the parameters of a transfer buffer.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUTransferBufferCreateInfo
 class GPUTransferBufferCreateInfo:
-    usage:int = 0
-    size:int = 0
-    props:int = 0
+    usage:int = 0  // How the transfer buffer is intended to be used by the client.
+    size:int = 0  // The size in bytes of the transfer buffer.
+    props:int = 0  // A properties ID for extensions. Should be 0 if no extensions are needed.
 
+// A structure specifying a location in a transfer buffer.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUTransferBufferLocation
 class GPUTransferBufferLocation:
-    transfer_buffer:resource<gputransferbuffer>? = nil
-    offset:int = 0
+    transfer_buffer:resource<gputransferbuffer>? = nil  // The transfer buffer used in the transfer operation.
+    offset:int = 0  // The starting byte of the buffer data in the transfer buffer.
 
+// A structure specifying a viewport.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUViewport
 class GPUViewport:
-    x:float = 0.0
-    y:float = 0.0
-    w:float = 0.0
-    h:float = 0.0
-    min_depth:float = 0.0
-    max_depth:float = 0.0
+    x:float = 0.0  // The left offset of the viewport.
+    y:float = 0.0  // The top offset of the viewport.
+    w:float = 0.0  // The width of the viewport.
+    h:float = 0.0  // The height of the viewport.
+    min_depth:float = 0.0  // The minimum depth of the viewport.
+    max_depth:float = 0.0  // The maximum depth of the viewport.
 
+// An sdl.GUID is a 128-bit identifier for an input device that identifies that device across runs of SDL programs on the same platform.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GUID
 class GUID:
     data:[int] = []
 
+// Gamepad axis motion event structure (event.gaxis.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GamepadAxisEvent
 class GamepadAxisEvent:
-    type:int = 0
-    timestamp:int = 0
-    which:int = 0
-    axis:int = 0
-    value:int = 0
+    type:int = 0  // sdl.EVENT_GAMEPAD_AXIS_MOTION
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    which:int = 0  // The joystick instance id
+    axis:int = 0  // The gamepad axis (sdl.GamepadAxis)
+    value:int = 0  // The axis value (range: -32768 to 32767)
 
+// Gamepad button event structure (event.gbutton.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GamepadButtonEvent
 class GamepadButtonEvent:
-    type:int = 0
-    timestamp:int = 0
-    which:int = 0
-    button:int = 0
-    down:bool = false
+    type:int = 0  // sdl.EVENT_GAMEPAD_BUTTON_DOWN or sdl.EVENT_GAMEPAD_BUTTON_UP
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    which:int = 0  // The joystick instance id
+    button:int = 0  // The gamepad button (sdl.GamepadButton)
+    down:bool = false  // true if the button is pressed
 
+// Gamepad device event structure (event.gdevice.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GamepadDeviceEvent
 class GamepadDeviceEvent:
-    type:int = 0
-    timestamp:int = 0
-    which:int = 0
+    type:int = 0  // sdl.EVENT_GAMEPAD_ADDED, sdl.EVENT_GAMEPAD_REMOVED, or sdl.EVENT_GAMEPAD_REMAPPED, sdl.EVENT_GAMEPAD_UPDATE_COMPLETE or sdl.EVENT_GAMEPAD_STEAM_HANDLE_UPDATED
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    which:int = 0  // The joystick instance id
 
+// Joystick axis motion event structure (event.jaxis.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_JoyAxisEvent
 class JoyAxisEvent:
-    type:int = 0
-    timestamp:int = 0
-    which:int = 0
-    axis:int = 0
-    value:int = 0
+    type:int = 0  // sdl.EVENT_JOYSTICK_AXIS_MOTION
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    which:int = 0  // The joystick instance id
+    axis:int = 0  // The joystick axis index
+    value:int = 0  // The axis value (range: -32768 to 32767)
 
+// Joystick button event structure (event.jbutton.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_JoyButtonEvent
 class JoyButtonEvent:
-    type:int = 0
-    timestamp:int = 0
-    which:int = 0
-    button:int = 0
-    down:bool = false
+    type:int = 0  // sdl.EVENT_JOYSTICK_BUTTON_DOWN or sdl.EVENT_JOYSTICK_BUTTON_UP
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    which:int = 0  // The joystick instance id
+    button:int = 0  // The joystick button index
+    down:bool = false  // true if the button is pressed
 
+// Joystick device event structure (event.jdevice.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_JoyDeviceEvent
 class JoyDeviceEvent:
-    type:int = 0
-    timestamp:int = 0
-    which:int = 0
+    type:int = 0  // sdl.EVENT_JOYSTICK_ADDED or sdl.EVENT_JOYSTICK_REMOVED or sdl.EVENT_JOYSTICK_UPDATE_COMPLETE
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    which:int = 0  // The joystick instance id
 
+// Joystick hat position change event structure (event.jhat.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_JoyHatEvent
 class JoyHatEvent:
-    type:int = 0
-    timestamp:int = 0
-    which:int = 0
-    hat:int = 0
-    value:int = 0
+    type:int = 0  // sdl.EVENT_JOYSTICK_HAT_MOTION
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    which:int = 0  // The joystick instance id
+    hat:int = 0  // The joystick hat index
+    value:int = 0  // The hat position value.
 
+// Keyboard button event structure (event.key.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_KeyboardEvent
 class KeyboardEvent:
-    type:int = 0
-    timestamp:int = 0
-    windowID:int = 0
-    which:int = 0
-    scancode:int = 0
-    key:int = 0
-    mod:int = 0
-    raw:int = 0
-    down:bool = false
-    repeat:bool = false
+    type:int = 0  // sdl.EVENT_KEY_DOWN or sdl.EVENT_KEY_UP
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    windowID:int = 0  // The window with keyboard focus, if any
+    which:int = 0  // The keyboard instance id, or 0 if unknown or virtual
+    scancode:int = 0  // SDL physical key code
+    key:int = 0  // SDL virtual key code
+    mod:int = 0  // current key modifiers
+    raw:int = 0  // The platform dependent scancode for this event
+    down:bool = false  // true if the key is pressed
+    repeat:bool = false  // true if this is a key repeat
 
+// Mouse button event structure (event.button.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_MouseButtonEvent
 class MouseButtonEvent:
-    type:int = 0
-    timestamp:int = 0
-    windowID:int = 0
-    which:int = 0
-    button:int = 0
-    down:bool = false
-    clicks:int = 0
-    x:float = 0.0
-    y:float = 0.0
+    type:int = 0  // sdl.EVENT_MOUSE_BUTTON_DOWN or sdl.EVENT_MOUSE_BUTTON_UP
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    windowID:int = 0  // The window with mouse focus, if any
+    which:int = 0  // The mouse instance id in relative mode, sdl.TOUCH_MOUSEID for touch events, or 0
+    button:int = 0  // The mouse button index
+    down:bool = false  // true if the button is pressed
+    clicks:int = 0  // 1 for single-click, 2 for double-click, etc.
+    x:float = 0.0  // X coordinate, relative to window
+    y:float = 0.0  // Y coordinate, relative to window
 
+// Mouse motion event structure (event.motion.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_MouseMotionEvent
 class MouseMotionEvent:
-    type:int = 0
-    timestamp:int = 0
-    windowID:int = 0
-    which:int = 0
-    state:int = 0
-    x:float = 0.0
-    y:float = 0.0
-    xrel:float = 0.0
-    yrel:float = 0.0
+    type:int = 0  // sdl.EVENT_MOUSE_MOTION
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    windowID:int = 0  // The window with mouse focus, if any
+    which:int = 0  // The mouse instance id in relative mode, sdl.TOUCH_MOUSEID for touch events, sdl.PEN_MOUSEID for pen events, or 0
+    state:int = 0  // The current button state
+    x:float = 0.0  // X coordinate, relative to window
+    y:float = 0.0  // Y coordinate, relative to window
+    xrel:float = 0.0  // The relative motion in the X direction
+    yrel:float = 0.0  // The relative motion in the Y direction
 
+// Mouse wheel event structure (event.wheel.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_MouseWheelEvent
 class MouseWheelEvent:
-    type:int = 0
-    timestamp:int = 0
-    windowID:int = 0
-    which:int = 0
-    x:float = 0.0
-    y:float = 0.0
-    direction:int = 0
-    mouse_x:float = 0.0
-    mouse_y:float = 0.0
-    integer_x:int = 0
-    integer_y:int = 0
+    type:int = 0  // sdl.EVENT_MOUSE_WHEEL
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    windowID:int = 0  // The window with mouse focus, if any
+    which:int = 0  // The mouse instance id in relative mode or 0
+    x:float = 0.0  // The amount scrolled horizontally, positive to the right and negative to the left
+    y:float = 0.0  // The amount scrolled vertically, positive away from the user and negative toward the user
+    direction:int = 0  // Set to one of the sdl.MOUSEWHEEL_* defines. When FLIPPED the values in X and Y will be opposite. Multiply by -1 to change them back
+    mouse_x:float = 0.0  // X coordinate, relative to window
+    mouse_y:float = 0.0  // Y coordinate, relative to window
+    integer_x:int = 0  // The amount scrolled horizontally, accumulated to whole scroll "ticks" (added in 3.2.12)
+    integer_y:int = 0  // The amount scrolled vertically, accumulated to whole scroll "ticks" (added in 3.2.12)
 
+// Information about a path on the filesystem.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_PathInfo
 class PathInfo:
-    type:int = 0
-    size:int = 0
-    create_time:int = 0
-    modify_time:int = 0
-    access_time:int = 0
+    type:int = 0  // the path type
+    size:int = 0  // the file size in bytes
+    create_time:int = 0  // the time when the path was created
+    modify_time:int = 0  // the last time the path was modified
+    access_time:int = 0  // the last time the path was read
 
+// Details about the format of a pixel.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_PixelFormatDetails
 class PixelFormatDetails:
     format:int = 0
     bits_per_pixel:int = 0
@@ -456,148 +572,999 @@ class PixelFormatDetails:
     Bshift:int = 0
     Ashift:int = 0
 
+// The structure that defines a point (using integers).
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_Point
 class Point:
     x:int = 0
     y:int = 0
 
+// A rectangle, with the origin at the upper left (using integers).
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_Rect
 class Rect:
     x:int = 0
     y:int = 0
     w:int = 0
     h:int = 0
 
+// Touch finger event structure (event.tfinger.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_TouchFingerEvent
 class TouchFingerEvent:
-    type:int = 0
-    timestamp:int = 0
-    touchID:int = 0
+    type:int = 0  // sdl.EVENT_FINGER_DOWN, sdl.EVENT_FINGER_UP, sdl.EVENT_FINGER_MOTION, or sdl.EVENT_FINGER_CANCELED
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    touchID:int = 0  // The touch device id
     fingerID:int = 0
-    x:float = 0.0
-    y:float = 0.0
-    dx:float = 0.0
-    dy:float = 0.0
-    pressure:float = 0.0
-    windowID:int = 0
+    x:float = 0.0  // Normalized in the range 0...1
+    y:float = 0.0  // Normalized in the range 0...1
+    dx:float = 0.0  // Normalized in the range -1...1
+    dy:float = 0.0  // Normalized in the range -1...1
+    pressure:float = 0.0  // Normalized in the range 0...1
+    windowID:int = 0  // The window underneath the finger, if any
 
+// Vertex structure.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_Vertex
 class Vertex:
-    position:sdl.FPoint = sdl.FPoint {}
-    color:sdl.FColor = sdl.FColor {}
-    tex_coord:sdl.FPoint = sdl.FPoint {}
+    position:sdl.FPoint = sdl.FPoint {}  // Vertex position, in sdl.Renderer coordinates
+    color:sdl.FColor = sdl.FColor {}  // Vertex color
+    tex_coord:sdl.FPoint = sdl.FPoint {}  // Normalized texture coordinates, if needed
 
+// Window state change event data (event.window.*)
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_WindowEvent
 class WindowEvent:
-    type:int = 0
-    timestamp:int = 0
-    windowID:int = 0
-    data1:int = 0
-    data2:int = 0
+    type:int = 0  // sdl.EVENT_WINDOW_*
+    timestamp:int = 0  // In nanoseconds, populated using sdl.get_ticks_ns()
+    windowID:int = 0  // The associated window
+    data1:int = 0  // event dependent data
+    data2:int = 0  // event dependent data
 
 // Typed wrappers for the builtins that take or return the classes above.
 
+// Begins a compute pass on a command buffer.
+// command_buffer: a command buffer.
+// storage_texture_bindings: an array of writeable storage texture binding structs.
+// storage_buffer_bindings: an array of writeable storage buffer binding structs.
+// Returns, in order:
+//   num_storage_texture_bindings: the number of storage textures to bind from the array.
+//   num_storage_buffer_bindings: the number of storage buffers to bind from the array.
+//   result: a compute pass handle.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BeginGPUComputePass
 def begin_gpu_compute_pass(command_buffer, storage_texture_bindings:[GPUStorageTextureReadWriteBinding], storage_buffer_bindings:[GPUStorageBufferReadWriteBinding]): return _begin_gpu_compute_pass(command_buffer, storage_texture_bindings, storage_buffer_bindings)
+
+// Begins a render pass on a command buffer.
+// command_buffer: a command buffer.
+// color_target_infos: an array of texture subresources with corresponding clear values and load/store ops.
+// depth_stencil_target_info: a texture subresource with corresponding clear value and load/store ops, may be nil.
+// Returns, in order:
+//   num_color_targets: the number of color targets in the color_target_infos array.
+//   result: a render pass handle.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BeginGPURenderPass
 def begin_gpu_render_pass(command_buffer, color_target_infos:[GPUColorTargetInfo], depth_stencil_target_info:GPUDepthStencilTargetInfo?): return _begin_gpu_render_pass(command_buffer, color_target_infos, depth_stencil_target_info)
+
+// Binds texture-sampler pairs for use on the compute shader.
+// compute_pass: a compute pass handle.
+// first_slot: the compute sampler slot to begin binding from.
+// texture_sampler_bindings: an array of texture-sampler binding structs.
+// Returns num_bindings: the number of texture-sampler bindings to bind from the array.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUComputeSamplers
 def bind_gpu_compute_samplers(compute_pass, first_slot, texture_sampler_bindings:[GPUTextureSamplerBinding]): return _bind_gpu_compute_samplers(compute_pass, first_slot, texture_sampler_bindings)
+
+// Binds texture-sampler pairs for use on the fragment shader.
+// render_pass: a render pass handle.
+// first_slot: the fragment sampler slot to begin binding from.
+// texture_sampler_bindings: an array of texture-sampler binding structs.
+// Returns num_bindings: the number of texture-sampler pairs to bind from the array.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUFragmentSamplers
 def bind_gpu_fragment_samplers(render_pass, first_slot, texture_sampler_bindings:[GPUTextureSamplerBinding]): return _bind_gpu_fragment_samplers(render_pass, first_slot, texture_sampler_bindings)
+
+// Binds an index buffer on a command buffer for use with subsequent draw calls.
+// render_pass: a render pass handle.
+// binding: a pointer to a struct containing an index buffer and offset.
+// Returns index_element_size: whether the index values in the buffer are 16- or 32-bit.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUIndexBuffer
 def bind_gpu_index_buffer(render_pass, binding:[GPUBufferBinding]): return _bind_gpu_index_buffer(render_pass, binding)
+
+// Binds vertex buffers on a command buffer for use with subsequent draw calls.
+// render_pass: a render pass handle.
+// first_slot: the vertex buffer slot to begin binding from.
+// bindings: an array of sdl.GPUBufferBinding structs containing vertex buffers and offset values.
+// Returns num_bindings: the number of bindings in the bindings array.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUVertexBuffers
 def bind_gpu_vertex_buffers(render_pass, first_slot, bindings:[GPUBufferBinding]): return _bind_gpu_vertex_buffers(render_pass, first_slot, bindings)
+
+// Binds texture-sampler pairs for use on the vertex shader.
+// render_pass: a render pass handle.
+// first_slot: the vertex sampler slot to begin binding from.
+// texture_sampler_bindings: an array of texture-sampler binding structs.
+// Returns num_bindings: the number of texture-sampler pairs to bind from the array.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUVertexSamplers
 def bind_gpu_vertex_samplers(render_pass, first_slot, texture_sampler_bindings:[GPUTextureSamplerBinding]): return _bind_gpu_vertex_samplers(render_pass, first_slot, texture_sampler_bindings)
+
+// Blits from a source texture region to a destination texture region.
+// command_buffer: a command buffer.
+// info: the blit info struct containing the blit parameters.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitGPUTexture
 def blit_gpu_texture(command_buffer, info:GPUBlitInfo?): return _blit_gpu_texture(command_buffer, info)
+
+// Performs a fast blit from the source surface to the destination surface with clipping.
+// src: the sdl.Surface structure to be copied from.
+// srcrect: the sdl.Rect structure representing the rectangle to be copied, or nil to copy the entire surface.
+// dst: the sdl.Surface structure that is the blit target.
+// dstrect: the sdl.Rect structure representing the x and y position in the destination surface, or nil for (0,0). The width and height are ignored, and are copied from `srcrect`. If you want a specific width and height, you should use sdl.blit_surface_scaled().
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurface
 def blit_surface(src, srcrect:Rect?, dst, dstrect:Rect?): return _blit_surface(src, srcrect, dst, dstrect)
+
+// Perform a scaled blit using the 9-grid algorithm to a destination surface, which may be of a different format.
+// src: the sdl.Surface structure to be copied from.
+// srcrect: the sdl.Rect structure representing the rectangle to be used for the 9-grid, or nil to use the entire surface.
+// left_width: the width, in pixels, of the left corners in `srcrect`.
+// right_width: the width, in pixels, of the right corners in `srcrect`.
+// top_height: the height, in pixels, of the top corners in `srcrect`.
+// bottom_height: the height, in pixels, of the bottom corners in `srcrect`.
+// scale: the scale used to transform the corner of `srcrect` into the corner of `dstrect`, or 0.0f for an unscaled blit.
+// scaleMode: scale algorithm to be used.
+// dst: the sdl.Surface structure that is the blit target.
+// dstrect: the sdl.Rect structure representing the target rectangle in the destination surface, or nil to fill the entire surface.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurface9Grid
 def blit_surface9_grid(src, srcrect:Rect?, left_width, right_width, top_height, bottom_height, scale, scaleMode, dst, dstrect:Rect?): return _blit_surface9_grid(src, srcrect, left_width, right_width, top_height, bottom_height, scale, scaleMode, dst, dstrect)
+
+// Perform a scaled blit to a destination surface, which may be of a different format.
+// src: the sdl.Surface structure to be copied from.
+// srcrect: the sdl.Rect structure representing the rectangle to be copied, or nil to copy the entire surface.
+// dst: the sdl.Surface structure that is the blit target.
+// dstrect: the sdl.Rect structure representing the target rectangle in the destination surface, or nil to fill the entire destination surface.
+// scaleMode: the sdl.ScaleMode to be used.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurfaceScaled
 def blit_surface_scaled(src, srcrect:Rect?, dst, dstrect:Rect?, scaleMode): return _blit_surface_scaled(src, srcrect, dst, dstrect, scaleMode)
+
+// Perform a tiled blit to a destination surface, which may be of a different format.
+// src: the sdl.Surface structure to be copied from.
+// srcrect: the sdl.Rect structure representing the rectangle to be copied, or nil to copy the entire surface.
+// dst: the sdl.Surface structure that is the blit target.
+// dstrect: the sdl.Rect structure representing the target rectangle in the destination surface, or nil to fill the entire surface.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurfaceTiled
 def blit_surface_tiled(src, srcrect:Rect?, dst, dstrect:Rect?): return _blit_surface_tiled(src, srcrect, dst, dstrect)
+
+// Perform a scaled and tiled blit to a destination surface, which may be of a different format.
+// src: the sdl.Surface structure to be copied from.
+// srcrect: the sdl.Rect structure representing the rectangle to be copied, or nil to copy the entire surface.
+// scale: the scale used to transform srcrect into the destination rectangle, e.g. a 32x32 texture with a scale of 2 would fill 64x64 tiles.
+// scaleMode: scale algorithm to be used.
+// dst: the sdl.Surface structure that is the blit target.
+// dstrect: the sdl.Rect structure representing the target rectangle in the destination surface, or nil to fill the entire surface.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurfaceTiledWithScale
 def blit_surface_tiled_with_scale(src, srcrect:Rect?, scale, scaleMode, dst, dstrect:Rect?): return _blit_surface_tiled_with_scale(src, srcrect, scale, scaleMode, dst, dstrect)
+
+// Perform low-level surface blitting only.
+// src: the sdl.Surface structure to be copied from.
+// srcrect: the sdl.Rect structure representing the rectangle to be copied, may not be nil.
+// dst: the sdl.Surface structure that is the blit target.
+// dstrect: the sdl.Rect structure representing the target rectangle in the destination surface, may not be nil.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurfaceUnchecked
 def blit_surface_unchecked(src, srcrect:Rect?, dst, dstrect:Rect?): return _blit_surface_unchecked(src, srcrect, dst, dstrect)
+
+// Perform low-level surface scaled blitting only.
+// src: the sdl.Surface structure to be copied from.
+// srcrect: the sdl.Rect structure representing the rectangle to be copied, may not be nil.
+// dst: the sdl.Surface structure that is the blit target.
+// dstrect: the sdl.Rect structure representing the target rectangle in the destination surface, may not be nil.
+// scaleMode: the sdl.ScaleMode to be used.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurfaceUncheckedScaled
 def blit_surface_unchecked_scaled(src, srcrect:Rect?, dst, dstrect:Rect?, scaleMode): return _blit_surface_unchecked_scaled(src, srcrect, dst, dstrect, scaleMode)
+
+// Performs a buffer-to-buffer copy.
+// copy_pass: a copy pass handle.
+// source: the buffer and offset to copy from.
+// destination: the buffer and offset to copy to.
+// cycle: if true, cycles the destination buffer if it is already bound, otherwise overwrites the data.
+// Returns size: the length of the buffer to copy.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CopyGPUBufferToBuffer
 def copy_gpu_buffer_to_buffer(copy_pass, source:GPUBufferLocation?, destination:[GPUBufferLocation], cycle): return _copy_gpu_buffer_to_buffer(copy_pass, source, destination, cycle)
+
+// Performs a texture-to-texture copy.
+// copy_pass: a copy pass handle.
+// source: a source texture region.
+// destination: a destination texture region.
+// w: the width of the region to copy.
+// h: the height of the region to copy.
+// d: the depth of the region to copy.
+// cycle: if true, cycles the destination texture if the destination texture is bound, otherwise overwrites the data.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CopyGPUTextureToTexture
 def copy_gpu_texture_to_texture(copy_pass, source:GPUTextureLocation?, destination:GPUTextureLocation?, w, h, d, cycle): return _copy_gpu_texture_to_texture(copy_pass, source, destination, w, h, d, cycle)
+
+// Create an animated color cursor.
+// frames: an array of cursor images composing the animation.
+// hot_x: the x position of the cursor hot spot.
+// hot_y: the y position of the cursor hot spot.
+// Returns, in order:
+//   frame_count: the number of frames in the sequence.
+//   result: the new cursor on success or nil on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateAnimatedCursor
 def create_animated_cursor(frames:[CursorFrameInfo], hot_x, hot_y): return _create_animated_cursor(frames, hot_x, hot_y)
+
+// Create a new audio stream.
+// src_spec: the format details of the input audio. May be nil.
+// dst_spec: the format details of the output audio. May be nil.
+// Returns a new audio stream on success or nil on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateAudioStream
 def create_audio_stream(src_spec:AudioSpec?, dst_spec:AudioSpec?): return _create_audio_stream(src_spec, dst_spec)
+
+// Creates a buffer object to be used in graphics or compute workflows.
+// device: a GPU Context.
+// createinfo: a struct describing the state of the buffer to create.
+// Returns a buffer object on success, or nil on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUBuffer
 def create_gpu_buffer(device, createinfo:GPUBufferCreateInfo?): return _create_gpu_buffer(device, createinfo)
+
+// Creates a pipeline object to be used in a compute workflow.
+// device: a GPU Context.
+// createinfo: a struct describing the state of the compute pipeline to create.
+// Returns a compute pipeline object on success, or nil on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUComputePipeline
 def create_gpu_compute_pipeline(device, createinfo:GPUComputePipelineCreateInfo?): return _create_gpu_compute_pipeline(device, createinfo)
+
+// Creates a pipeline object to be used in a graphics workflow.
+// device: a GPU Context.
+// createinfo: a struct describing the state of the graphics pipeline to create.
+// Returns a graphics pipeline object on success, or nil on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUGraphicsPipeline
 def create_gpu_graphics_pipeline(device, createinfo:GPUGraphicsPipelineCreateInfo?): return _create_gpu_graphics_pipeline(device, createinfo)
+
+// Create custom GPU render state.
+// renderer: the renderer to use.
+// createinfo: a struct describing the GPU render state to create.
+// Returns a custom GPU render state or nil on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPURenderState
 def create_gpu_render_state(renderer, createinfo:GPURenderStateCreateInfo?): return _create_gpu_render_state(renderer, createinfo)
+
+// Creates a sampler object to be used when binding textures in a graphics workflow.
+// device: a GPU Context.
+// createinfo: a struct describing the state of the sampler to create.
+// Returns a sampler object on success, or nil on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUSampler
 def create_gpu_sampler(device, createinfo:GPUSamplerCreateInfo?): return _create_gpu_sampler(device, createinfo)
+
+// Creates a shader to be used when creating a graphics pipeline.
+// device: a GPU Context.
+// createinfo: a struct describing the state of the shader to create.
+// Returns a shader object on success, or nil on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUShader
 def create_gpu_shader(device, createinfo:GPUShaderCreateInfo?): return _create_gpu_shader(device, createinfo)
+
+// Creates a texture object to be used in graphics or compute workflows.
+// device: a GPU Context.
+// createinfo: a struct describing the state of the texture to create.
+// Returns a texture object on success, or nil on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUTexture
 def create_gpu_texture(device, createinfo:GPUTextureCreateInfo?): return _create_gpu_texture(device, createinfo)
+
+// Creates a transfer buffer to be used when uploading to or downloading from graphics resources.
+// device: a GPU Context.
+// createinfo: a struct describing the state of the transfer buffer to create.
+// Returns a transfer buffer on success, or nil on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUTransferBuffer
 def create_gpu_transfer_buffer(device, createinfo:GPUTransferBufferCreateInfo?): return _create_gpu_transfer_buffer(device, createinfo)
+
+// Converts a calendar time to an sdl.Time in nanoseconds since the epoch.
+// dt: the source sdl.DateTime.
+// Returns, in order:
+//   ticks: the resulting sdl.Time.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_DateTimeToTime
 def date_time_to_time(dt:DateTime?): return _date_time_to_time(dt)
+
+// Copies data from a buffer to a transfer buffer on the GPU timeline.
+// copy_pass: a copy pass handle.
+// source: the source buffer with offset and size.
+// destination: the destination transfer buffer with offset.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_DownloadFromGPUBuffer
 def download_from_gpu_buffer(copy_pass, source:GPUBufferRegion?, destination:GPUTransferBufferLocation?): return _download_from_gpu_buffer(copy_pass, source, destination)
+
+// Copies data from a texture to a transfer buffer on the GPU timeline.
+// copy_pass: a copy pass handle.
+// source: the source texture region.
+// destination: the destination transfer buffer with image layout information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_DownloadFromGPUTexture
 def download_from_gpu_texture(copy_pass, source:GPUTextureRegion?, destination:GPUTextureTransferInfo?): return _download_from_gpu_texture(copy_pass, source, destination)
+
+// Perform a fast fill of a rectangle with a specific color.
+// dst: the sdl.Surface structure that is the drawing target.
+// rect: the sdl.Rect structure representing the rectangle to fill, or nil to fill the entire surface.
+// color: the color to fill with.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_FillSurfaceRect
 def fill_surface_rect(dst, rect:Rect?, color): return _fill_surface_rect(dst, rect, color)
+
+// Perform a fast fill of a set of rectangles with a specific color.
+// dst: the sdl.Surface structure that is the drawing target.
+// rects: an array of sdl.Rects representing the rectangles to fill.
+// color: the color to fill with.
+// Returns, in order:
+//   count: the number of rectangles in the array.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_FillSurfaceRects
 def fill_surface_rects(dst, rects:[Rect], color): return _fill_surface_rects(dst, rects, color)
+
+// Get an ASCII string representation for a given sdl.GUID.
+// guid: the sdl.GUID you wish to convert to string.
+// cbGUID: the size of pszGUID, should be at least 33 bytes.
+// Returns pszGUID: buffer in which to write the ASCII string.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GUIDToString
 def guid_to_string(guid:GUID, cbGUID): return _guid_to_string(guid, cbGUID)
+
+// Get a list of all assertion failures.
+// Returns a list of all failed assertions or nil if the list is empty. This memory should not be modified or freed by the application. This pointer remains valid until the next call to sdl.quit() or sdl.reset_assertion_report().
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAssertionReport
 def get_assertion_report(): return _get_assertion_report(typeof AssertData)
+
+// Get the current audio format of a specific audio device.
+// devid: the instance ID of the device to query.
+// Returns, in order:
+//   spec: on return, will be filled with device details.
+//   sample_frames: store device buffer size, in sample frames. Can be nil.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioDeviceFormat
 def get_audio_device_format(devid): return _get_audio_device_format(typeof AudioSpec, devid)
+
+// Query the current format of an audio stream.
+// stream: the sdl.AudioStream to query.
+// Returns, in order:
+//   src_spec: where to store the input audio format; ignored if nil.
+//   dst_spec: where to store the output audio format; ignored if nil.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioStreamFormat
 def get_audio_stream_format(stream): return _get_audio_stream_format(typeof AudioSpec, typeof AudioSpec, stream)
+
+// Get the spec that a camera is using when generating images.
+// camera: opened camera device.
+// Returns, in order:
+//   spec: the sdl.CameraSpec to be initialized by this function.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCameraFormat
 def get_camera_format(camera): return _get_camera_format(typeof CameraSpec, camera)
+
+// Get the closest match to the requested display mode.
+// displayID: the instance ID of the display to query.
+// w: the width in pixels of the desired display mode.
+// h: the height in pixels of the desired display mode.
+// refresh_rate: the refresh rate of the desired display mode, or 0.0f for the desktop refresh rate.
+// include_high_density_modes: boolean to include high density modes in the search.
+// Returns, in order:
+//   closest: closest display mode equal to or larger than the desired mode.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetClosestFullscreenDisplayMode
 def get_closest_fullscreen_display_mode(displayID, w, h, refresh_rate, include_high_density_modes): return _get_closest_fullscreen_display_mode(typeof DisplayMode, displayID, w, h, refresh_rate, include_high_density_modes)
+
+// Get information about the current display mode.
+// displayID: the instance ID of the display to query.
+// Returns a pointer to the desktop display mode or nil on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCurrentDisplayMode
 def get_current_display_mode(displayID): return _get_current_display_mode(typeof DisplayMode, displayID)
+
+// Get information about the desktop's display mode.
+// displayID: the instance ID of the display to query.
+// Returns a pointer to the desktop display mode or nil on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDesktopDisplayMode
 def get_desktop_display_mode(displayID): return _get_desktop_display_mode(typeof DisplayMode, displayID)
+
+// Get the desktop area represented by a display.
+// displayID: the instance ID of the display to query.
+// Returns, in order:
+//   rect: the sdl.Rect structure filled in with the display bounds.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDisplayBounds
 def get_display_bounds(displayID): return _get_display_bounds(typeof Rect, displayID)
+
+// Get the display containing a point.
+// point: the point to query.
+// Returns the instance ID of the display containing the point or 0 on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDisplayForPoint
 def get_display_for_point(point:Point?): return _get_display_for_point(point)
+
+// Get the display primarily containing a rect.
+// rect: the rect to query.
+// Returns the instance ID of the display entirely containing the rect or closest to the center of the rect on success or 0 on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDisplayForRect
 def get_display_for_rect(rect:Rect?): return _get_display_for_rect(rect)
+
+// Get the usable desktop area represented by a display, in screen coordinates.
+// displayID: the instance ID of the display to query.
+// Returns, in order:
+//   rect: the sdl.Rect structure filled in with the display bounds.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDisplayUsableBounds
 def get_display_usable_bounds(displayID): return _get_display_usable_bounds(typeof Rect, displayID)
+
+// Get the implementation-dependent GUID of a gamepad.
+// instance_id: the joystick instance ID.
+// Returns the GUID of the selected gamepad. If called on an invalid index, this function returns a zero GUID.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadGUIDForID
 def get_gamepad_guid_for_id(instance_id): return _get_gamepad_guid_for_id(typeof GUID, instance_id)
+
+// Get the gamepad mapping string for a given GUID.
+// guid: a structure containing the GUID for which a mapping is desired.
+// Returns a mapping string or nil on failure; call sdl.get_error() for more information. This should be freed with SDL_free() when it is no longer needed.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadMappingForGUID
 def get_gamepad_mapping_for_guid(guid:GUID): return _get_gamepad_mapping_for_guid(guid)
+
+// Get the implementation-dependent GUID for the joystick.
+// joystick: the sdl.Joystick obtained from sdl.open_joystick().
+// Returns the GUID of the given joystick. If called on an invalid index, this function returns a zero GUID; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickGUID
 def get_joystick_guid(joystick): return _get_joystick_guid(typeof GUID, joystick)
+
+// Get the implementation-dependent GUID of a joystick.
+// instance_id: the joystick instance ID.
+// Returns the GUID of the selected joystick. If called with an invalid instance_id, this function returns a zero GUID.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickGUIDForID
 def get_joystick_guid_for_id(instance_id): return _get_joystick_guid_for_id(typeof GUID, instance_id)
+
+// Get the device information encoded in a sdl.GUID structure.
+// guid: the sdl.GUID you wish to get info about.
+// Returns, in order:
+//   vendor: device VID, or 0 if not available.
+//   product: device PID, or 0 if not available.
+//   version: device version, or 0 if not available.
+//   crc16: CRC used to distinguish different products with the same VID/PID, or 0 if not available.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickGUIDInfo
 def get_joystick_guid_info(guid:GUID): return _get_joystick_guid_info(guid)
+
+// Get information about a filesystem path.
+// path: the path to query.
+// Returns, in order:
+//   info: information about the path, or nil to check for the existence of a file.
+//   ok: true on success or false if the file doesn't exist, or another failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPathInfo
 def get_path_info(path): return _get_path_info(typeof PathInfo, path)
+
+// Create an sdl.PixelFormatDetails structure corresponding to a pixel format.
+// format: one of the sdl.PixelFormat values.
+// Returns a pointer to a sdl.PixelFormatDetails structure or nil on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPixelFormatDetails
 def get_pixel_format_details(format): return _get_pixel_format_details(typeof PixelFormatDetails, format)
+
+// Get RGB values from a pixel in the specified format.
+// pixelvalue: a pixel value.
+// format: a pointer to sdl.PixelFormatDetails describing the pixel format.
+// palette: an optional palette for indexed formats, may be nil.
+// Returns, in order:
+//   r: red component, may be nil.
+//   g: green component, may be nil.
+//   b: blue component, may be nil.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRGB
 def get_rgb(pixelvalue, format:PixelFormatDetails?, palette): return _get_rgb(pixelvalue, format, palette)
+
+// Get RGBA values from a pixel in the specified format.
+// pixelvalue: a pixel value.
+// format: a pointer to sdl.PixelFormatDetails describing the pixel format.
+// palette: an optional palette for indexed formats, may be nil.
+// Returns, in order:
+//   r: red component, may be nil.
+//   g: green component, may be nil.
+//   b: blue component, may be nil.
+//   a: alpha component, may be nil.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRGBA
 def get_rgba(pixelvalue, format:PixelFormatDetails?, palette): return _get_rgba(pixelvalue, format, palette)
+
+// Calculate the intersection of a rectangle and line segment.
+// rect: an sdl.Rect structure representing the rectangle to intersect.
+// Returns, in order:
+//   X1: starting X-coordinate of the line.
+//   Y1: starting Y-coordinate of the line.
+//   X2: ending X-coordinate of the line.
+//   Y2: ending Y-coordinate of the line.
+//   ok: true if there is an intersection, false otherwise.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectAndLineIntersection
 def get_rect_and_line_intersection(rect:Rect?): return _get_rect_and_line_intersection(rect)
+
+// Calculate the intersection of a rectangle and line segment with float precision.
+// rect: an sdl.FRect structure representing the rectangle to intersect.
+// Returns, in order:
+//   X1: starting X-coordinate of the line.
+//   Y1: starting Y-coordinate of the line.
+//   X2: ending X-coordinate of the line.
+//   Y2: ending Y-coordinate of the line.
+//   ok: true if there is an intersection, false otherwise.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectAndLineIntersectionFloat
 def get_rect_and_line_intersection_float(rect:FRect?): return _get_rect_and_line_intersection_float(rect)
+
+// Calculate a minimal rectangle enclosing a set of points.
+// points: an array of sdl.Point structures representing points to be enclosed.
+// clip: an sdl.Rect used for clipping or nil to enclose all points.
+// Returns, in order:
+//   count: the number of structures in the `points` array.
+//   result: the minimal enclosing rectangle.
+//   ok: true if any points were enclosed or false if all the points were outside of the clipping rectangle.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectEnclosingPoints
 def get_rect_enclosing_points(points:[Point], clip:Rect?): return _get_rect_enclosing_points(typeof Rect, points, clip)
+
+// Calculate a minimal rectangle enclosing a set of points with float precision.
+// points: an array of sdl.FPoint structures representing points to be enclosed.
+// clip: an sdl.FRect used for clipping or nil to enclose all points.
+// Returns, in order:
+//   count: the number of structures in the `points` array.
+//   result: the minimal enclosing rectangle.
+//   ok: true if any points were enclosed or false if all the points were outside of the clipping rectangle.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectEnclosingPointsFloat
 def get_rect_enclosing_points_float(points:[FPoint], clip:FRect?): return _get_rect_enclosing_points_float(typeof FRect, points, clip)
+
+// Calculate the intersection of two rectangles.
+// A: an sdl.Rect structure representing the first rectangle.
+// B: an sdl.Rect structure representing the second rectangle.
+// Returns, in order:
+//   result: the intersection of rectangles `A` and `B`.
+//   ok: true if there is an intersection, false otherwise.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectIntersection
 def get_rect_intersection(A:Rect?, B:Rect?): return _get_rect_intersection(typeof Rect, A, B)
+
+// Calculate the intersection of two rectangles with float precision.
+// A: an sdl.FRect structure representing the first rectangle.
+// B: an sdl.FRect structure representing the second rectangle.
+// Returns, in order:
+//   result: the intersection of rectangles `A` and `B`.
+//   ok: true if there is an intersection, false otherwise.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectIntersectionFloat
 def get_rect_intersection_float(A:FRect?, B:FRect?): return _get_rect_intersection_float(typeof FRect, A, B)
+
+// Calculate the union of two rectangles.
+// A: an sdl.Rect structure representing the first rectangle.
+// B: an sdl.Rect structure representing the second rectangle.
+// Returns, in order:
+//   result: the union of rectangles `A` and `B`.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectUnion
 def get_rect_union(A:Rect?, B:Rect?): return _get_rect_union(typeof Rect, A, B)
+
+// Calculate the union of two rectangles with float precision.
+// A: an sdl.FRect structure representing the first rectangle.
+// B: an sdl.FRect structure representing the second rectangle.
+// Returns, in order:
+//   result: the union of rectangles `A` and `B`.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectUnionFloat
 def get_rect_union_float(A:FRect?, B:FRect?): return _get_rect_union_float(typeof FRect, A, B)
+
+// Get the clip rectangle for the current target.
+// renderer: the rendering context.
+// Returns, in order:
+//   rect: the current clipping area or an empty rectangle if clipping is disabled.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderClipRect
 def get_render_clip_rect(renderer): return _get_render_clip_rect(typeof Rect, renderer)
+
+// Get the final presentation rectangle for rendering.
+// renderer: the rendering context.
+// Returns, in order:
+//   rect: final presentation rectangle, may be nil.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderLogicalPresentationRect
 def get_render_logical_presentation_rect(renderer): return _get_render_logical_presentation_rect(typeof FRect, renderer)
+
+// Get the safe area for rendering within the current viewport.
+// renderer: the rendering context.
+// Returns, in order:
+//   rect: area that is safe for interactive content.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderSafeArea
 def get_render_safe_area(renderer): return _get_render_safe_area(typeof Rect, renderer)
+
+// Get the drawing area for the current target.
+// renderer: the rendering context.
+// Returns, in order:
+//   rect: the current drawing area.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderViewport
 def get_render_viewport(renderer): return _get_render_viewport(typeof Rect, renderer)
+
+// Get information about a filesystem path in a storage container.
+// storage: a storage container.
+// path: the path to query.
+// Returns, in order:
+//   info: information about the path, or nil to check for the existence of a file.
+//   ok: true on success or false if the file doesn't exist, or another failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetStoragePathInfo
 def get_storage_path_info(storage, path): return _get_storage_path_info(typeof PathInfo, storage, path)
+
+// Get the clipping rectangle for a surface.
+// surface: the sdl.Surface structure representing the surface to be clipped.
+// Returns, in order:
+//   rect: the clipping rectangle for the surface.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSurfaceClipRect
 def get_surface_clip_rect(surface): return _get_surface_clip_rect(typeof Rect, surface)
+
+// Get the area used to type Unicode text input.
+// window: the window for which to query the text input area.
+// Returns, in order:
+//   rect: the text input area, may be nil.
+//   cursor: offset of the current cursor location relative to `rect->x`, may be nil.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTextInputArea
 def get_text_input_area(window): return _get_text_input_area(typeof Rect, window)
+
+// Query the display mode to use when a window is visible at fullscreen.
+// window: the window to query.
+// Returns a pointer to the exclusive fullscreen mode to use or nil for borderless fullscreen desktop mode.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowFullscreenMode
 def get_window_fullscreen_mode(window): return _get_window_fullscreen_mode(typeof DisplayMode, window)
+
+// Get the mouse confinement rectangle of a window.
+// window: the window to query.
+// Returns a pointer to the mouse confinement rectangle of a window, or nil if there isn't one.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowMouseRect
 def get_window_mouse_rect(window): return _get_window_mouse_rect(typeof Rect, window)
+
+// Get the safe area for this window.
+// window: the window to query.
+// Returns, in order:
+//   rect: client area that is safe for interactive content.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowSafeArea
 def get_window_safe_area(window): return _get_window_safe_area(typeof Rect, window)
+
+// Determine whether two rectangles intersect.
+// A: an sdl.Rect structure representing the first rectangle.
+// B: an sdl.Rect structure representing the second rectangle.
+// Returns true if there is an intersection, false otherwise.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_HasRectIntersection
 def has_rect_intersection(A:Rect?, B:Rect?): return _has_rect_intersection(A, B)
+
+// Determine whether two rectangles intersect with float precision.
+// A: an sdl.FRect structure representing the first rectangle.
+// B: an sdl.FRect structure representing the second rectangle.
+// Returns true if there is an intersection, false otherwise.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_HasRectIntersectionFloat
 def has_rect_intersection_float(A:FRect?, B:FRect?): return _has_rect_intersection_float(A, B)
+
+// Lock a portion of the texture for **write-only** pixel access, and expose it as a SDL surface.
+// texture: the texture to lock for access, which must be created with `sdl.TEXTUREACCESS_STREAMING`.
+// rect: a pointer to the rectangle to lock for access. If the rect is nil, the entire texture will be locked.
+// Returns, in order:
+//   surface: an SDL surface of size **rect**. Don't assume any specific pixel content.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_LockTextureToSurface
 def lock_texture_to_surface(texture, rect:Rect?): return _lock_texture_to_surface(texture, rect)
+
+// Map an RGB triple to an opaque pixel value for a given pixel format.
+// format: a pointer to sdl.PixelFormatDetails describing the pixel format.
+// palette: an optional palette for indexed formats, may be nil.
+// r: the red component of the pixel in the range 0-255.
+// g: the green component of the pixel in the range 0-255.
+// b: the blue component of the pixel in the range 0-255.
+// Returns a pixel value.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_MapRGB
 def map_rgb(format:PixelFormatDetails?, palette, r, g, b): return _map_rgb(format, palette, r, g, b)
+
+// Map an RGBA quadruple to a pixel value for a given pixel format.
+// format: a pointer to sdl.PixelFormatDetails describing the pixel format.
+// palette: an optional palette for indexed formats, may be nil.
+// r: the red component of the pixel in the range 0-255.
+// g: the green component of the pixel in the range 0-255.
+// b: the blue component of the pixel in the range 0-255.
+// a: the alpha component of the pixel in the range 0-255.
+// Returns a pixel value.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_MapRGBA
 def map_rgba(format:PixelFormatDetails?, palette, r, g, b, a): return _map_rgba(format, palette, r, g, b, a)
+
+// Open a specific audio device.
+// devid: the device instance id to open, or sdl.AUDIO_DEVICE_DEFAULT_PLAYBACK or sdl.AUDIO_DEVICE_DEFAULT_RECORDING for the most reasonable default device.
+// spec: the requested device configuration. Can be nil to use reasonable defaults.
+// Returns the device ID on success or 0 on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenAudioDevice
 def open_audio_device(devid, spec:AudioSpec?): return _open_audio_device(devid, spec)
+
+// Open a video recording device (a "camera").
+// instance_id: the camera device instance ID.
+// spec: the desired format for data the device will provide. Can be nil.
+// Returns an sdl.Camera object or nil on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenCamera
 def open_camera(instance_id, spec:CameraSpec?): return _open_camera(instance_id, spec)
+
+// Fill a rectangle on the current rendering target with the drawing color at subpixel precision.
+// renderer: the renderer which should fill a rectangle.
+// rect: a pointer to the destination rectangle, or nil for the entire rendering target.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderFillRect
 def render_fill_rect(renderer, rect:FRect?): return _render_fill_rect(renderer, rect)
+
+// Fill some number of rectangles on the current rendering target with the drawing color at subpixel precision.
+// renderer: the renderer which should fill multiple rectangles.
+// rects: a pointer to an array of destination rectangles.
+// Returns, in order:
+//   count: the number of rectangles.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderFillRects
 def render_fill_rects(renderer, rects:[FRect]): return _render_fill_rects(renderer, rects)
+
+// Render a list of triangles, optionally using a texture and indices into the vertex array Color and alpha modulation is done per vertex (sdl.set_texture_color_mod and sdl.set_texture_alpha_mod are ignored).
+// renderer: the rendering context.
+// texture: (optional) The SDL texture to use.
+// vertices: vertices.
+// indices: (optional) An array of integer indices into the 'vertices' array, if nil all vertices will be rendered in sequential order.
+// Returns, in order:
+//   num_vertices: number of vertices.
+//   num_indices: number of indices.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderGeometry
 def render_geometry(renderer, texture, vertices:[Vertex], indices): return _render_geometry(renderer, texture, vertices, indices)
+
+// Draw a series of connected lines on the current rendering target at subpixel precision.
+// renderer: the renderer which should draw multiple lines.
+// points: the points along the lines.
+// Returns, in order:
+//   count: the number of points, drawing count-1 lines.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderLines
 def render_lines(renderer, points:[FPoint]): return _render_lines(renderer, points)
+
+// Draw multiple points on the current rendering target at subpixel precision.
+// renderer: the renderer which should draw multiple points.
+// points: the points to draw.
+// Returns, in order:
+//   count: the number of points to draw.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderPoints
 def render_points(renderer, points:[FPoint]): return _render_points(renderer, points)
+
+// Read pixels from the current rendering target.
+// renderer: the rendering context.
+// rect: an sdl.Rect structure representing the area to read, which will be clipped to the current viewport, or nil for the entire viewport.
+// Returns a new sdl.Surface on success or nil on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderReadPixels
 def render_read_pixels(renderer, rect:Rect?): return _render_read_pixels(renderer, rect)
+
+// Draw a rectangle on the current rendering target at subpixel precision.
+// renderer: the renderer which should draw a rectangle.
+// rect: a pointer to the destination rectangle, or nil to outline the entire rendering target.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderRect
 def render_rect(renderer, rect:FRect?): return _render_rect(renderer, rect)
+
+// Draw some number of rectangles on the current rendering target at subpixel precision.
+// renderer: the renderer which should draw multiple rectangles.
+// rects: a pointer to an array of destination rectangles.
+// Returns, in order:
+//   count: the number of rectangles.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderRects
 def render_rects(renderer, rects:[FRect]): return _render_rects(renderer, rects)
+
+// Copy a portion of the texture to the current rendering target at subpixel precision.
+// renderer: the renderer which should copy parts of a texture.
+// texture: the source texture.
+// srcrect: a pointer to the source rectangle, or nil for the entire texture.
+// dstrect: a pointer to the destination rectangle, or nil for the entire rendering target.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderTexture
 def render_texture(renderer, texture, srcrect:FRect?, dstrect:FRect?): return _render_texture(renderer, texture, srcrect, dstrect)
+
+// Perform a scaled copy using the 9-grid algorithm to the current rendering target at subpixel precision.
+// renderer: the renderer which should copy parts of a texture.
+// texture: the source texture.
+// srcrect: the sdl.Rect structure representing the rectangle to be used for the 9-grid, or nil to use the entire texture.
+// left_width: the width, in pixels, of the left corners in `srcrect`.
+// right_width: the width, in pixels, of the right corners in `srcrect`.
+// top_height: the height, in pixels, of the top corners in `srcrect`.
+// bottom_height: the height, in pixels, of the bottom corners in `srcrect`.
+// scale: the scale used to transform the corner of `srcrect` into the corner of `dstrect`, or 0.0f for an unscaled copy.
+// dstrect: a pointer to the destination rectangle, or nil for the entire rendering target.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderTexture9Grid
 def render_texture9_grid(renderer, texture, srcrect:FRect?, left_width, right_width, top_height, bottom_height, scale, dstrect:FRect?): return _render_texture9_grid(renderer, texture, srcrect, left_width, right_width, top_height, bottom_height, scale, dstrect)
+
+// Perform a scaled copy using the 9-grid algorithm to the current rendering target at subpixel precision.
+// renderer: the renderer which should copy parts of a texture.
+// texture: the source texture.
+// srcrect: the sdl.Rect structure representing the rectangle to be used for the 9-grid, or nil to use the entire texture.
+// left_width: the width, in pixels, of the left corners in `srcrect`.
+// right_width: the width, in pixels, of the right corners in `srcrect`.
+// top_height: the height, in pixels, of the top corners in `srcrect`.
+// bottom_height: the height, in pixels, of the bottom corners in `srcrect`.
+// scale: the scale used to transform the corner of `srcrect` into the corner of `dstrect`, or 0.0f for an unscaled copy.
+// dstrect: a pointer to the destination rectangle, or nil for the entire rendering target.
+// tileScale: the scale used to transform the borders and center of `srcrect` into the borders and middle of `dstrect`, or 1.0f for an unscaled copy.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderTexture9GridTiled
 def render_texture9_grid_tiled(renderer, texture, srcrect:FRect?, left_width, right_width, top_height, bottom_height, scale, dstrect:FRect?, tileScale): return _render_texture9_grid_tiled(renderer, texture, srcrect, left_width, right_width, top_height, bottom_height, scale, dstrect, tileScale)
+
+// Copy a portion of the source texture to the current rendering target, with affine transform, at subpixel precision.
+// renderer: the renderer which should copy parts of a texture.
+// texture: the source texture.
+// srcrect: a pointer to the source rectangle, or nil for the entire texture.
+// origin: a pointer to a point indicating where the top-left corner of srcrect should be mapped to, or nil for the rendering target's origin.
+// right: a pointer to a point indicating where the top-right corner of srcrect should be mapped to, or nil for the rendering target's top-right corner.
+// down: a pointer to a point indicating where the bottom-left corner of srcrect should be mapped to, or nil for the rendering target's bottom-left corner.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderTextureAffine
 def render_texture_affine(renderer, texture, srcrect:FRect?, origin:FPoint?, right:FPoint?, down:FPoint?): return _render_texture_affine(renderer, texture, srcrect, origin, right, down)
+
+// Copy a portion of the source texture to the current rendering target, with rotation and flipping, at subpixel precision.
+// renderer: the renderer which should copy parts of a texture.
+// texture: the source texture.
+// srcrect: a pointer to the source rectangle, or nil for the entire texture.
+// dstrect: a pointer to the destination rectangle, or nil for the entire rendering target.
+// angle: an angle in degrees that indicates the rotation that will be applied to dstrect, rotating it in a clockwise direction.
+// center: a pointer to a point indicating the point around which dstrect will be rotated (if nil, rotation will be done around dstrect.w/2, dstrect.h/2).
+// flip: an sdl.FlipMode value stating which flipping actions should be performed on the texture.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderTextureRotated
 def render_texture_rotated(renderer, texture, srcrect:FRect?, dstrect:FRect?, angle, center:FPoint?, flip): return _render_texture_rotated(renderer, texture, srcrect, dstrect, angle, center, flip)
+
+// Tile a portion of the texture to the current rendering target at subpixel precision.
+// renderer: the renderer which should copy parts of a texture.
+// texture: the source texture.
+// srcrect: a pointer to the source rectangle, or nil for the entire texture.
+// scale: the scale used to transform srcrect into the destination rectangle, e.g. a 32x32 texture with a scale of 2 would fill 64x64 tiles.
+// dstrect: a pointer to the destination rectangle, or nil for the entire rendering target.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderTextureTiled
 def render_texture_tiled(renderer, texture, srcrect:FRect?, scale, dstrect:FRect?): return _render_texture_tiled(renderer, texture, srcrect, scale, dstrect)
+
+// Change the input and output formats of an audio stream.
+// stream: the stream the format is being changed.
+// src_spec: the new format of the audio input; if nil, it is not changed.
+// dst_spec: the new format of the audio output; if nil, it is not changed.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_SetAudioStreamFormat
 def set_audio_stream_format(stream, src_spec:AudioSpec?, dst_spec:AudioSpec?): return _set_audio_stream_format(stream, src_spec, dst_spec)
+
+// Sets the current blend constants on a command buffer.
+// render_pass: a render pass handle.
+// blend_constants: the blend constant color.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPUBlendConstants
 def set_gpu_blend_constants(render_pass, blend_constants:FColor): return _set_gpu_blend_constants(render_pass, blend_constants)
+
+// Sets the current scissor state on a command buffer.
+// render_pass: a render pass handle.
+// scissor: the scissor area to set.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPUScissor
 def set_gpu_scissor(render_pass, scissor:Rect?): return _set_gpu_scissor(render_pass, scissor)
+
+// Sets the current viewport state on a command buffer.
+// render_pass: a render pass handle.
+// viewport: the viewport to set.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPUViewport
 def set_gpu_viewport(render_pass, viewport:GPUViewport?): return _set_gpu_viewport(render_pass, viewport)
+
+// Set a range of colors in a palette.
+// palette: the sdl.Palette structure to modify.
+// colors: an array of sdl.Color structures to copy into the palette.
+// firstcolor: the index of the first palette entry to modify.
+// ncolors: the number of entries to modify.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_SetPaletteColors
 def set_palette_colors(palette, colors:Color?, firstcolor, ncolors): return _set_palette_colors(palette, colors, firstcolor, ncolors)
+
+// Set the clip rectangle for rendering on the specified target.
+// renderer: the rendering context.
+// rect: an sdl.Rect structure representing the clip area, relative to the viewport, or nil to disable clipping.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderClipRect
 def set_render_clip_rect(renderer, rect:Rect?): return _set_render_clip_rect(renderer, rect)
+
+// Set the drawing area for rendering on the current target.
+// renderer: the rendering context.
+// rect: the sdl.Rect structure representing the drawing area, or nil to set the viewport to the entire target.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderViewport
 def set_render_viewport(renderer, rect:Rect?): return _set_render_viewport(renderer, rect)
+
+// Set the clipping rectangle for a surface.
+// surface: the sdl.Surface structure to be clipped.
+// rect: the sdl.Rect structure representing the clipping rectangle, or nil to disable clipping.
+// Returns true if the rectangle intersects the surface, otherwise false and blits will be completely clipped.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_SetSurfaceClipRect
 def set_surface_clip_rect(surface, rect:Rect?): return _set_surface_clip_rect(surface, rect)
+
+// Set the area used to type Unicode text input.
+// window: the window for which to set the text input area.
+// rect: the sdl.Rect representing the text input area, in window coordinates, or nil to clear it.
+// cursor: the offset of the current cursor location relative to `rect->x`, in window coordinates.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTextInputArea
 def set_text_input_area(window, rect:Rect?, cursor): return _set_text_input_area(window, rect, cursor)
+
+// Set the display mode to use when a window is visible and fullscreen.
+// window: the window to affect.
+// mode: a pointer to the display mode to use, which can be nil for borderless fullscreen desktop mode, or one of the fullscreen modes returned by sdl.get_fullscreen_display_modes() to set an exclusive fullscreen mode.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowFullscreenMode
 def set_window_fullscreen_mode(window, mode:DisplayMode?): return _set_window_fullscreen_mode(window, mode)
+
+// Confines the cursor to the specified area of a window.
+// window: the window that will be associated with the barrier.
+// rect: a rectangle area in window-relative coordinates. If nil the barrier for the specified window will be destroyed.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowMouseRect
 def set_window_mouse_rect(window, rect:Rect?): return _set_window_mouse_rect(window, rect)
+
+// Perform a stretched pixel copy from one surface to another.
+// src: the sdl.Surface structure to be copied from.
+// srcrect: the sdl.Rect structure representing the rectangle to be copied, or nil to copy the entire surface.
+// dst: the sdl.Surface structure that is the blit target.
+// dstrect: the sdl.Rect structure representing the target rectangle in the destination surface, or nil to fill the entire destination surface.
+// scaleMode: the sdl.ScaleMode to be used.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_StretchSurface
 def stretch_surface(src, srcrect:Rect?, dst, dstrect:Rect?, scaleMode): return _stretch_surface(src, srcrect, dst, dstrect, scaleMode)
+
+// Convert a GUID string into a sdl.GUID structure.
+// pchGUID: string containing an ASCII representation of a GUID.
+// Returns a sdl.GUID structure.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_StringToGUID
 def string_to_guid(pchGUID): return _string_to_guid(typeof GUID, pchGUID)
+
+// Converts an sdl.Time in nanoseconds since the epoch to a calendar time in the sdl.DateTime format.
+// ticks: the sdl.Time to be converted.
+// localTime: the resulting sdl.DateTime will be expressed in local time if true, otherwise it will be in Universal Coordinated Time (UTC).
+// Returns, in order:
+//   dt: the resulting sdl.DateTime.
+//   ok: true on success or false on failure; call sdl.get_error() for more information.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_TimeToDateTime
 def time_to_date_time(ticks, localTime): return _time_to_date_time(typeof DateTime, ticks, localTime)
+
+// Copy areas of the window surface to the screen.
+// window: the window to update.
+// rects: an array of sdl.Rect structures representing areas of the surface to copy, in pixels.
+// numrects: the number of rectangles.
+// Returns true on success or false on failure; call sdl.get_error() for more information.
+// Main thread only.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_UpdateWindowSurfaceRects
 def update_window_surface_rects(window, rects:Rect?, numrects): return _update_window_surface_rects(window, rects, numrects)
+
+// Uploads data from a transfer buffer to a buffer.
+// copy_pass: a copy pass handle.
+// source: the source transfer buffer with offset.
+// destination: the destination buffer with offset and size.
+// cycle: if true, cycles the buffer if it is already bound, otherwise overwrites the data.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_UploadToGPUBuffer
 def upload_to_gpu_buffer(copy_pass, source:GPUTransferBufferLocation?, destination:GPUBufferRegion?, cycle): return _upload_to_gpu_buffer(copy_pass, source, destination, cycle)
+
+// Uploads data from a transfer buffer to a texture.
+// copy_pass: a copy pass handle.
+// source: the source transfer buffer with image layout information.
+// destination: the destination texture region.
+// cycle: if true, cycles the texture if the texture is bound, otherwise overwrites the data.
+// SDL docs: https://wiki.libsdl.org/SDL3/SDL_UploadToGPUTexture
 def upload_to_gpu_texture(copy_pass, source:GPUTextureTransferInfo?, destination:GPUTextureRegion?, cycle): return _upload_to_gpu_texture(copy_pass, source, destination, cycle)

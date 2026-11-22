@@ -1633,7 +1633,7 @@ BuiltinGroup sdl_generated_builtins;
 #define BUILTIN_SYM(name) builtin_sdl_##name
 
 BUILTIN(acquire_camera_frame, "camera", "R:camera?", "IR:surface?",
-    "SDL_AcquireCameraFrame(resource<camera>? camera) -> int, resource<surface>?")
+    "Acquire a frame.\ncamera: opened camera device.\nReturns, in order:\n  timestampNS: frame's timestamp, or 0 on error. Can be nil.\n  result: a new frame of video on success, nil if none is currently available.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_AcquireCameraFrame")
 (VM &vm, iint *ret0, LResource * camera) {
     (void)vm;
     unsigned long long timestampNS_o = (unsigned long long)0;
@@ -1643,7 +1643,7 @@ BUILTIN(acquire_camera_frame, "camera", "R:camera?", "IR:surface?",
 }
 
 BUILTIN(acquire_gpu_command_buffer, "device", "R:gpudevice?", "R:gpucommandbuffer?",
-    "SDL_AcquireGPUCommandBuffer(resource<gpudevice>? device) -> resource<gpucommandbuffer>?")
+    "Acquire a command buffer.\ndevice: a GPU context.\nReturns a command buffer, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_AcquireGPUCommandBuffer")
 (VM &vm, LResource * device) {
     (void)vm;
     auto ret_ = SDL_AcquireGPUCommandBuffer((SDL_GPUDevice *)HP(device));
@@ -1651,7 +1651,7 @@ BUILTIN(acquire_gpu_command_buffer, "device", "R:gpudevice?", "R:gpucommandbuffe
 }
 
 BUILTIN(acquire_gpu_swapchain_texture, "command_buffer,window", "R:gpucommandbuffer?R:window?", "R:gputexture?IIB",
-    "SDL_AcquireGPUSwapchainTexture(resource<gpucommandbuffer>? command_buffer, resource<window>? window) -> resource<gputexture>?, int, int, bool")
+    "Acquire a texture to use in presentation.\ncommand_buffer: a command buffer.\nwindow: a window that has been claimed.\nReturns, in order:\n  swapchain_texture: swapchain texture handle.\n  swapchain_texture_width: swapchain texture width, may be nil.\n  swapchain_texture_height: swapchain texture height, may be nil.\n  ok: true on success, false on error; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_AcquireGPUSwapchainTexture")
 (VM &vm, LResource * *ret0, iint *ret1, iint *ret2, LResource * command_buffer, LResource * window) {
     (void)vm;
     SDL_GPUTexture *swapchain_texture_o = nullptr;
@@ -1665,7 +1665,7 @@ BUILTIN(acquire_gpu_swapchain_texture, "command_buffer,window", "R:gpucommandbuf
 }
 
 BUILTIN(add_gamepad_mapping, "mapping", "S?", "I",
-    "SDL_AddGamepadMapping(string? mapping) -> int")
+    "Add support for gamepads that SDL is unaware of or change the binding of an existing gamepad.\nmapping: the mapping string.\nReturns 1 if a new mapping is added, 0 if an existing mapping is updated, -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_AddGamepadMapping")
 (VM &vm, LString * mapping) {
     (void)vm;
     auto ret_ = SDL_AddGamepadMapping((mapping ? mapping->data() : nullptr));
@@ -1673,7 +1673,7 @@ BUILTIN(add_gamepad_mapping, "mapping", "S?", "I",
 }
 
 BUILTIN(add_gamepad_mappings_from_file, "file", "S?", "I",
-    "SDL_AddGamepadMappingsFromFile(string? file) -> int")
+    "Load a set of gamepad mappings from a file.\nfile: the mappings file to load.\nReturns the number of mappings added or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_AddGamepadMappingsFromFile")
 (VM &vm, LString * file) {
     (void)vm;
     auto ret_ = SDL_AddGamepadMappingsFromFile((file ? file->data() : nullptr));
@@ -1681,7 +1681,7 @@ BUILTIN(add_gamepad_mappings_from_file, "file", "S?", "I",
 }
 
 BUILTIN(add_gamepad_mappings_from_io, "src,closeio", "R:iostream?B", "I",
-    "SDL_AddGamepadMappingsFromIO(resource<iostream>? src, bool closeio) -> int")
+    "Load a set of gamepad mappings from an sdl.IOStream.\nsrc: the data stream for the mappings to be added.\ncloseio: if true, calls sdl.close_io() on `src` before returning, even in the case of an error.\nReturns the number of mappings added or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_AddGamepadMappingsFromIO")
 (VM &vm, LResource * src, iint closeio) {
     (void)vm;
     auto ret_ = SDL_AddGamepadMappingsFromIO((SDL_IOStream *)HP(src), (bool)closeio);
@@ -1689,7 +1689,7 @@ BUILTIN(add_gamepad_mappings_from_io, "src,closeio", "R:iostream?B", "I",
 }
 
 BUILTIN(add_surface_alternate_image, "surface,image", "R:surface?R:surface?", "B",
-    "SDL_AddSurfaceAlternateImage(resource<surface>? surface, resource<surface>? image) -> bool")
+    "Add an alternate version of a surface.\nsurface: the sdl.Surface structure to update.\nimage: a pointer to an alternate sdl.Surface to associate with this surface.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_AddSurfaceAlternateImage")
 (VM &vm, LResource * surface, LResource * image) {
     (void)vm;
     auto ret_ = SDL_AddSurfaceAlternateImage((SDL_Surface *)HP(surface), (SDL_Surface *)HP(image));
@@ -1697,7 +1697,7 @@ BUILTIN(add_surface_alternate_image, "surface,image", "R:surface?R:surface?", "B
 }
 
 BUILTIN(add_vulkan_render_semaphores, "renderer,wait_stage_mask,wait_semaphore,signal_semaphore", "R:renderer?III", "B",
-    "SDL_AddVulkanRenderSemaphores(resource<renderer>? renderer, int wait_stage_mask, int wait_semaphore, int signal_semaphore) -> bool")
+    "Add a set of synchronization semaphores for the current frame.\nrenderer: the rendering context.\nwait_stage_mask: the VkPipelineStageFlags for the wait.\nwait_semaphore: a VkSempahore to wait on before rendering the current frame, or 0 if not needed.\nsignal_semaphore: a VkSempahore that SDL will signal when rendering for the current frame is complete, or 0 if not needed.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_AddVulkanRenderSemaphores")
 (VM &vm, LResource * renderer, iint wait_stage_mask, iint wait_semaphore, iint signal_semaphore) {
     (void)vm;
     auto ret_ = SDL_AddVulkanRenderSemaphores((SDL_Renderer *)HP(renderer), (Uint32)wait_stage_mask, (Sint64)wait_semaphore, (Sint64)signal_semaphore);
@@ -1705,7 +1705,7 @@ BUILTIN(add_vulkan_render_semaphores, "renderer,wait_stage_mask,wait_semaphore,s
 }
 
 BUILTIN(async_io_from_file, "file,mode", "S?S?", "R:asyncio?",
-    "SDL_AsyncIOFromFile(string? file, string? mode) -> resource<asyncio>?")
+    "Use this function to create a new sdl.AsyncIO object for reading from and/or writing to a named file.\nfile: a UTF-8 string representing the filename to open.\nmode: an ASCII string representing the mode to be used for opening the file.\nReturns a pointer to the sdl.AsyncIO structure that is created or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_AsyncIOFromFile")
 (VM &vm, LString * file, LString * mode) {
     (void)vm;
     auto ret_ = SDL_AsyncIOFromFile((file ? file->data() : nullptr), (mode ? mode->data() : nullptr));
@@ -1713,7 +1713,7 @@ BUILTIN(async_io_from_file, "file,mode", "S?S?", "R:asyncio?",
 }
 
 BUILTIN(audio_device_paused, "devid", "I", "B",
-    "SDL_AudioDevicePaused(int devid) -> bool")
+    "Use this function to query if an audio device is paused.\ndevid: a device opened by sdl.open_audio_device().\nReturns true if device is valid and paused, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_AudioDevicePaused")
 (VM &vm, iint devid) {
     (void)vm;
     auto ret_ = SDL_AudioDevicePaused((SDL_AudioDeviceID)devid);
@@ -1721,7 +1721,7 @@ BUILTIN(audio_device_paused, "devid", "I", "B",
 }
 
 BUILTIN(audio_stream_device_paused, "stream", "R:audiostream?", "B",
-    "SDL_AudioStreamDevicePaused(resource<audiostream>? stream) -> bool")
+    "Use this function to query if an audio device associated with a stream is paused.\nstream: the audio stream associated with the audio device to query.\nReturns true if device is valid and paused, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_AudioStreamDevicePaused")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_AudioStreamDevicePaused((SDL_AudioStream *)HP(stream));
@@ -1729,7 +1729,7 @@ BUILTIN(audio_stream_device_paused, "stream", "R:audiostream?", "B",
 }
 
 BUILTIN(_begin_gpu_compute_pass, "command_buffer,storage_texture_bindings,storage_buffer_bindings", "R:gpucommandbuffer?AA", "R:gpucomputepass?",
-    "SDL_BeginGPUComputePass(resource<gpucommandbuffer>? command_buffer, [sdl.GPUStorageTextureReadWriteBinding] storage_texture_bindings, [sdl.GPUStorageBufferReadWriteBinding] storage_buffer_bindings) -> resource<gpucomputepass>?")
+    "Begins a compute pass on a command buffer.\ncommand_buffer: a command buffer.\nstorage_texture_bindings: an array of writeable storage texture binding structs.\nstorage_buffer_bindings: an array of writeable storage buffer binding structs.\nReturns, in order:\n  num_storage_texture_bindings: the number of storage textures to bind from the array.\n  num_storage_buffer_bindings: the number of storage buffers to bind from the array.\n  result: a compute pass handle.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BeginGPUComputePass")
 (VM &vm, LResource * command_buffer, RefObj * storage_texture_bindings, RefObj * storage_buffer_bindings) {
     (void)vm;
     Arena arena;
@@ -1746,7 +1746,7 @@ BUILTIN(_begin_gpu_compute_pass, "command_buffer,storage_texture_bindings,storag
 }
 
 BUILTIN(begin_gpu_copy_pass, "command_buffer", "R:gpucommandbuffer?", "R:gpucopypass?",
-    "SDL_BeginGPUCopyPass(resource<gpucommandbuffer>? command_buffer) -> resource<gpucopypass>?")
+    "Begins a copy pass on a command buffer.\ncommand_buffer: a command buffer.\nReturns a copy pass handle.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BeginGPUCopyPass")
 (VM &vm, LResource * command_buffer) {
     (void)vm;
     auto ret_ = SDL_BeginGPUCopyPass((SDL_GPUCommandBuffer *)HP(command_buffer));
@@ -1754,7 +1754,7 @@ BUILTIN(begin_gpu_copy_pass, "command_buffer", "R:gpucommandbuffer?", "R:gpucopy
 }
 
 BUILTIN(_begin_gpu_render_pass, "command_buffer,color_target_infos,depth_stencil_target_info", "R:gpucommandbuffer?AA", "R:gpurenderpass?",
-    "SDL_BeginGPURenderPass(resource<gpucommandbuffer>? command_buffer, [sdl.GPUColorTargetInfo] color_target_infos, sdl.GPUDepthStencilTargetInfo? depth_stencil_target_info) -> resource<gpurenderpass>?")
+    "Begins a render pass on a command buffer.\ncommand_buffer: a command buffer.\ncolor_target_infos: an array of texture subresources with corresponding clear values and load/store ops.\ndepth_stencil_target_info: a texture subresource with corresponding clear value and load/store ops, may be nil.\nReturns, in order:\n  num_color_targets: the number of color targets in the color_target_infos array.\n  result: a render pass handle.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BeginGPURenderPass")
 (VM &vm, LResource * command_buffer, RefObj * color_target_infos, RefObj * depth_stencil_target_info) {
     (void)vm;
     Arena arena;
@@ -1770,7 +1770,7 @@ BUILTIN(_begin_gpu_render_pass, "command_buffer,color_target_infos,depth_stencil
 }
 
 BUILTIN(bind_audio_stream, "devid,stream", "IR:audiostream?", "B",
-    "SDL_BindAudioStream(int devid, resource<audiostream>? stream) -> bool")
+    "Bind a single audio stream to an audio device.\ndevid: an audio device to bind a stream to.\nstream: an audio stream to bind to a device.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindAudioStream")
 (VM &vm, iint devid, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_BindAudioStream((SDL_AudioDeviceID)devid, (SDL_AudioStream *)HP(stream));
@@ -1778,7 +1778,7 @@ BUILTIN(bind_audio_stream, "devid,stream", "IR:audiostream?", "B",
 }
 
 BUILTIN(bind_audio_streams, "devid,streams", "IR:audiostream]", "B",
-    "SDL_BindAudioStreams(int devid, [resource<audiostream>] streams) -> bool")
+    "Bind a list of audio streams to an audio device.\ndevid: an audio device to bind a stream to.\nstreams: an array of audio streams to bind.\nReturns, in order:\n  num_streams: number streams listed in the `streams` array.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindAudioStreams")
 (VM &vm, iint devid, LVector * streams) {
     (void)vm;
     Arena arena;
@@ -1790,14 +1790,14 @@ BUILTIN(bind_audio_streams, "devid,streams", "IR:audiostream]", "B",
 }
 
 BUILTIN(bind_gpu_compute_pipeline, "compute_pass,compute_pipeline", "R:gpucomputepass?R:gpucomputepipeline?", "",
-    "SDL_BindGPUComputePipeline(resource<gpucomputepass>? compute_pass, resource<gpucomputepipeline>? compute_pipeline)")
+    "Binds a compute pipeline on a command buffer for use in compute dispatch.\ncompute_pass: a compute pass handle.\ncompute_pipeline: a compute pipeline to bind.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUComputePipeline")
 (VM &vm, LResource * compute_pass, LResource * compute_pipeline) {
     (void)vm;
     SDL_BindGPUComputePipeline((SDL_GPUComputePass *)HP(compute_pass), (SDL_GPUComputePipeline *)HP(compute_pipeline));
 }
 
 BUILTIN(_bind_gpu_compute_samplers, "compute_pass,first_slot,texture_sampler_bindings", "R:gpucomputepass?IA", "",
-    "SDL_BindGPUComputeSamplers(resource<gpucomputepass>? compute_pass, int first_slot, [sdl.GPUTextureSamplerBinding] texture_sampler_bindings)")
+    "Binds texture-sampler pairs for use on the compute shader.\ncompute_pass: a compute pass handle.\nfirst_slot: the compute sampler slot to begin binding from.\ntexture_sampler_bindings: an array of texture-sampler binding structs.\nReturns num_bindings: the number of texture-sampler bindings to bind from the array.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUComputeSamplers")
 (VM &vm, LResource * compute_pass, iint first_slot, RefObj * texture_sampler_bindings) {
     (void)vm;
     Arena arena;
@@ -1809,7 +1809,7 @@ BUILTIN(_bind_gpu_compute_samplers, "compute_pass,first_slot,texture_sampler_bin
 }
 
 BUILTIN(bind_gpu_compute_storage_buffers, "compute_pass,first_slot,storage_buffers", "R:gpucomputepass?IR:gpubuffer]", "",
-    "SDL_BindGPUComputeStorageBuffers(resource<gpucomputepass>? compute_pass, int first_slot, [resource<gpubuffer>] storage_buffers)")
+    "Binds storage buffers as readonly for use on the compute pipeline.\ncompute_pass: a compute pass handle.\nfirst_slot: the compute storage buffer slot to begin binding from.\nstorage_buffers: an array of storage buffer binding structs.\nReturns num_bindings: the number of storage buffers to bind from the array.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUComputeStorageBuffers")
 (VM &vm, LResource * compute_pass, iint first_slot, LVector * storage_buffers) {
     (void)vm;
     Arena arena;
@@ -1820,7 +1820,7 @@ BUILTIN(bind_gpu_compute_storage_buffers, "compute_pass,first_slot,storage_buffe
 }
 
 BUILTIN(bind_gpu_compute_storage_textures, "compute_pass,first_slot,storage_textures", "R:gpucomputepass?IR:gputexture]", "",
-    "SDL_BindGPUComputeStorageTextures(resource<gpucomputepass>? compute_pass, int first_slot, [resource<gputexture>] storage_textures)")
+    "Binds storage textures as readonly for use on the compute pipeline.\ncompute_pass: a compute pass handle.\nfirst_slot: the compute storage texture slot to begin binding from.\nstorage_textures: an array of storage textures.\nReturns num_bindings: the number of storage textures to bind from the array.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUComputeStorageTextures")
 (VM &vm, LResource * compute_pass, iint first_slot, LVector * storage_textures) {
     (void)vm;
     Arena arena;
@@ -1831,7 +1831,7 @@ BUILTIN(bind_gpu_compute_storage_textures, "compute_pass,first_slot,storage_text
 }
 
 BUILTIN(_bind_gpu_fragment_samplers, "render_pass,first_slot,texture_sampler_bindings", "R:gpurenderpass?IA", "",
-    "SDL_BindGPUFragmentSamplers(resource<gpurenderpass>? render_pass, int first_slot, [sdl.GPUTextureSamplerBinding] texture_sampler_bindings)")
+    "Binds texture-sampler pairs for use on the fragment shader.\nrender_pass: a render pass handle.\nfirst_slot: the fragment sampler slot to begin binding from.\ntexture_sampler_bindings: an array of texture-sampler binding structs.\nReturns num_bindings: the number of texture-sampler pairs to bind from the array.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUFragmentSamplers")
 (VM &vm, LResource * render_pass, iint first_slot, RefObj * texture_sampler_bindings) {
     (void)vm;
     Arena arena;
@@ -1843,7 +1843,7 @@ BUILTIN(_bind_gpu_fragment_samplers, "render_pass,first_slot,texture_sampler_bin
 }
 
 BUILTIN(bind_gpu_fragment_storage_buffers, "render_pass,first_slot,storage_buffers", "R:gpurenderpass?IR:gpubuffer]", "",
-    "SDL_BindGPUFragmentStorageBuffers(resource<gpurenderpass>? render_pass, int first_slot, [resource<gpubuffer>] storage_buffers)")
+    "Binds storage buffers for use on the fragment shader.\nrender_pass: a render pass handle.\nfirst_slot: the fragment storage buffer slot to begin binding from.\nstorage_buffers: an array of storage buffers.\nReturns num_bindings: the number of storage buffers to bind from the array.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUFragmentStorageBuffers")
 (VM &vm, LResource * render_pass, iint first_slot, LVector * storage_buffers) {
     (void)vm;
     Arena arena;
@@ -1854,7 +1854,7 @@ BUILTIN(bind_gpu_fragment_storage_buffers, "render_pass,first_slot,storage_buffe
 }
 
 BUILTIN(bind_gpu_fragment_storage_textures, "render_pass,first_slot,storage_textures", "R:gpurenderpass?IR:gputexture]", "",
-    "SDL_BindGPUFragmentStorageTextures(resource<gpurenderpass>? render_pass, int first_slot, [resource<gputexture>] storage_textures)")
+    "Binds storage textures for use on the fragment shader.\nrender_pass: a render pass handle.\nfirst_slot: the fragment storage texture slot to begin binding from.\nstorage_textures: an array of storage textures.\nReturns num_bindings: the number of storage textures to bind from the array.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUFragmentStorageTextures")
 (VM &vm, LResource * render_pass, iint first_slot, LVector * storage_textures) {
     (void)vm;
     Arena arena;
@@ -1865,14 +1865,14 @@ BUILTIN(bind_gpu_fragment_storage_textures, "render_pass,first_slot,storage_text
 }
 
 BUILTIN(bind_gpu_graphics_pipeline, "render_pass,graphics_pipeline", "R:gpurenderpass?R:gpugraphicspipeline?", "",
-    "SDL_BindGPUGraphicsPipeline(resource<gpurenderpass>? render_pass, resource<gpugraphicspipeline>? graphics_pipeline)")
+    "Binds a graphics pipeline on a render pass to be used in rendering.\nrender_pass: a render pass handle.\ngraphics_pipeline: the graphics pipeline to bind.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUGraphicsPipeline")
 (VM &vm, LResource * render_pass, LResource * graphics_pipeline) {
     (void)vm;
     SDL_BindGPUGraphicsPipeline((SDL_GPURenderPass *)HP(render_pass), (SDL_GPUGraphicsPipeline *)HP(graphics_pipeline));
 }
 
 BUILTIN(_bind_gpu_index_buffer, "render_pass,binding", "R:gpurenderpass?A", "",
-    "SDL_BindGPUIndexBuffer(resource<gpurenderpass>? render_pass, [sdl.GPUBufferBinding] binding)")
+    "Binds an index buffer on a command buffer for use with subsequent draw calls.\nrender_pass: a render pass handle.\nbinding: a pointer to a struct containing an index buffer and offset.\nReturns index_element_size: whether the index values in the buffer are 16- or 32-bit.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUIndexBuffer")
 (VM &vm, LResource * render_pass, RefObj * binding) {
     (void)vm;
     Arena arena;
@@ -1884,7 +1884,7 @@ BUILTIN(_bind_gpu_index_buffer, "render_pass,binding", "R:gpurenderpass?A", "",
 }
 
 BUILTIN(_bind_gpu_vertex_buffers, "render_pass,first_slot,bindings", "R:gpurenderpass?IA", "",
-    "SDL_BindGPUVertexBuffers(resource<gpurenderpass>? render_pass, int first_slot, [sdl.GPUBufferBinding] bindings)")
+    "Binds vertex buffers on a command buffer for use with subsequent draw calls.\nrender_pass: a render pass handle.\nfirst_slot: the vertex buffer slot to begin binding from.\nbindings: an array of sdl.GPUBufferBinding structs containing vertex buffers and offset values.\nReturns num_bindings: the number of bindings in the bindings array.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUVertexBuffers")
 (VM &vm, LResource * render_pass, iint first_slot, RefObj * bindings) {
     (void)vm;
     Arena arena;
@@ -1896,7 +1896,7 @@ BUILTIN(_bind_gpu_vertex_buffers, "render_pass,first_slot,bindings", "R:gpurende
 }
 
 BUILTIN(_bind_gpu_vertex_samplers, "render_pass,first_slot,texture_sampler_bindings", "R:gpurenderpass?IA", "",
-    "SDL_BindGPUVertexSamplers(resource<gpurenderpass>? render_pass, int first_slot, [sdl.GPUTextureSamplerBinding] texture_sampler_bindings)")
+    "Binds texture-sampler pairs for use on the vertex shader.\nrender_pass: a render pass handle.\nfirst_slot: the vertex sampler slot to begin binding from.\ntexture_sampler_bindings: an array of texture-sampler binding structs.\nReturns num_bindings: the number of texture-sampler pairs to bind from the array.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUVertexSamplers")
 (VM &vm, LResource * render_pass, iint first_slot, RefObj * texture_sampler_bindings) {
     (void)vm;
     Arena arena;
@@ -1908,7 +1908,7 @@ BUILTIN(_bind_gpu_vertex_samplers, "render_pass,first_slot,texture_sampler_bindi
 }
 
 BUILTIN(bind_gpu_vertex_storage_buffers, "render_pass,first_slot,storage_buffers", "R:gpurenderpass?IR:gpubuffer]", "",
-    "SDL_BindGPUVertexStorageBuffers(resource<gpurenderpass>? render_pass, int first_slot, [resource<gpubuffer>] storage_buffers)")
+    "Binds storage buffers for use on the vertex shader.\nrender_pass: a render pass handle.\nfirst_slot: the vertex storage buffer slot to begin binding from.\nstorage_buffers: an array of buffers.\nReturns num_bindings: the number of buffers to bind from the array.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUVertexStorageBuffers")
 (VM &vm, LResource * render_pass, iint first_slot, LVector * storage_buffers) {
     (void)vm;
     Arena arena;
@@ -1919,7 +1919,7 @@ BUILTIN(bind_gpu_vertex_storage_buffers, "render_pass,first_slot,storage_buffers
 }
 
 BUILTIN(bind_gpu_vertex_storage_textures, "render_pass,first_slot,storage_textures", "R:gpurenderpass?IR:gputexture]", "",
-    "SDL_BindGPUVertexStorageTextures(resource<gpurenderpass>? render_pass, int first_slot, [resource<gputexture>] storage_textures)")
+    "Binds storage textures for use on the vertex shader.\nrender_pass: a render pass handle.\nfirst_slot: the vertex storage texture slot to begin binding from.\nstorage_textures: an array of storage textures.\nReturns num_bindings: the number of storage texture to bind from the array.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BindGPUVertexStorageTextures")
 (VM &vm, LResource * render_pass, iint first_slot, LVector * storage_textures) {
     (void)vm;
     Arena arena;
@@ -1930,7 +1930,7 @@ BUILTIN(bind_gpu_vertex_storage_textures, "render_pass,first_slot,storage_textur
 }
 
 BUILTIN(_blit_gpu_texture, "command_buffer,info", "R:gpucommandbuffer?A", "",
-    "SDL_BlitGPUTexture(resource<gpucommandbuffer>? command_buffer, sdl.GPUBlitInfo? info)")
+    "Blits from a source texture region to a destination texture region.\ncommand_buffer: a command buffer.\ninfo: the blit info struct containing the blit parameters.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitGPUTexture")
 (VM &vm, LResource * command_buffer, RefObj * info) {
     (void)vm;
     Arena arena;
@@ -1941,7 +1941,7 @@ BUILTIN(_blit_gpu_texture, "command_buffer,info", "R:gpucommandbuffer?A", "",
 }
 
 BUILTIN(_blit_surface, "src,srcrect,dst,dstrect", "R:surface?AR:surface?A", "B",
-    "SDL_BlitSurface(resource<surface>? src, sdl.Rect? srcrect, resource<surface>? dst, sdl.Rect? dstrect) -> bool")
+    "Performs a fast blit from the source surface to the destination surface with clipping.\nsrc: the sdl.Surface structure to be copied from.\nsrcrect: the sdl.Rect structure representing the rectangle to be copied, or nil to copy the entire surface.\ndst: the sdl.Surface structure that is the blit target.\ndstrect: the sdl.Rect structure representing the x and y position in the destination surface, or nil for (0,0). The width and height are ignored, and are copied from `srcrect`. If you want a specific width and height, you should use sdl.blit_surface_scaled().\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurface")
 (VM &vm, LResource * src, RefObj * srcrect, LResource * dst, RefObj * dstrect) {
     (void)vm;
     Arena arena;
@@ -1956,7 +1956,7 @@ BUILTIN(_blit_surface, "src,srcrect,dst,dstrect", "R:surface?AR:surface?A", "B",
 }
 
 BUILTIN(_blit_surface9_grid, "src,srcrect,left_width,right_width,top_height,bottom_height,scale,scaleMode,dst,dstrect", "R:surface?AIIIIFIR:surface?A", "B",
-    "SDL_BlitSurface9Grid(resource<surface>? src, sdl.Rect? srcrect, int left_width, int right_width, int top_height, int bottom_height, float scale, int scaleMode, resource<surface>? dst, sdl.Rect? dstrect) -> bool")
+    "Perform a scaled blit using the 9-grid algorithm to a destination surface, which may be of a different format.\nsrc: the sdl.Surface structure to be copied from.\nsrcrect: the sdl.Rect structure representing the rectangle to be used for the 9-grid, or nil to use the entire surface.\nleft_width: the width, in pixels, of the left corners in `srcrect`.\nright_width: the width, in pixels, of the right corners in `srcrect`.\ntop_height: the height, in pixels, of the top corners in `srcrect`.\nbottom_height: the height, in pixels, of the bottom corners in `srcrect`.\nscale: the scale used to transform the corner of `srcrect` into the corner of `dstrect`, or 0.0f for an unscaled blit.\nscaleMode: scale algorithm to be used.\ndst: the sdl.Surface structure that is the blit target.\ndstrect: the sdl.Rect structure representing the target rectangle in the destination surface, or nil to fill the entire surface.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurface9Grid")
 (VM &vm, LResource * src, RefObj * srcrect, iint left_width, iint right_width, iint top_height, iint bottom_height, double scale, iint scaleMode, LResource * dst, RefObj * dstrect) {
     (void)vm;
     Arena arena;
@@ -1971,7 +1971,7 @@ BUILTIN(_blit_surface9_grid, "src,srcrect,left_width,right_width,top_height,bott
 }
 
 BUILTIN(_blit_surface_scaled, "src,srcrect,dst,dstrect,scaleMode", "R:surface?AR:surface?AI", "B",
-    "SDL_BlitSurfaceScaled(resource<surface>? src, sdl.Rect? srcrect, resource<surface>? dst, sdl.Rect? dstrect, int scaleMode) -> bool")
+    "Perform a scaled blit to a destination surface, which may be of a different format.\nsrc: the sdl.Surface structure to be copied from.\nsrcrect: the sdl.Rect structure representing the rectangle to be copied, or nil to copy the entire surface.\ndst: the sdl.Surface structure that is the blit target.\ndstrect: the sdl.Rect structure representing the target rectangle in the destination surface, or nil to fill the entire destination surface.\nscaleMode: the sdl.ScaleMode to be used.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurfaceScaled")
 (VM &vm, LResource * src, RefObj * srcrect, LResource * dst, RefObj * dstrect, iint scaleMode) {
     (void)vm;
     Arena arena;
@@ -1986,7 +1986,7 @@ BUILTIN(_blit_surface_scaled, "src,srcrect,dst,dstrect,scaleMode", "R:surface?AR
 }
 
 BUILTIN(_blit_surface_tiled, "src,srcrect,dst,dstrect", "R:surface?AR:surface?A", "B",
-    "SDL_BlitSurfaceTiled(resource<surface>? src, sdl.Rect? srcrect, resource<surface>? dst, sdl.Rect? dstrect) -> bool")
+    "Perform a tiled blit to a destination surface, which may be of a different format.\nsrc: the sdl.Surface structure to be copied from.\nsrcrect: the sdl.Rect structure representing the rectangle to be copied, or nil to copy the entire surface.\ndst: the sdl.Surface structure that is the blit target.\ndstrect: the sdl.Rect structure representing the target rectangle in the destination surface, or nil to fill the entire surface.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurfaceTiled")
 (VM &vm, LResource * src, RefObj * srcrect, LResource * dst, RefObj * dstrect) {
     (void)vm;
     Arena arena;
@@ -2001,7 +2001,7 @@ BUILTIN(_blit_surface_tiled, "src,srcrect,dst,dstrect", "R:surface?AR:surface?A"
 }
 
 BUILTIN(_blit_surface_tiled_with_scale, "src,srcrect,scale,scaleMode,dst,dstrect", "R:surface?AFIR:surface?A", "B",
-    "SDL_BlitSurfaceTiledWithScale(resource<surface>? src, sdl.Rect? srcrect, float scale, int scaleMode, resource<surface>? dst, sdl.Rect? dstrect) -> bool")
+    "Perform a scaled and tiled blit to a destination surface, which may be of a different format.\nsrc: the sdl.Surface structure to be copied from.\nsrcrect: the sdl.Rect structure representing the rectangle to be copied, or nil to copy the entire surface.\nscale: the scale used to transform srcrect into the destination rectangle, e.g. a 32x32 texture with a scale of 2 would fill 64x64 tiles.\nscaleMode: scale algorithm to be used.\ndst: the sdl.Surface structure that is the blit target.\ndstrect: the sdl.Rect structure representing the target rectangle in the destination surface, or nil to fill the entire surface.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurfaceTiledWithScale")
 (VM &vm, LResource * src, RefObj * srcrect, double scale, iint scaleMode, LResource * dst, RefObj * dstrect) {
     (void)vm;
     Arena arena;
@@ -2016,7 +2016,7 @@ BUILTIN(_blit_surface_tiled_with_scale, "src,srcrect,scale,scaleMode,dst,dstrect
 }
 
 BUILTIN(_blit_surface_unchecked, "src,srcrect,dst,dstrect", "R:surface?AR:surface?A", "B",
-    "SDL_BlitSurfaceUnchecked(resource<surface>? src, sdl.Rect? srcrect, resource<surface>? dst, sdl.Rect? dstrect) -> bool")
+    "Perform low-level surface blitting only.\nsrc: the sdl.Surface structure to be copied from.\nsrcrect: the sdl.Rect structure representing the rectangle to be copied, may not be nil.\ndst: the sdl.Surface structure that is the blit target.\ndstrect: the sdl.Rect structure representing the target rectangle in the destination surface, may not be nil.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurfaceUnchecked")
 (VM &vm, LResource * src, RefObj * srcrect, LResource * dst, RefObj * dstrect) {
     (void)vm;
     Arena arena;
@@ -2031,7 +2031,7 @@ BUILTIN(_blit_surface_unchecked, "src,srcrect,dst,dstrect", "R:surface?AR:surfac
 }
 
 BUILTIN(_blit_surface_unchecked_scaled, "src,srcrect,dst,dstrect,scaleMode", "R:surface?AR:surface?AI", "B",
-    "SDL_BlitSurfaceUncheckedScaled(resource<surface>? src, sdl.Rect? srcrect, resource<surface>? dst, sdl.Rect? dstrect, int scaleMode) -> bool")
+    "Perform low-level surface scaled blitting only.\nsrc: the sdl.Surface structure to be copied from.\nsrcrect: the sdl.Rect structure representing the rectangle to be copied, may not be nil.\ndst: the sdl.Surface structure that is the blit target.\ndstrect: the sdl.Rect structure representing the target rectangle in the destination surface, may not be nil.\nscaleMode: the sdl.ScaleMode to be used.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BlitSurfaceUncheckedScaled")
 (VM &vm, LResource * src, RefObj * srcrect, LResource * dst, RefObj * dstrect, iint scaleMode) {
     (void)vm;
     Arena arena;
@@ -2046,14 +2046,14 @@ BUILTIN(_blit_surface_unchecked_scaled, "src,srcrect,dst,dstrect,scaleMode", "R:
 }
 
 BUILTIN(broadcast_condition, "cond", "R:condition?", "",
-    "SDL_BroadcastCondition(resource<condition>? cond)")
+    "Restart all threads that are waiting on the condition variable.\ncond: the condition variable to signal.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_BroadcastCondition")
 (VM &vm, LResource * cond) {
     (void)vm;
     SDL_BroadcastCondition((SDL_Condition *)HP(cond));
 }
 
 BUILTIN(calculate_gpu_texture_format_size, "format,width,height,depth_or_layer_count", "IIII", "I",
-    "SDL_CalculateGPUTextureFormatSize(int format, int width, int height, int depth_or_layer_count) -> int")
+    "Calculate the size in bytes of a texture format with dimensions.\nformat: a texture format.\nwidth: width in pixels.\nheight: height in pixels.\ndepth_or_layer_count: depth for 3D textures or layer count otherwise.\nReturns the size of a texture with this format and dimensions.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CalculateGPUTextureFormatSize")
 (VM &vm, iint format, iint width, iint height, iint depth_or_layer_count) {
     (void)vm;
     auto ret_ = SDL_CalculateGPUTextureFormatSize((SDL_GPUTextureFormat)format, (Uint32)width, (Uint32)height, (Uint32)depth_or_layer_count);
@@ -2061,7 +2061,7 @@ BUILTIN(calculate_gpu_texture_format_size, "format,width,height,depth_or_layer_c
 }
 
 BUILTIN(cancel_gpu_command_buffer, "command_buffer", "R:gpucommandbuffer?", "B",
-    "SDL_CancelGPUCommandBuffer(resource<gpucommandbuffer>? command_buffer) -> bool")
+    "Cancels a command buffer.\ncommand_buffer: a command buffer.\nReturns true on success, false on error; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CancelGPUCommandBuffer")
 (VM &vm, LResource * command_buffer) {
     (void)vm;
     auto ret_ = SDL_CancelGPUCommandBuffer((SDL_GPUCommandBuffer *)HP(command_buffer));
@@ -2069,7 +2069,7 @@ BUILTIN(cancel_gpu_command_buffer, "command_buffer", "R:gpucommandbuffer?", "B",
 }
 
 BUILTIN(capture_mouse, "enabled", "B", "B",
-    "SDL_CaptureMouse(bool enabled) -> bool")
+    "Capture the mouse and to track input outside an SDL window.\nenabled: true to enable capturing, false to disable.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CaptureMouse")
 (VM &vm, iint enabled) {
     (void)vm;
     auto ret_ = SDL_CaptureMouse((bool)enabled);
@@ -2077,7 +2077,7 @@ BUILTIN(capture_mouse, "enabled", "B", "B",
 }
 
 BUILTIN(claim_window_for_gpu_device, "device,window", "R:gpudevice?R:window?", "B",
-    "SDL_ClaimWindowForGPUDevice(resource<gpudevice>? device, resource<window>? window) -> bool")
+    "Claims a window, creating a swapchain structure for it.\ndevice: a GPU context.\nwindow: an sdl.Window.\nReturns true on success, or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ClaimWindowForGPUDevice")
 (VM &vm, LResource * device, LResource * window) {
     (void)vm;
     auto ret_ = SDL_ClaimWindowForGPUDevice((SDL_GPUDevice *)HP(device), (SDL_Window *)HP(window));
@@ -2085,7 +2085,7 @@ BUILTIN(claim_window_for_gpu_device, "device,window", "R:gpudevice?R:window?", "
 }
 
 BUILTIN(clear_audio_stream, "stream", "R:audiostream?", "B",
-    "SDL_ClearAudioStream(resource<audiostream>? stream) -> bool")
+    "Clear any pending data in the stream.\nstream: the audio stream to clear.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ClearAudioStream")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_ClearAudioStream((SDL_AudioStream *)HP(stream));
@@ -2093,7 +2093,7 @@ BUILTIN(clear_audio_stream, "stream", "R:audiostream?", "B",
 }
 
 BUILTIN(clear_clipboard_data, "", "", "B",
-    "SDL_ClearClipboardData() -> bool")
+    "Clear the clipboard data.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ClearClipboardData")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_ClearClipboardData();
@@ -2101,7 +2101,7 @@ BUILTIN(clear_clipboard_data, "", "", "B",
 }
 
 BUILTIN(clear_composition, "window", "R:window?", "B",
-    "SDL_ClearComposition(resource<window>? window) -> bool")
+    "Dismiss the composition window/IME without disabling the subsystem.\nwindow: the window to affect.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ClearComposition")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_ClearComposition((SDL_Window *)HP(window));
@@ -2109,7 +2109,7 @@ BUILTIN(clear_composition, "window", "R:window?", "B",
 }
 
 BUILTIN(clear_error, "", "", "B",
-    "SDL_ClearError() -> bool")
+    "Clear any previous error message for this thread.\nReturns true.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ClearError")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_ClearError();
@@ -2117,7 +2117,7 @@ BUILTIN(clear_error, "", "", "B",
 }
 
 BUILTIN(clear_property, "props,name", "IS?", "B",
-    "SDL_ClearProperty(int props, string? name) -> bool")
+    "Clear a property from a group of properties.\nprops: the properties to modify.\nname: the name of the property to clear.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ClearProperty")
 (VM &vm, iint props, LString * name) {
     (void)vm;
     auto ret_ = SDL_ClearProperty((SDL_PropertiesID)props, (name ? name->data() : nullptr));
@@ -2125,7 +2125,7 @@ BUILTIN(clear_property, "props,name", "IS?", "B",
 }
 
 BUILTIN(clear_surface, "surface,r,g,b,a", "R:surface?FFFF", "B",
-    "SDL_ClearSurface(resource<surface>? surface, float r, float g, float b, float a) -> bool")
+    "Clear a surface with a specific color, with floating point precision.\nsurface: the sdl.Surface to clear.\nr: the red component of the pixel, normally in the range 0-1.\ng: the green component of the pixel, normally in the range 0-1.\nb: the blue component of the pixel, normally in the range 0-1.\na: the alpha component of the pixel, normally in the range 0-1.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ClearSurface")
 (VM &vm, LResource * surface, double r, double g, double b, double a) {
     (void)vm;
     auto ret_ = SDL_ClearSurface((SDL_Surface *)HP(surface), (float)r, (float)g, (float)b, (float)a);
@@ -2133,21 +2133,21 @@ BUILTIN(clear_surface, "surface,r,g,b,a", "R:surface?FFFF", "B",
 }
 
 BUILTIN(click_tray_entry, "entry", "R:trayentry?", "",
-    "SDL_ClickTrayEntry(resource<trayentry>? entry)")
+    "Simulate a click on a tray entry.\nentry: The entry to activate.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ClickTrayEntry")
 (VM &vm, LResource * entry) {
     (void)vm;
     SDL_ClickTrayEntry((SDL_TrayEntry *)HP(entry));
 }
 
 BUILTIN(close_audio_device, "devid", "I", "",
-    "SDL_CloseAudioDevice(int devid)")
+    "Close a previously-opened audio device.\ndevid: an audio device id previously returned by sdl.open_audio_device().\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CloseAudioDevice")
 (VM &vm, iint devid) {
     (void)vm;
     SDL_CloseAudioDevice((SDL_AudioDeviceID)devid);
 }
 
 BUILTIN(close_camera, "camera", "R:camera?", "",
-    "SDL_CloseCamera(resource<camera>? camera)")
+    "Use this function to shut down camera processing and close the camera device.\ncamera: opened camera device.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CloseCamera")
 (VM &vm, LResource * camera) {
     (void)vm;
     SDL_CloseCamera((SDL_Camera *)HP(camera));
@@ -2155,7 +2155,7 @@ BUILTIN(close_camera, "camera", "R:camera?", "",
 }
 
 BUILTIN(close_gamepad, "gamepad", "R:gamepad?", "",
-    "SDL_CloseGamepad(resource<gamepad>? gamepad)")
+    "Close a gamepad previously opened with sdl.open_gamepad().\ngamepad: a gamepad identifier previously returned by sdl.open_gamepad().\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CloseGamepad")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     SDL_CloseGamepad((SDL_Gamepad *)HP(gamepad));
@@ -2163,7 +2163,7 @@ BUILTIN(close_gamepad, "gamepad", "R:gamepad?", "",
 }
 
 BUILTIN(close_haptic, "haptic", "R:haptic?", "",
-    "SDL_CloseHaptic(resource<haptic>? haptic)")
+    "Close a haptic device previously opened with sdl.open_haptic().\nhaptic: the sdl.Haptic device to close.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CloseHaptic")
 (VM &vm, LResource * haptic) {
     (void)vm;
     SDL_CloseHaptic((SDL_Haptic *)HP(haptic));
@@ -2171,7 +2171,7 @@ BUILTIN(close_haptic, "haptic", "R:haptic?", "",
 }
 
 BUILTIN(close_io, "context", "R:iostream?", "B",
-    "SDL_CloseIO(resource<iostream>? context) -> bool")
+    "Close and free an allocated sdl.IOStream structure.\ncontext: sdl.IOStream structure to close.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CloseIO")
 (VM &vm, LResource * context) {
     (void)vm;
     auto ret_ = SDL_CloseIO((SDL_IOStream *)HP(context));
@@ -2179,7 +2179,7 @@ BUILTIN(close_io, "context", "R:iostream?", "B",
 }
 
 BUILTIN(close_joystick, "joystick", "R:joystick?", "",
-    "SDL_CloseJoystick(resource<joystick>? joystick)")
+    "Close a joystick previously opened with sdl.open_joystick().\njoystick: the joystick device to close.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CloseJoystick")
 (VM &vm, LResource * joystick) {
     (void)vm;
     SDL_CloseJoystick((SDL_Joystick *)HP(joystick));
@@ -2187,7 +2187,7 @@ BUILTIN(close_joystick, "joystick", "R:joystick?", "",
 }
 
 BUILTIN(close_sensor, "sensor", "R:sensor?", "",
-    "SDL_CloseSensor(resource<sensor>? sensor)")
+    "Close a sensor previously opened with sdl.open_sensor().\nsensor: the sdl.Sensor object to close.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CloseSensor")
 (VM &vm, LResource * sensor) {
     (void)vm;
     SDL_CloseSensor((SDL_Sensor *)HP(sensor));
@@ -2195,7 +2195,7 @@ BUILTIN(close_sensor, "sensor", "R:sensor?", "",
 }
 
 BUILTIN(close_storage, "storage", "R:storage?", "B",
-    "SDL_CloseStorage(resource<storage>? storage) -> bool")
+    "Closes and frees a storage container.\nstorage: a storage container to close.\nReturns true if the container was freed with no errors, false otherwise; call sdl.get_error() for more information. Even if the function returns an error, the container data will be freed; the error is only for informational purposes.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CloseStorage")
 (VM &vm, LResource * storage) {
     (void)vm;
     auto ret_ = SDL_CloseStorage((SDL_Storage *)HP(storage));
@@ -2204,7 +2204,7 @@ BUILTIN(close_storage, "storage", "R:storage?", "B",
 }
 
 BUILTIN(compose_custom_blend_mode, "srcColorFactor,dstColorFactor,colorOperation,srcAlphaFactor,dstAlphaFactor,alphaOperation", "IIIIII", "I",
-    "SDL_ComposeCustomBlendMode(int srcColorFactor, int dstColorFactor, int colorOperation, int srcAlphaFactor, int dstAlphaFactor, int alphaOperation) -> int")
+    "Compose a custom blend mode for renderers.\nsrcColorFactor: the sdl.BlendFactor applied to the red, green, and blue components of the source pixels.\ndstColorFactor: the sdl.BlendFactor applied to the red, green, and blue components of the destination pixels.\ncolorOperation: the sdl.BlendOperation used to combine the red, green, and blue components of the source and destination pixels.\nsrcAlphaFactor: the sdl.BlendFactor applied to the alpha component of the source pixels.\ndstAlphaFactor: the sdl.BlendFactor applied to the alpha component of the destination pixels.\nalphaOperation: the sdl.BlendOperation used to combine the alpha component of the source and destination pixels.\nReturns an sdl.BlendMode that represents the chosen factors and operations.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ComposeCustomBlendMode")
 (VM &vm, iint srcColorFactor, iint dstColorFactor, iint colorOperation, iint srcAlphaFactor, iint dstAlphaFactor, iint alphaOperation) {
     (void)vm;
     auto ret_ = SDL_ComposeCustomBlendMode((SDL_BlendFactor)srcColorFactor, (SDL_BlendFactor)dstColorFactor, (SDL_BlendOperation)colorOperation, (SDL_BlendFactor)srcAlphaFactor, (SDL_BlendFactor)dstAlphaFactor, (SDL_BlendOperation)alphaOperation);
@@ -2212,7 +2212,7 @@ BUILTIN(compose_custom_blend_mode, "srcColorFactor,dstColorFactor,colorOperation
 }
 
 BUILTIN(convert_surface, "surface,format", "R:surface?I", "R:surface?",
-    "SDL_ConvertSurface(resource<surface>? surface, int format) -> resource<surface>?")
+    "Copy an existing surface to a new surface of the specified format.\nsurface: the existing sdl.Surface structure to convert.\nformat: the new pixel format.\nReturns the new sdl.Surface structure that is created or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ConvertSurface")
 (VM &vm, LResource * surface, iint format) {
     (void)vm;
     auto ret_ = SDL_ConvertSurface((SDL_Surface *)HP(surface), (SDL_PixelFormat)format);
@@ -2220,7 +2220,7 @@ BUILTIN(convert_surface, "surface,format", "R:surface?I", "R:surface?",
 }
 
 BUILTIN(convert_surface_and_colorspace, "surface,format,palette,colorspace,props", "R:surface?IR:palette?II", "R:surface?",
-    "SDL_ConvertSurfaceAndColorspace(resource<surface>? surface, int format, resource<palette>? palette, int colorspace, int props) -> resource<surface>?")
+    "Copy an existing surface to a new surface of the specified format and colorspace.\nsurface: the existing sdl.Surface structure to convert.\nformat: the new pixel format.\npalette: an optional palette to use for indexed formats, may be nil.\ncolorspace: the new colorspace.\nprops: an sdl.PropertiesID with additional color properties, or 0.\nReturns the new sdl.Surface structure that is created or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ConvertSurfaceAndColorspace")
 (VM &vm, LResource * surface, iint format, LResource * palette, iint colorspace, iint props) {
     (void)vm;
     auto ret_ = SDL_ConvertSurfaceAndColorspace((SDL_Surface *)HP(surface), (SDL_PixelFormat)format, (SDL_Palette *)HP(palette), (SDL_Colorspace)colorspace, (SDL_PropertiesID)props);
@@ -2228,7 +2228,7 @@ BUILTIN(convert_surface_and_colorspace, "surface,format,palette,colorspace,props
 }
 
 BUILTIN(copy_file, "oldpath,newpath", "S?S?", "B",
-    "SDL_CopyFile(string? oldpath, string? newpath) -> bool")
+    "Copy a file.\noldpath: the old path.\nnewpath: the new path.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CopyFile")
 (VM &vm, LString * oldpath, LString * newpath) {
     (void)vm;
     auto ret_ = SDL_CopyFile((oldpath ? oldpath->data() : nullptr), (newpath ? newpath->data() : nullptr));
@@ -2236,7 +2236,7 @@ BUILTIN(copy_file, "oldpath,newpath", "S?S?", "B",
 }
 
 BUILTIN(_copy_gpu_buffer_to_buffer, "copy_pass,source,destination,cycle", "R:gpucopypass?AAB", "",
-    "SDL_CopyGPUBufferToBuffer(resource<gpucopypass>? copy_pass, sdl.GPUBufferLocation? source, [sdl.GPUBufferLocation] destination, bool cycle)")
+    "Performs a buffer-to-buffer copy.\ncopy_pass: a copy pass handle.\nsource: the buffer and offset to copy from.\ndestination: the buffer and offset to copy to.\ncycle: if true, cycles the destination buffer if it is already bound, otherwise overwrites the data.\nReturns size: the length of the buffer to copy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CopyGPUBufferToBuffer")
 (VM &vm, LResource * copy_pass, RefObj * source, RefObj * destination, iint cycle) {
     (void)vm;
     Arena arena;
@@ -2251,7 +2251,7 @@ BUILTIN(_copy_gpu_buffer_to_buffer, "copy_pass,source,destination,cycle", "R:gpu
 }
 
 BUILTIN(_copy_gpu_texture_to_texture, "copy_pass,source,destination,w,h,d,cycle", "R:gpucopypass?AAIIIB", "",
-    "SDL_CopyGPUTextureToTexture(resource<gpucopypass>? copy_pass, sdl.GPUTextureLocation? source, sdl.GPUTextureLocation? destination, int w, int h, int d, bool cycle)")
+    "Performs a texture-to-texture copy.\ncopy_pass: a copy pass handle.\nsource: a source texture region.\ndestination: a destination texture region.\nw: the width of the region to copy.\nh: the height of the region to copy.\nd: the depth of the region to copy.\ncycle: if true, cycles the destination texture if the destination texture is bound, otherwise overwrites the data.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CopyGPUTextureToTexture")
 (VM &vm, LResource * copy_pass, RefObj * source, RefObj * destination, iint w, iint h, iint d, iint cycle) {
     (void)vm;
     Arena arena;
@@ -2265,7 +2265,7 @@ BUILTIN(_copy_gpu_texture_to_texture, "copy_pass,source,destination,w,h,d,cycle"
 }
 
 BUILTIN(copy_properties, "src,dst", "II", "B",
-    "SDL_CopyProperties(int src, int dst) -> bool")
+    "Copy a group of properties.\nsrc: the properties to copy.\ndst: the destination properties.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CopyProperties")
 (VM &vm, iint src, iint dst) {
     (void)vm;
     auto ret_ = SDL_CopyProperties((SDL_PropertiesID)src, (SDL_PropertiesID)dst);
@@ -2273,7 +2273,7 @@ BUILTIN(copy_properties, "src,dst", "II", "B",
 }
 
 BUILTIN(copy_storage_file, "storage,oldpath,newpath", "R:storage?S?S?", "B",
-    "SDL_CopyStorageFile(resource<storage>? storage, string? oldpath, string? newpath) -> bool")
+    "Copy a file in a writable storage container.\nstorage: a storage container.\noldpath: the old path.\nnewpath: the new path.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CopyStorageFile")
 (VM &vm, LResource * storage, LString * oldpath, LString * newpath) {
     (void)vm;
     auto ret_ = SDL_CopyStorageFile((SDL_Storage *)HP(storage), (oldpath ? oldpath->data() : nullptr), (newpath ? newpath->data() : nullptr));
@@ -2281,7 +2281,7 @@ BUILTIN(copy_storage_file, "storage,oldpath,newpath", "R:storage?S?S?", "B",
 }
 
 BUILTIN(_create_animated_cursor, "frames,hot_x,hot_y", "AII", "R:cursor?",
-    "SDL_CreateAnimatedCursor([sdl.CursorFrameInfo] frames, int hot_x, int hot_y) -> resource<cursor>?")
+    "Create an animated color cursor.\nframes: an array of cursor images composing the animation.\nhot_x: the x position of the cursor hot spot.\nhot_y: the y position of the cursor hot spot.\nReturns, in order:\n  frame_count: the number of frames in the sequence.\n  result: the new cursor on success or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateAnimatedCursor")
 (VM &vm, RefObj * frames, iint hot_x, iint hot_y) {
     (void)vm;
     Arena arena;
@@ -2294,7 +2294,7 @@ BUILTIN(_create_animated_cursor, "frames,hot_x,hot_y", "AII", "R:cursor?",
 }
 
 BUILTIN(create_async_io_queue, "", "", "R:asyncioqueue?",
-    "SDL_CreateAsyncIOQueue() -> resource<asyncioqueue>?")
+    "Create a task queue for tracking multiple I/O operations.\nReturns a new task queue object or nil if there was an error; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateAsyncIOQueue")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_CreateAsyncIOQueue();
@@ -2302,7 +2302,7 @@ BUILTIN(create_async_io_queue, "", "", "R:asyncioqueue?",
 }
 
 BUILTIN(_create_audio_stream, "src_spec,dst_spec", "AA", "R:audiostream?",
-    "SDL_CreateAudioStream(sdl.AudioSpec? src_spec, sdl.AudioSpec? dst_spec) -> resource<audiostream>?")
+    "Create a new audio stream.\nsrc_spec: the format details of the input audio. May be nil.\ndst_spec: the format details of the output audio. May be nil.\nReturns a new audio stream on success or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateAudioStream")
 (VM &vm, RefObj * src_spec, RefObj * dst_spec) {
     (void)vm;
     Arena arena;
@@ -2317,7 +2317,7 @@ BUILTIN(_create_audio_stream, "src_spec,dst_spec", "AA", "R:audiostream?",
 }
 
 BUILTIN(create_color_cursor, "surface,hot_x,hot_y", "R:surface?II", "R:cursor?",
-    "SDL_CreateColorCursor(resource<surface>? surface, int hot_x, int hot_y) -> resource<cursor>?")
+    "Create a color cursor.\nsurface: an sdl.Surface structure representing the cursor image.\nhot_x: the x position of the cursor hot spot.\nhot_y: the y position of the cursor hot spot.\nReturns the new cursor on success or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateColorCursor")
 (VM &vm, LResource * surface, iint hot_x, iint hot_y) {
     (void)vm;
     auto ret_ = SDL_CreateColorCursor((SDL_Surface *)HP(surface), (int)hot_x, (int)hot_y);
@@ -2325,7 +2325,7 @@ BUILTIN(create_color_cursor, "surface,hot_x,hot_y", "R:surface?II", "R:cursor?",
 }
 
 BUILTIN(create_condition, "", "", "R:condition?",
-    "SDL_CreateCondition() -> resource<condition>?")
+    "Create a condition variable.\nReturns a new condition variable or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateCondition")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_CreateCondition();
@@ -2333,7 +2333,7 @@ BUILTIN(create_condition, "", "", "R:condition?",
 }
 
 BUILTIN(create_directory, "path", "S?", "B",
-    "SDL_CreateDirectory(string? path) -> bool")
+    "Create a directory, and any missing parent directories.\npath: the path of the directory to create.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateDirectory")
 (VM &vm, LString * path) {
     (void)vm;
     auto ret_ = SDL_CreateDirectory((path ? path->data() : nullptr));
@@ -2341,7 +2341,7 @@ BUILTIN(create_directory, "path", "S?", "B",
 }
 
 BUILTIN(create_environment, "populated", "B", "R:environment?",
-    "SDL_CreateEnvironment(bool populated) -> resource<environment>?")
+    "Create a set of environment variables\npopulated: true to initialize it from the C runtime environment, false to create an empty environment.\nReturns a pointer to the new environment or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateEnvironment")
 (VM &vm, iint populated) {
     (void)vm;
     auto ret_ = SDL_CreateEnvironment((bool)populated);
@@ -2349,7 +2349,7 @@ BUILTIN(create_environment, "populated", "B", "R:environment?",
 }
 
 BUILTIN(_create_gpu_buffer, "device,createinfo", "R:gpudevice?A", "R:gpubuffer?",
-    "SDL_CreateGPUBuffer(resource<gpudevice>? device, sdl.GPUBufferCreateInfo? createinfo) -> resource<gpubuffer>?")
+    "Creates a buffer object to be used in graphics or compute workflows.\ndevice: a GPU Context.\ncreateinfo: a struct describing the state of the buffer to create.\nReturns a buffer object on success, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUBuffer")
 (VM &vm, LResource * device, RefObj * createinfo) {
     (void)vm;
     Arena arena;
@@ -2361,7 +2361,7 @@ BUILTIN(_create_gpu_buffer, "device,createinfo", "R:gpudevice?A", "R:gpubuffer?"
 }
 
 BUILTIN(_create_gpu_compute_pipeline, "device,createinfo", "R:gpudevice?A", "R:gpucomputepipeline?",
-    "SDL_CreateGPUComputePipeline(resource<gpudevice>? device, sdl.GPUComputePipelineCreateInfo? createinfo) -> resource<gpucomputepipeline>?")
+    "Creates a pipeline object to be used in a compute workflow.\ndevice: a GPU Context.\ncreateinfo: a struct describing the state of the compute pipeline to create.\nReturns a compute pipeline object on success, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUComputePipeline")
 (VM &vm, LResource * device, RefObj * createinfo) {
     (void)vm;
     Arena arena;
@@ -2373,7 +2373,7 @@ BUILTIN(_create_gpu_compute_pipeline, "device,createinfo", "R:gpudevice?A", "R:g
 }
 
 BUILTIN(create_gpu_device, "format_flags,debug_mode,name", "IBS?", "R:gpudevice?",
-    "SDL_CreateGPUDevice(int format_flags, bool debug_mode, string? name) -> resource<gpudevice>?")
+    "Creates a GPU context.\nformat_flags: a bitflag indicating which shader formats the app is able to provide.\ndebug_mode: enable debug mode properties and validations.\nname: the preferred GPU driver, or nil to let SDL pick the optimal driver.\nReturns a GPU context on success or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUDevice")
 (VM &vm, iint format_flags, iint debug_mode, LString * name) {
     (void)vm;
     auto ret_ = SDL_CreateGPUDevice((SDL_GPUShaderFormat)format_flags, (bool)debug_mode, (name ? name->data() : nullptr));
@@ -2381,7 +2381,7 @@ BUILTIN(create_gpu_device, "format_flags,debug_mode,name", "IBS?", "R:gpudevice?
 }
 
 BUILTIN(create_gpu_device_with_properties, "props", "I", "R:gpudevice?",
-    "SDL_CreateGPUDeviceWithProperties(int props) -> resource<gpudevice>?")
+    "Creates a GPU context.\nprops: the properties to use.\nReturns a GPU context on success or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUDeviceWithProperties")
 (VM &vm, iint props) {
     (void)vm;
     auto ret_ = SDL_CreateGPUDeviceWithProperties((SDL_PropertiesID)props);
@@ -2389,7 +2389,7 @@ BUILTIN(create_gpu_device_with_properties, "props", "I", "R:gpudevice?",
 }
 
 BUILTIN(_create_gpu_graphics_pipeline, "device,createinfo", "R:gpudevice?A", "R:gpugraphicspipeline?",
-    "SDL_CreateGPUGraphicsPipeline(resource<gpudevice>? device, sdl.GPUGraphicsPipelineCreateInfo? createinfo) -> resource<gpugraphicspipeline>?")
+    "Creates a pipeline object to be used in a graphics workflow.\ndevice: a GPU Context.\ncreateinfo: a struct describing the state of the graphics pipeline to create.\nReturns a graphics pipeline object on success, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUGraphicsPipeline")
 (VM &vm, LResource * device, RefObj * createinfo) {
     (void)vm;
     Arena arena;
@@ -2401,7 +2401,7 @@ BUILTIN(_create_gpu_graphics_pipeline, "device,createinfo", "R:gpudevice?A", "R:
 }
 
 BUILTIN(_create_gpu_render_state, "renderer,createinfo", "R:renderer?A", "R:gpurenderstate?",
-    "SDL_CreateGPURenderState(resource<renderer>? renderer, sdl.GPURenderStateCreateInfo? createinfo) -> resource<gpurenderstate>?")
+    "Create custom GPU render state.\nrenderer: the renderer to use.\ncreateinfo: a struct describing the GPU render state to create.\nReturns a custom GPU render state or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPURenderState")
 (VM &vm, LResource * renderer, RefObj * createinfo) {
     (void)vm;
     Arena arena;
@@ -2413,7 +2413,7 @@ BUILTIN(_create_gpu_render_state, "renderer,createinfo", "R:renderer?A", "R:gpur
 }
 
 BUILTIN(create_gpu_renderer, "device,window", "R:gpudevice?R:window?", "R:renderer?",
-    "SDL_CreateGPURenderer(resource<gpudevice>? device, resource<window>? window) -> resource<renderer>?")
+    "Create a 2D GPU rendering context.\ndevice: the GPU device to use with the renderer, or nil to create a device.\nwindow: the window where rendering is displayed, or nil to create an offscreen renderer.\nReturns a valid rendering context or nil if there was an error; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPURenderer")
 (VM &vm, LResource * device, LResource * window) {
     (void)vm;
     auto ret_ = SDL_CreateGPURenderer((SDL_GPUDevice *)HP(device), (SDL_Window *)HP(window));
@@ -2421,7 +2421,7 @@ BUILTIN(create_gpu_renderer, "device,window", "R:gpudevice?R:window?", "R:render
 }
 
 BUILTIN(_create_gpu_sampler, "device,createinfo", "R:gpudevice?A", "R:gpusampler?",
-    "SDL_CreateGPUSampler(resource<gpudevice>? device, sdl.GPUSamplerCreateInfo? createinfo) -> resource<gpusampler>?")
+    "Creates a sampler object to be used when binding textures in a graphics workflow.\ndevice: a GPU Context.\ncreateinfo: a struct describing the state of the sampler to create.\nReturns a sampler object on success, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUSampler")
 (VM &vm, LResource * device, RefObj * createinfo) {
     (void)vm;
     Arena arena;
@@ -2433,7 +2433,7 @@ BUILTIN(_create_gpu_sampler, "device,createinfo", "R:gpudevice?A", "R:gpusampler
 }
 
 BUILTIN(_create_gpu_shader, "device,createinfo", "R:gpudevice?A", "R:gpushader?",
-    "SDL_CreateGPUShader(resource<gpudevice>? device, sdl.GPUShaderCreateInfo? createinfo) -> resource<gpushader>?")
+    "Creates a shader to be used when creating a graphics pipeline.\ndevice: a GPU Context.\ncreateinfo: a struct describing the state of the shader to create.\nReturns a shader object on success, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUShader")
 (VM &vm, LResource * device, RefObj * createinfo) {
     (void)vm;
     Arena arena;
@@ -2445,7 +2445,7 @@ BUILTIN(_create_gpu_shader, "device,createinfo", "R:gpudevice?A", "R:gpushader?"
 }
 
 BUILTIN(_create_gpu_texture, "device,createinfo", "R:gpudevice?A", "R:gputexture?",
-    "SDL_CreateGPUTexture(resource<gpudevice>? device, sdl.GPUTextureCreateInfo? createinfo) -> resource<gputexture>?")
+    "Creates a texture object to be used in graphics or compute workflows.\ndevice: a GPU Context.\ncreateinfo: a struct describing the state of the texture to create.\nReturns a texture object on success, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUTexture")
 (VM &vm, LResource * device, RefObj * createinfo) {
     (void)vm;
     Arena arena;
@@ -2457,7 +2457,7 @@ BUILTIN(_create_gpu_texture, "device,createinfo", "R:gpudevice?A", "R:gputexture
 }
 
 BUILTIN(_create_gpu_transfer_buffer, "device,createinfo", "R:gpudevice?A", "R:gputransferbuffer?",
-    "SDL_CreateGPUTransferBuffer(resource<gpudevice>? device, sdl.GPUTransferBufferCreateInfo? createinfo) -> resource<gputransferbuffer>?")
+    "Creates a transfer buffer to be used when uploading to or downloading from graphics resources.\ndevice: a GPU Context.\ncreateinfo: a struct describing the state of the transfer buffer to create.\nReturns a transfer buffer on success, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateGPUTransferBuffer")
 (VM &vm, LResource * device, RefObj * createinfo) {
     (void)vm;
     Arena arena;
@@ -2469,7 +2469,7 @@ BUILTIN(_create_gpu_transfer_buffer, "device,createinfo", "R:gpudevice?A", "R:gp
 }
 
 BUILTIN(create_mutex, "", "", "R:mutex?",
-    "SDL_CreateMutex() -> resource<mutex>?")
+    "Create a new mutex.\nReturns the initialized and unlocked mutex or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateMutex")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_CreateMutex();
@@ -2477,7 +2477,7 @@ BUILTIN(create_mutex, "", "", "R:mutex?",
 }
 
 BUILTIN(create_palette, "ncolors", "I", "R:palette?",
-    "SDL_CreatePalette(int ncolors) -> resource<palette>?")
+    "Create a palette structure with the specified number of color entries.\nncolors: represents the number of color entries in the color palette.\nReturns a new sdl.Palette structure on success or nil on failure (e.g. if there wasn't enough memory); call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreatePalette")
 (VM &vm, iint ncolors) {
     (void)vm;
     auto ret_ = SDL_CreatePalette((int)ncolors);
@@ -2485,7 +2485,7 @@ BUILTIN(create_palette, "ncolors", "I", "R:palette?",
 }
 
 BUILTIN(create_popup_window, "parent,offset_x,offset_y,w,h,flags", "R:window?IIIII", "R:window?",
-    "SDL_CreatePopupWindow(resource<window>? parent, int offset_x, int offset_y, int w, int h, int flags) -> resource<window>?")
+    "Create a child popup window of the specified parent window.\nparent: the parent of the window, must not be nil.\noffset_x: the x position of the popup window relative to the origin of the parent.\noffset_y: the y position of the popup window relative to the origin of the parent window.\nw: the width of the window.\nh: the height of the window.\nflags: sdl.WINDOW_TOOLTIP or sdl.WINDOW_POPUP_MENU, and zero or more additional sdl.WindowFlags OR'd together.\nReturns the window that was created or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreatePopupWindow")
 (VM &vm, LResource * parent, iint offset_x, iint offset_y, iint w, iint h, iint flags) {
     (void)vm;
     auto ret_ = SDL_CreatePopupWindow((SDL_Window *)HP(parent), (int)offset_x, (int)offset_y, (int)w, (int)h, (SDL_WindowFlags)flags);
@@ -2493,7 +2493,7 @@ BUILTIN(create_popup_window, "parent,offset_x,offset_y,w,h,flags", "R:window?III
 }
 
 BUILTIN(create_process_with_properties, "props", "I", "R:process?",
-    "SDL_CreateProcessWithProperties(int props) -> resource<process>?")
+    "Create a new process with the specified properties.\nprops: the properties to use.\nReturns the newly created and running process, or nil if the process couldn't be created.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateProcessWithProperties")
 (VM &vm, iint props) {
     (void)vm;
     auto ret_ = SDL_CreateProcessWithProperties((SDL_PropertiesID)props);
@@ -2501,7 +2501,7 @@ BUILTIN(create_process_with_properties, "props", "I", "R:process?",
 }
 
 BUILTIN(create_properties, "", "", "I",
-    "SDL_CreateProperties() -> int")
+    "Create a group of properties.\nReturns an ID for a new group of properties, or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateProperties")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_CreateProperties();
@@ -2509,7 +2509,7 @@ BUILTIN(create_properties, "", "", "I",
 }
 
 BUILTIN(create_rw_lock, "", "", "R:rwlock?",
-    "SDL_CreateRWLock() -> resource<rwlock>?")
+    "Create a new read/write lock.\nReturns the initialized and unlocked read/write lock or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateRWLock")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_CreateRWLock();
@@ -2517,7 +2517,7 @@ BUILTIN(create_rw_lock, "", "", "R:rwlock?",
 }
 
 BUILTIN(create_renderer, "window,name", "R:window?S?", "R:renderer?",
-    "SDL_CreateRenderer(resource<window>? window, string? name) -> resource<renderer>?")
+    "Create a 2D rendering context for a window.\nwindow: the window where rendering is displayed.\nname: the name of the rendering driver to initialize, or nil to let SDL choose one.\nReturns a valid rendering context or nil if there was an error; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateRenderer")
 (VM &vm, LResource * window, LString * name) {
     (void)vm;
     auto ret_ = SDL_CreateRenderer((SDL_Window *)HP(window), (name ? name->data() : nullptr));
@@ -2525,7 +2525,7 @@ BUILTIN(create_renderer, "window,name", "R:window?S?", "R:renderer?",
 }
 
 BUILTIN(create_renderer_with_properties, "props", "I", "R:renderer?",
-    "SDL_CreateRendererWithProperties(int props) -> resource<renderer>?")
+    "Create a 2D rendering context for a window, with the specified properties.\nprops: the properties to use.\nReturns a valid rendering context or nil if there was an error; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateRendererWithProperties")
 (VM &vm, iint props) {
     (void)vm;
     auto ret_ = SDL_CreateRendererWithProperties((SDL_PropertiesID)props);
@@ -2533,7 +2533,7 @@ BUILTIN(create_renderer_with_properties, "props", "I", "R:renderer?",
 }
 
 BUILTIN(create_semaphore, "initial_value", "I", "R:semaphore?",
-    "SDL_CreateSemaphore(int initial_value) -> resource<semaphore>?")
+    "Create a semaphore.\ninitial_value: the starting value of the semaphore.\nReturns a new semaphore or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateSemaphore")
 (VM &vm, iint initial_value) {
     (void)vm;
     auto ret_ = SDL_CreateSemaphore((Uint32)initial_value);
@@ -2541,7 +2541,7 @@ BUILTIN(create_semaphore, "initial_value", "I", "R:semaphore?",
 }
 
 BUILTIN(create_software_renderer, "surface", "R:surface?", "R:renderer?",
-    "SDL_CreateSoftwareRenderer(resource<surface>? surface) -> resource<renderer>?")
+    "Create a 2D software rendering context for a surface.\nsurface: the sdl.Surface structure representing the surface where rendering is done.\nReturns a valid rendering context or nil if there was an error; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateSoftwareRenderer")
 (VM &vm, LResource * surface) {
     (void)vm;
     auto ret_ = SDL_CreateSoftwareRenderer((SDL_Surface *)HP(surface));
@@ -2549,7 +2549,7 @@ BUILTIN(create_software_renderer, "surface", "R:surface?", "R:renderer?",
 }
 
 BUILTIN(create_storage_directory, "storage,path", "R:storage?S?", "B",
-    "SDL_CreateStorageDirectory(resource<storage>? storage, string? path) -> bool")
+    "Create a directory in a writable storage container.\nstorage: a storage container.\npath: the path of the directory to create.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateStorageDirectory")
 (VM &vm, LResource * storage, LString * path) {
     (void)vm;
     auto ret_ = SDL_CreateStorageDirectory((SDL_Storage *)HP(storage), (path ? path->data() : nullptr));
@@ -2557,7 +2557,7 @@ BUILTIN(create_storage_directory, "storage,path", "R:storage?S?", "B",
 }
 
 BUILTIN(create_surface, "width,height,format", "III", "R:surface?",
-    "SDL_CreateSurface(int width, int height, int format) -> resource<surface>?")
+    "Allocate a new surface with a specific pixel format.\nwidth: the width of the surface.\nheight: the height of the surface.\nformat: the sdl.PixelFormat for the new surface's pixel format.\nReturns the new sdl.Surface structure that is created or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateSurface")
 (VM &vm, iint width, iint height, iint format) {
     (void)vm;
     auto ret_ = SDL_CreateSurface((int)width, (int)height, (SDL_PixelFormat)format);
@@ -2565,7 +2565,7 @@ BUILTIN(create_surface, "width,height,format", "III", "R:surface?",
 }
 
 BUILTIN(create_surface_palette, "surface", "R:surface?", "R:palette?",
-    "SDL_CreateSurfacePalette(resource<surface>? surface) -> resource<palette>?")
+    "Create a palette and associate it with a surface.\nsurface: the sdl.Surface structure to update.\nReturns a new sdl.Palette structure on success or nil on failure (e.g. if the surface didn't have an index format); call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateSurfacePalette")
 (VM &vm, LResource * surface) {
     (void)vm;
     auto ret_ = SDL_CreateSurfacePalette((SDL_Surface *)HP(surface));
@@ -2573,7 +2573,7 @@ BUILTIN(create_surface_palette, "surface", "R:surface?", "R:palette?",
 }
 
 BUILTIN(create_system_cursor, "id", "I", "R:cursor?",
-    "SDL_CreateSystemCursor(int id) -> resource<cursor>?")
+    "Create a system cursor.\nid: an sdl.SystemCursor enum value.\nReturns a cursor on success or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateSystemCursor")
 (VM &vm, iint id) {
     (void)vm;
     auto ret_ = SDL_CreateSystemCursor((SDL_SystemCursor)id);
@@ -2581,7 +2581,7 @@ BUILTIN(create_system_cursor, "id", "I", "R:cursor?",
 }
 
 BUILTIN(create_texture, "renderer,format,access,w,h", "R:renderer?IIII", "R:texture?",
-    "SDL_CreateTexture(resource<renderer>? renderer, int format, int access, int w, int h) -> resource<texture>?")
+    "Create a texture for a rendering context.\nrenderer: the rendering context.\nformat: one of the enumerated values in sdl.PixelFormat.\naccess: one of the enumerated values in sdl.TextureAccess.\nw: the width of the texture in pixels.\nh: the height of the texture in pixels.\nReturns the created texture or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateTexture")
 (VM &vm, LResource * renderer, iint format, iint access, iint w, iint h) {
     (void)vm;
     auto ret_ = SDL_CreateTexture((SDL_Renderer *)HP(renderer), (SDL_PixelFormat)format, (SDL_TextureAccess)access, (int)w, (int)h);
@@ -2589,7 +2589,7 @@ BUILTIN(create_texture, "renderer,format,access,w,h", "R:renderer?IIII", "R:text
 }
 
 BUILTIN(create_texture_from_surface, "renderer,surface", "R:renderer?R:surface?", "R:texture?",
-    "SDL_CreateTextureFromSurface(resource<renderer>? renderer, resource<surface>? surface) -> resource<texture>?")
+    "Create a texture from an existing surface.\nrenderer: the rendering context.\nsurface: the sdl.Surface structure containing pixel data used to fill the texture.\nReturns the created texture or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateTextureFromSurface")
 (VM &vm, LResource * renderer, LResource * surface) {
     (void)vm;
     auto ret_ = SDL_CreateTextureFromSurface((SDL_Renderer *)HP(renderer), (SDL_Surface *)HP(surface));
@@ -2597,7 +2597,7 @@ BUILTIN(create_texture_from_surface, "renderer,surface", "R:renderer?R:surface?"
 }
 
 BUILTIN(create_texture_with_properties, "renderer,props", "R:renderer?I", "R:texture?",
-    "SDL_CreateTextureWithProperties(resource<renderer>? renderer, int props) -> resource<texture>?")
+    "Create a texture for a rendering context with the specified properties.\nrenderer: the rendering context.\nprops: the properties to use.\nReturns the created texture or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateTextureWithProperties")
 (VM &vm, LResource * renderer, iint props) {
     (void)vm;
     auto ret_ = SDL_CreateTextureWithProperties((SDL_Renderer *)HP(renderer), (SDL_PropertiesID)props);
@@ -2605,7 +2605,7 @@ BUILTIN(create_texture_with_properties, "renderer,props", "R:renderer?I", "R:tex
 }
 
 BUILTIN(create_tray, "icon,tooltip", "R:surface?S?", "R:tray?",
-    "SDL_CreateTray(resource<surface>? icon, string? tooltip) -> resource<tray>?")
+    "Create an icon to be placed in the operating system's tray, or equivalent.\nicon: a surface to be used as icon. May be nil.\ntooltip: a tooltip to be displayed when the mouse hovers the icon in UTF-8 encoding. Not supported on all platforms. May be nil.\nReturns The newly created system tray icon.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateTray")
 (VM &vm, LResource * icon, LString * tooltip) {
     (void)vm;
     auto ret_ = SDL_CreateTray((SDL_Surface *)HP(icon), (tooltip ? tooltip->data() : nullptr));
@@ -2613,7 +2613,7 @@ BUILTIN(create_tray, "icon,tooltip", "R:surface?S?", "R:tray?",
 }
 
 BUILTIN(create_tray_menu, "tray", "R:tray?", "R:traymenu?",
-    "SDL_CreateTrayMenu(resource<tray>? tray) -> resource<traymenu>?")
+    "Create a menu for a system tray.\ntray: the tray to bind the menu to.\nReturns the newly created menu.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateTrayMenu")
 (VM &vm, LResource * tray) {
     (void)vm;
     auto ret_ = SDL_CreateTrayMenu((SDL_Tray *)HP(tray));
@@ -2621,7 +2621,7 @@ BUILTIN(create_tray_menu, "tray", "R:tray?", "R:traymenu?",
 }
 
 BUILTIN(create_tray_submenu, "entry", "R:trayentry?", "R:traymenu?",
-    "SDL_CreateTraySubmenu(resource<trayentry>? entry) -> resource<traymenu>?")
+    "Create a submenu for a system tray entry.\nentry: the tray entry to bind the menu to.\nReturns the newly created menu.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateTraySubmenu")
 (VM &vm, LResource * entry) {
     (void)vm;
     auto ret_ = SDL_CreateTraySubmenu((SDL_TrayEntry *)HP(entry));
@@ -2629,7 +2629,7 @@ BUILTIN(create_tray_submenu, "entry", "R:trayentry?", "R:traymenu?",
 }
 
 BUILTIN(create_window, "title,w,h,flags", "S?III", "R:window?",
-    "SDL_CreateWindow(string? title, int w, int h, int flags) -> resource<window>?")
+    "Create a window with the specified dimensions and flags.\ntitle: the title of the window, in UTF-8 encoding.\nw: the width of the window.\nh: the height of the window.\nflags: 0, or one or more sdl.WindowFlags OR'd together.\nReturns the window that was created or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateWindow")
 (VM &vm, LString * title, iint w, iint h, iint flags) {
     (void)vm;
     auto ret_ = SDL_CreateWindow((title ? title->data() : nullptr), (int)w, (int)h, (SDL_WindowFlags)flags);
@@ -2637,7 +2637,7 @@ BUILTIN(create_window, "title,w,h,flags", "S?III", "R:window?",
 }
 
 BUILTIN(create_window_and_renderer, "title,width,height,window_flags", "S?III", "R:window?R:renderer?B",
-    "SDL_CreateWindowAndRenderer(string? title, int width, int height, int window_flags) -> resource<window>?, resource<renderer>?, bool")
+    "Create a window and default renderer.\ntitle: the title of the window, in UTF-8 encoding.\nwidth: the width of the window.\nheight: the height of the window.\nwindow_flags: the flags used to create the window (see sdl.create_window()).\nReturns, in order:\n  window: window, or nil on error.\n  renderer: renderer, or nil on error.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateWindowAndRenderer")
 (VM &vm, LResource * *ret0, LResource * *ret1, LString * title, iint width, iint height, iint window_flags) {
     (void)vm;
     SDL_Window *window_o = nullptr;
@@ -2650,7 +2650,7 @@ BUILTIN(create_window_and_renderer, "title,width,height,window_flags", "S?III", 
 }
 
 BUILTIN(create_window_with_properties, "props", "I", "R:window?",
-    "SDL_CreateWindowWithProperties(int props) -> resource<window>?")
+    "Create a window with the specified properties.\nprops: the properties to use.\nReturns the window that was created or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CreateWindowWithProperties")
 (VM &vm, iint props) {
     (void)vm;
     auto ret_ = SDL_CreateWindowWithProperties((SDL_PropertiesID)props);
@@ -2658,7 +2658,7 @@ BUILTIN(create_window_with_properties, "props", "I", "R:window?",
 }
 
 BUILTIN(cursor_visible, "", "", "B",
-    "SDL_CursorVisible() -> bool")
+    "Return whether the cursor is currently being shown.\nReturns `true` if the cursor is being shown, or `false` if the cursor is hidden.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_CursorVisible")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_CursorVisible();
@@ -2666,7 +2666,7 @@ BUILTIN(cursor_visible, "", "", "B",
 }
 
 BUILTIN(_date_time_to_time, "dt", "A", "IB",
-    "SDL_DateTimeToTime(sdl.DateTime? dt) -> int, bool")
+    "Converts a calendar time to an sdl.Time in nanoseconds since the epoch.\ndt: the source sdl.DateTime.\nReturns, in order:\n  ticks: the resulting sdl.Time.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DateTimeToTime")
 (VM &vm, iint *ret0, RefObj * dt) {
     (void)vm;
     Arena arena;
@@ -2680,28 +2680,28 @@ BUILTIN(_date_time_to_time, "dt", "A", "IB",
 }
 
 BUILTIN(delay, "ms", "I", "",
-    "SDL_Delay(int ms)")
+    "Wait a specified number of milliseconds before returning.\nms: the number of milliseconds to delay.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_Delay")
 (VM &vm, iint ms) {
     (void)vm;
     SDL_Delay((Uint32)ms);
 }
 
 BUILTIN(delay_ns, "ns", "I", "",
-    "SDL_DelayNS(int ns)")
+    "Wait a specified number of nanoseconds before returning.\nns: the number of nanoseconds to delay.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DelayNS")
 (VM &vm, iint ns) {
     (void)vm;
     SDL_DelayNS((Uint64)ns);
 }
 
 BUILTIN(delay_precise, "ns", "I", "",
-    "SDL_DelayPrecise(int ns)")
+    "Wait a specified number of nanoseconds before returning.\nns: the number of nanoseconds to delay.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DelayPrecise")
 (VM &vm, iint ns) {
     (void)vm;
     SDL_DelayPrecise((Uint64)ns);
 }
 
 BUILTIN(destroy_async_io_queue, "queue", "R:asyncioqueue?", "",
-    "SDL_DestroyAsyncIOQueue(resource<asyncioqueue>? queue)")
+    "Destroy a previously-created async I/O task queue.\nqueue: the task queue to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyAsyncIOQueue")
 (VM &vm, LResource * queue) {
     (void)vm;
     SDL_DestroyAsyncIOQueue((SDL_AsyncIOQueue *)HP(queue));
@@ -2709,7 +2709,7 @@ BUILTIN(destroy_async_io_queue, "queue", "R:asyncioqueue?", "",
 }
 
 BUILTIN(destroy_audio_stream, "stream", "R:audiostream?", "",
-    "SDL_DestroyAudioStream(resource<audiostream>? stream)")
+    "Free an audio stream.\nstream: the audio stream to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyAudioStream")
 (VM &vm, LResource * stream) {
     (void)vm;
     SDL_DestroyAudioStream((SDL_AudioStream *)HP(stream));
@@ -2717,7 +2717,7 @@ BUILTIN(destroy_audio_stream, "stream", "R:audiostream?", "",
 }
 
 BUILTIN(destroy_condition, "cond", "R:condition?", "",
-    "SDL_DestroyCondition(resource<condition>? cond)")
+    "Destroy a condition variable.\ncond: the condition variable to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyCondition")
 (VM &vm, LResource * cond) {
     (void)vm;
     SDL_DestroyCondition((SDL_Condition *)HP(cond));
@@ -2725,7 +2725,7 @@ BUILTIN(destroy_condition, "cond", "R:condition?", "",
 }
 
 BUILTIN(destroy_cursor, "cursor", "R:cursor?", "",
-    "SDL_DestroyCursor(resource<cursor>? cursor)")
+    "Free a previously-created cursor.\ncursor: the cursor to free.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyCursor")
 (VM &vm, LResource * cursor) {
     (void)vm;
     SDL_DestroyCursor((SDL_Cursor *)HP(cursor));
@@ -2733,7 +2733,7 @@ BUILTIN(destroy_cursor, "cursor", "R:cursor?", "",
 }
 
 BUILTIN(destroy_environment, "env", "R:environment?", "",
-    "SDL_DestroyEnvironment(resource<environment>? env)")
+    "Destroy a set of environment variables.\nenv: the environment to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyEnvironment")
 (VM &vm, LResource * env) {
     (void)vm;
     SDL_DestroyEnvironment((SDL_Environment *)HP(env));
@@ -2741,7 +2741,7 @@ BUILTIN(destroy_environment, "env", "R:environment?", "",
 }
 
 BUILTIN(destroy_gpu_device, "device", "R:gpudevice?", "",
-    "SDL_DestroyGPUDevice(resource<gpudevice>? device)")
+    "Destroys a GPU context previously returned by sdl.create_gpu_device.\ndevice: a GPU Context to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyGPUDevice")
 (VM &vm, LResource * device) {
     (void)vm;
     SDL_DestroyGPUDevice((SDL_GPUDevice *)HP(device));
@@ -2749,7 +2749,7 @@ BUILTIN(destroy_gpu_device, "device", "R:gpudevice?", "",
 }
 
 BUILTIN(destroy_gpu_render_state, "state", "R:gpurenderstate?", "",
-    "SDL_DestroyGPURenderState(resource<gpurenderstate>? state)")
+    "Destroy custom GPU render state.\nstate: the state to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyGPURenderState")
 (VM &vm, LResource * state) {
     (void)vm;
     SDL_DestroyGPURenderState((SDL_GPURenderState *)HP(state));
@@ -2757,14 +2757,14 @@ BUILTIN(destroy_gpu_render_state, "state", "R:gpurenderstate?", "",
 }
 
 BUILTIN(destroy_haptic_effect, "haptic,effect", "R:haptic?I", "",
-    "SDL_DestroyHapticEffect(resource<haptic>? haptic, int effect)")
+    "Destroy a haptic effect on the device.\nhaptic: the sdl.Haptic device to destroy the effect on.\neffect: the ID of the haptic effect to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyHapticEffect")
 (VM &vm, LResource * haptic, iint effect) {
     (void)vm;
     SDL_DestroyHapticEffect((SDL_Haptic *)HP(haptic), (SDL_HapticEffectID)effect);
 }
 
 BUILTIN(destroy_mutex, "mutex", "R:mutex?", "",
-    "SDL_DestroyMutex(resource<mutex>? mutex)")
+    "Destroy a mutex created with sdl.create_mutex().\nmutex: the mutex to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyMutex")
 (VM &vm, LResource * mutex) {
     (void)vm;
     SDL_DestroyMutex((SDL_Mutex *)HP(mutex));
@@ -2772,7 +2772,7 @@ BUILTIN(destroy_mutex, "mutex", "R:mutex?", "",
 }
 
 BUILTIN(destroy_palette, "palette", "R:palette?", "",
-    "SDL_DestroyPalette(resource<palette>? palette)")
+    "Free a palette created with sdl.create_palette().\npalette: the sdl.Palette structure to be freed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyPalette")
 (VM &vm, LResource * palette) {
     (void)vm;
     SDL_DestroyPalette((SDL_Palette *)HP(palette));
@@ -2780,7 +2780,7 @@ BUILTIN(destroy_palette, "palette", "R:palette?", "",
 }
 
 BUILTIN(destroy_process, "process", "R:process?", "",
-    "SDL_DestroyProcess(resource<process>? process)")
+    "Destroy a previously created process object.\nprocess: The process object to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyProcess")
 (VM &vm, LResource * process) {
     (void)vm;
     SDL_DestroyProcess((SDL_Process *)HP(process));
@@ -2788,14 +2788,14 @@ BUILTIN(destroy_process, "process", "R:process?", "",
 }
 
 BUILTIN(destroy_properties, "props", "I", "",
-    "SDL_DestroyProperties(int props)")
+    "Destroy a group of properties.\nprops: the properties to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyProperties")
 (VM &vm, iint props) {
     (void)vm;
     SDL_DestroyProperties((SDL_PropertiesID)props);
 }
 
 BUILTIN(destroy_rw_lock, "rwlock", "R:rwlock?", "",
-    "SDL_DestroyRWLock(resource<rwlock>? rwlock)")
+    "Destroy a read/write lock created with sdl.create_rw_lock().\nrwlock: the rwlock to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyRWLock")
 (VM &vm, LResource * rwlock) {
     (void)vm;
     SDL_DestroyRWLock((SDL_RWLock *)HP(rwlock));
@@ -2803,7 +2803,7 @@ BUILTIN(destroy_rw_lock, "rwlock", "R:rwlock?", "",
 }
 
 BUILTIN(destroy_renderer, "renderer", "R:renderer?", "",
-    "SDL_DestroyRenderer(resource<renderer>? renderer)")
+    "Destroy the rendering context for a window and free all associated textures.\nrenderer: the rendering context.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyRenderer")
 (VM &vm, LResource * renderer) {
     (void)vm;
     SDL_DestroyRenderer((SDL_Renderer *)HP(renderer));
@@ -2811,7 +2811,7 @@ BUILTIN(destroy_renderer, "renderer", "R:renderer?", "",
 }
 
 BUILTIN(destroy_semaphore, "sem", "R:semaphore?", "",
-    "SDL_DestroySemaphore(resource<semaphore>? sem)")
+    "Destroy a semaphore.\nsem: the semaphore to destroy.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroySemaphore")
 (VM &vm, LResource * sem) {
     (void)vm;
     SDL_DestroySemaphore((SDL_Semaphore *)HP(sem));
@@ -2819,7 +2819,7 @@ BUILTIN(destroy_semaphore, "sem", "R:semaphore?", "",
 }
 
 BUILTIN(destroy_surface, "surface", "R:surface?", "",
-    "SDL_DestroySurface(resource<surface>? surface)")
+    "Free a surface.\nsurface: the sdl.Surface to free.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroySurface")
 (VM &vm, LResource * surface) {
     (void)vm;
     SDL_DestroySurface((SDL_Surface *)HP(surface));
@@ -2827,7 +2827,7 @@ BUILTIN(destroy_surface, "surface", "R:surface?", "",
 }
 
 BUILTIN(destroy_texture, "texture", "R:texture?", "",
-    "SDL_DestroyTexture(resource<texture>? texture)")
+    "Destroy the specified texture.\ntexture: the texture to destroy.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyTexture")
 (VM &vm, LResource * texture) {
     (void)vm;
     SDL_DestroyTexture((SDL_Texture *)HP(texture));
@@ -2835,7 +2835,7 @@ BUILTIN(destroy_texture, "texture", "R:texture?", "",
 }
 
 BUILTIN(destroy_tray, "tray", "R:tray?", "",
-    "SDL_DestroyTray(resource<tray>? tray)")
+    "Destroys a tray object.\ntray: the tray icon to be destroyed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyTray")
 (VM &vm, LResource * tray) {
     (void)vm;
     SDL_DestroyTray((SDL_Tray *)HP(tray));
@@ -2843,7 +2843,7 @@ BUILTIN(destroy_tray, "tray", "R:tray?", "",
 }
 
 BUILTIN(destroy_window, "window", "R:window?", "",
-    "SDL_DestroyWindow(resource<window>? window)")
+    "Destroy a window.\nwindow: the window to destroy.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyWindow")
 (VM &vm, LResource * window) {
     (void)vm;
     SDL_DestroyWindow((SDL_Window *)HP(window));
@@ -2851,7 +2851,7 @@ BUILTIN(destroy_window, "window", "R:window?", "",
 }
 
 BUILTIN(destroy_window_surface, "window", "R:window?", "B",
-    "SDL_DestroyWindowSurface(resource<window>? window) -> bool")
+    "Destroy the surface associated with the window.\nwindow: the window to update.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DestroyWindowSurface")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_DestroyWindowSurface((SDL_Window *)HP(window));
@@ -2859,7 +2859,7 @@ BUILTIN(destroy_window_surface, "window", "R:window?", "B",
 }
 
 BUILTIN(detach_virtual_joystick, "instance_id", "I", "B",
-    "SDL_DetachVirtualJoystick(int instance_id) -> bool")
+    "Detach a virtual joystick.\ninstance_id: the joystick instance ID, previously returned from sdl.attach_virtual_joystick().\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DetachVirtualJoystick")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_DetachVirtualJoystick((SDL_JoystickID)instance_id);
@@ -2867,7 +2867,7 @@ BUILTIN(detach_virtual_joystick, "instance_id", "I", "B",
 }
 
 BUILTIN(disable_screen_saver, "", "", "B",
-    "SDL_DisableScreenSaver() -> bool")
+    "Prevent the screen from being blanked by a screen saver.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DisableScreenSaver")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_DisableScreenSaver();
@@ -2875,21 +2875,21 @@ BUILTIN(disable_screen_saver, "", "", "B",
 }
 
 BUILTIN(dispatch_gpu_compute, "compute_pass,groupcount_x,groupcount_y,groupcount_z", "R:gpucomputepass?III", "",
-    "SDL_DispatchGPUCompute(resource<gpucomputepass>? compute_pass, int groupcount_x, int groupcount_y, int groupcount_z)")
+    "Dispatches compute work.\ncompute_pass: a compute pass handle.\ngroupcount_x: number of local workgroups to dispatch in the X dimension.\ngroupcount_y: number of local workgroups to dispatch in the Y dimension.\ngroupcount_z: number of local workgroups to dispatch in the Z dimension.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DispatchGPUCompute")
 (VM &vm, LResource * compute_pass, iint groupcount_x, iint groupcount_y, iint groupcount_z) {
     (void)vm;
     SDL_DispatchGPUCompute((SDL_GPUComputePass *)HP(compute_pass), (Uint32)groupcount_x, (Uint32)groupcount_y, (Uint32)groupcount_z);
 }
 
 BUILTIN(dispatch_gpu_compute_indirect, "compute_pass,buffer,offset", "R:gpucomputepass?R:gpubuffer?I", "",
-    "SDL_DispatchGPUComputeIndirect(resource<gpucomputepass>? compute_pass, resource<gpubuffer>? buffer, int offset)")
+    "Dispatches compute work with parameters set from a buffer.\ncompute_pass: a compute pass handle.\nbuffer: a buffer containing dispatch parameters.\noffset: the offset to start reading from the dispatch buffer.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DispatchGPUComputeIndirect")
 (VM &vm, LResource * compute_pass, LResource * buffer, iint offset) {
     (void)vm;
     SDL_DispatchGPUComputeIndirect((SDL_GPUComputePass *)HP(compute_pass), (SDL_GPUBuffer *)HP(buffer), (Uint32)offset);
 }
 
 BUILTIN(_download_from_gpu_buffer, "copy_pass,source,destination", "R:gpucopypass?AA", "",
-    "SDL_DownloadFromGPUBuffer(resource<gpucopypass>? copy_pass, sdl.GPUBufferRegion? source, sdl.GPUTransferBufferLocation? destination)")
+    "Copies data from a buffer to a transfer buffer on the GPU timeline.\ncopy_pass: a copy pass handle.\nsource: the source buffer with offset and size.\ndestination: the destination transfer buffer with offset.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DownloadFromGPUBuffer")
 (VM &vm, LResource * copy_pass, RefObj * source, RefObj * destination) {
     (void)vm;
     Arena arena;
@@ -2903,7 +2903,7 @@ BUILTIN(_download_from_gpu_buffer, "copy_pass,source,destination", "R:gpucopypas
 }
 
 BUILTIN(_download_from_gpu_texture, "copy_pass,source,destination", "R:gpucopypass?AA", "",
-    "SDL_DownloadFromGPUTexture(resource<gpucopypass>? copy_pass, sdl.GPUTextureRegion? source, sdl.GPUTextureTransferInfo? destination)")
+    "Copies data from a texture to a transfer buffer on the GPU timeline.\ncopy_pass: a copy pass handle.\nsource: the source texture region.\ndestination: the destination transfer buffer with image layout information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DownloadFromGPUTexture")
 (VM &vm, LResource * copy_pass, RefObj * source, RefObj * destination) {
     (void)vm;
     Arena arena;
@@ -2917,35 +2917,35 @@ BUILTIN(_download_from_gpu_texture, "copy_pass,source,destination", "R:gpucopypa
 }
 
 BUILTIN(draw_gpu_indexed_primitives, "render_pass,num_indices,num_instances,first_index,vertex_offset,first_instance", "R:gpurenderpass?IIIII", "",
-    "SDL_DrawGPUIndexedPrimitives(resource<gpurenderpass>? render_pass, int num_indices, int num_instances, int first_index, int vertex_offset, int first_instance)")
+    "Draws data using bound graphics state with an index buffer and instancing enabled.\nrender_pass: a render pass handle.\nnum_indices: the number of indices to draw per instance.\nnum_instances: the number of instances to draw.\nfirst_index: the starting index within the index buffer.\nvertex_offset: value added to vertex index before indexing into the vertex buffer.\nfirst_instance: the ID of the first instance to draw.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DrawGPUIndexedPrimitives")
 (VM &vm, LResource * render_pass, iint num_indices, iint num_instances, iint first_index, iint vertex_offset, iint first_instance) {
     (void)vm;
     SDL_DrawGPUIndexedPrimitives((SDL_GPURenderPass *)HP(render_pass), (Uint32)num_indices, (Uint32)num_instances, (Uint32)first_index, (Sint32)vertex_offset, (Uint32)first_instance);
 }
 
 BUILTIN(draw_gpu_indexed_primitives_indirect, "render_pass,buffer,offset,draw_count", "R:gpurenderpass?R:gpubuffer?II", "",
-    "SDL_DrawGPUIndexedPrimitivesIndirect(resource<gpurenderpass>? render_pass, resource<gpubuffer>? buffer, int offset, int draw_count)")
+    "Draws data using bound graphics state with an index buffer enabled and with draw parameters set from a buffer.\nrender_pass: a render pass handle.\nbuffer: a buffer containing draw parameters.\noffset: the offset to start reading from the draw buffer.\ndraw_count: the number of draw parameter sets that should be read from the draw buffer.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DrawGPUIndexedPrimitivesIndirect")
 (VM &vm, LResource * render_pass, LResource * buffer, iint offset, iint draw_count) {
     (void)vm;
     SDL_DrawGPUIndexedPrimitivesIndirect((SDL_GPURenderPass *)HP(render_pass), (SDL_GPUBuffer *)HP(buffer), (Uint32)offset, (Uint32)draw_count);
 }
 
 BUILTIN(draw_gpu_primitives, "render_pass,num_vertices,num_instances,first_vertex,first_instance", "R:gpurenderpass?IIII", "",
-    "SDL_DrawGPUPrimitives(resource<gpurenderpass>? render_pass, int num_vertices, int num_instances, int first_vertex, int first_instance)")
+    "Draws data using bound graphics state.\nrender_pass: a render pass handle.\nnum_vertices: the number of vertices to draw.\nnum_instances: the number of instances that will be drawn.\nfirst_vertex: the index of the first vertex to draw.\nfirst_instance: the ID of the first instance to draw.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DrawGPUPrimitives")
 (VM &vm, LResource * render_pass, iint num_vertices, iint num_instances, iint first_vertex, iint first_instance) {
     (void)vm;
     SDL_DrawGPUPrimitives((SDL_GPURenderPass *)HP(render_pass), (Uint32)num_vertices, (Uint32)num_instances, (Uint32)first_vertex, (Uint32)first_instance);
 }
 
 BUILTIN(draw_gpu_primitives_indirect, "render_pass,buffer,offset,draw_count", "R:gpurenderpass?R:gpubuffer?II", "",
-    "SDL_DrawGPUPrimitivesIndirect(resource<gpurenderpass>? render_pass, resource<gpubuffer>? buffer, int offset, int draw_count)")
+    "Draws data using bound graphics state and with draw parameters set from a buffer.\nrender_pass: a render pass handle.\nbuffer: a buffer containing draw parameters.\noffset: the offset to start reading from the draw buffer.\ndraw_count: the number of draw parameter sets that should be read from the draw buffer.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DrawGPUPrimitivesIndirect")
 (VM &vm, LResource * render_pass, LResource * buffer, iint offset, iint draw_count) {
     (void)vm;
     SDL_DrawGPUPrimitivesIndirect((SDL_GPURenderPass *)HP(render_pass), (SDL_GPUBuffer *)HP(buffer), (Uint32)offset, (Uint32)draw_count);
 }
 
 BUILTIN(duplicate_surface, "surface", "R:surface?", "R:surface?",
-    "SDL_DuplicateSurface(resource<surface>? surface) -> resource<surface>?")
+    "Creates a new surface identical to the existing surface.\nsurface: the surface to duplicate.\nReturns a copy of the surface or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_DuplicateSurface")
 (VM &vm, LResource * surface) {
     (void)vm;
     auto ret_ = SDL_DuplicateSurface((SDL_Surface *)HP(surface));
@@ -2953,7 +2953,7 @@ BUILTIN(duplicate_surface, "surface", "R:surface?", "R:surface?",
 }
 
 BUILTIN(enable_screen_saver, "", "", "B",
-    "SDL_EnableScreenSaver() -> bool")
+    "Allow the screen to be blanked by a screen saver.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_EnableScreenSaver")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_EnableScreenSaver();
@@ -2961,28 +2961,28 @@ BUILTIN(enable_screen_saver, "", "", "B",
 }
 
 BUILTIN(end_gpu_compute_pass, "compute_pass", "R:gpucomputepass?", "",
-    "SDL_EndGPUComputePass(resource<gpucomputepass>? compute_pass)")
+    "Ends the current compute pass.\ncompute_pass: a compute pass handle.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_EndGPUComputePass")
 (VM &vm, LResource * compute_pass) {
     (void)vm;
     SDL_EndGPUComputePass((SDL_GPUComputePass *)HP(compute_pass));
 }
 
 BUILTIN(end_gpu_copy_pass, "copy_pass", "R:gpucopypass?", "",
-    "SDL_EndGPUCopyPass(resource<gpucopypass>? copy_pass)")
+    "Ends the current copy pass.\ncopy_pass: a copy pass handle.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_EndGPUCopyPass")
 (VM &vm, LResource * copy_pass) {
     (void)vm;
     SDL_EndGPUCopyPass((SDL_GPUCopyPass *)HP(copy_pass));
 }
 
 BUILTIN(end_gpu_render_pass, "render_pass", "R:gpurenderpass?", "",
-    "SDL_EndGPURenderPass(resource<gpurenderpass>? render_pass)")
+    "Ends the given render pass.\nrender_pass: a render pass handle.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_EndGPURenderPass")
 (VM &vm, LResource * render_pass) {
     (void)vm;
     SDL_EndGPURenderPass((SDL_GPURenderPass *)HP(render_pass));
 }
 
 BUILTIN(event_enabled, "type", "I", "B",
-    "SDL_EventEnabled(int type) -> bool")
+    "Query the state of processing events by type.\ntype: the type of event; see sdl.EventType for details.\nReturns true if the event is being processed, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_EventEnabled")
 (VM &vm, iint type) {
     (void)vm;
     auto ret_ = SDL_EventEnabled((Uint32)type);
@@ -2990,7 +2990,7 @@ BUILTIN(event_enabled, "type", "I", "B",
 }
 
 BUILTIN(_fill_surface_rect, "dst,rect,color", "R:surface?AI", "B",
-    "SDL_FillSurfaceRect(resource<surface>? dst, sdl.Rect? rect, int color) -> bool")
+    "Perform a fast fill of a rectangle with a specific color.\ndst: the sdl.Surface structure that is the drawing target.\nrect: the sdl.Rect structure representing the rectangle to fill, or nil to fill the entire surface.\ncolor: the color to fill with.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_FillSurfaceRect")
 (VM &vm, LResource * dst, RefObj * rect, iint color) {
     (void)vm;
     Arena arena;
@@ -3002,7 +3002,7 @@ BUILTIN(_fill_surface_rect, "dst,rect,color", "R:surface?AI", "B",
 }
 
 BUILTIN(_fill_surface_rects, "dst,rects,color", "R:surface?AI", "B",
-    "SDL_FillSurfaceRects(resource<surface>? dst, [sdl.Rect] rects, int color) -> bool")
+    "Perform a fast fill of a set of rectangles with a specific color.\ndst: the sdl.Surface structure that is the drawing target.\nrects: an array of sdl.Rects representing the rectangles to fill.\ncolor: the color to fill with.\nReturns, in order:\n  count: the number of rectangles in the array.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_FillSurfaceRects")
 (VM &vm, LResource * dst, RefObj * rects, iint color) {
     (void)vm;
     Arena arena;
@@ -3015,7 +3015,7 @@ BUILTIN(_fill_surface_rects, "dst,rects,color", "R:surface?AI", "B",
 }
 
 BUILTIN(flash_window, "window,operation", "R:window?I", "B",
-    "SDL_FlashWindow(resource<window>? window, int operation) -> bool")
+    "Request a window to demand attention from the user.\nwindow: the window to be flashed.\noperation: the operation to perform.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_FlashWindow")
 (VM &vm, LResource * window, iint operation) {
     (void)vm;
     auto ret_ = SDL_FlashWindow((SDL_Window *)HP(window), (SDL_FlashOperation)operation);
@@ -3023,7 +3023,7 @@ BUILTIN(flash_window, "window,operation", "R:window?I", "B",
 }
 
 BUILTIN(flip_surface, "surface,flip", "R:surface?I", "B",
-    "SDL_FlipSurface(resource<surface>? surface, int flip) -> bool")
+    "Flip a surface vertically or horizontally.\nsurface: the surface to flip.\nflip: the direction to flip.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_FlipSurface")
 (VM &vm, LResource * surface, iint flip) {
     (void)vm;
     auto ret_ = SDL_FlipSurface((SDL_Surface *)HP(surface), (SDL_FlipMode)flip);
@@ -3031,7 +3031,7 @@ BUILTIN(flip_surface, "surface,flip", "R:surface?I", "B",
 }
 
 BUILTIN(flush_audio_stream, "stream", "R:audiostream?", "B",
-    "SDL_FlushAudioStream(resource<audiostream>? stream) -> bool")
+    "Tell the stream that you're done sending data, and anything being buffered should be converted/resampled and made available immediately.\nstream: the audio stream to flush.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_FlushAudioStream")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_FlushAudioStream((SDL_AudioStream *)HP(stream));
@@ -3039,21 +3039,21 @@ BUILTIN(flush_audio_stream, "stream", "R:audiostream?", "B",
 }
 
 BUILTIN(flush_event, "type", "I", "",
-    "SDL_FlushEvent(int type)")
+    "Clear events of a specific type from the event queue.\ntype: the type of event to be cleared; see sdl.EventType for details.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_FlushEvent")
 (VM &vm, iint type) {
     (void)vm;
     SDL_FlushEvent((Uint32)type);
 }
 
 BUILTIN(flush_events, "minType,maxType", "II", "",
-    "SDL_FlushEvents(int minType, int maxType)")
+    "Clear events of a range of types from the event queue.\nminType: the low end of event type to be cleared, inclusive; see sdl.EventType for details.\nmaxType: the high end of event type to be cleared, inclusive; see sdl.EventType for details.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_FlushEvents")
 (VM &vm, iint minType, iint maxType) {
     (void)vm;
     SDL_FlushEvents((Uint32)minType, (Uint32)maxType);
 }
 
 BUILTIN(flush_io, "context", "R:iostream?", "B",
-    "SDL_FlushIO(resource<iostream>? context) -> bool")
+    "Flush any buffered data in the stream.\ncontext: sdl.IOStream structure to flush.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_FlushIO")
 (VM &vm, LResource * context) {
     (void)vm;
     auto ret_ = SDL_FlushIO((SDL_IOStream *)HP(context));
@@ -3061,7 +3061,7 @@ BUILTIN(flush_io, "context", "R:iostream?", "B",
 }
 
 BUILTIN(flush_renderer, "renderer", "R:renderer?", "B",
-    "SDL_FlushRenderer(resource<renderer>? renderer) -> bool")
+    "Force the rendering context to flush any pending commands and state.\nrenderer: the rendering context.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_FlushRenderer")
 (VM &vm, LResource * renderer) {
     (void)vm;
     auto ret_ = SDL_FlushRenderer((SDL_Renderer *)HP(renderer));
@@ -3069,7 +3069,7 @@ BUILTIN(flush_renderer, "renderer", "R:renderer?", "B",
 }
 
 BUILTIN(gl_extension_supported, "extension", "S?", "B",
-    "SDL_GL_ExtensionSupported(string? extension) -> bool")
+    "Check if an OpenGL extension is supported for the current context.\nextension: the name of the extension to check.\nReturns true if the extension is supported, false otherwise.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GL_ExtensionSupported")
 (VM &vm, LString * extension) {
     (void)vm;
     auto ret_ = SDL_GL_ExtensionSupported((extension ? extension->data() : nullptr));
@@ -3077,7 +3077,7 @@ BUILTIN(gl_extension_supported, "extension", "S?", "B",
 }
 
 BUILTIN(gl_get_attribute, "attr", "I", "IB",
-    "SDL_GL_GetAttribute(int attr) -> int, bool")
+    "Get the actual value for an attribute from the current context.\nattr: an sdl.GLAttr enum value specifying the OpenGL attribute to get.\nReturns, in order:\n  value: current value of `attr`.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GL_GetAttribute")
 (VM &vm, iint *ret0, iint attr) {
     (void)vm;
     int value_o = (int)0;
@@ -3087,7 +3087,7 @@ BUILTIN(gl_get_attribute, "attr", "I", "IB",
 }
 
 BUILTIN(gl_get_current_window, "", "", "R:window?",
-    "SDL_GL_GetCurrentWindow() -> resource<window>?")
+    "Get the currently active OpenGL window.\nReturns the currently active OpenGL window on success or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GL_GetCurrentWindow")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GL_GetCurrentWindow();
@@ -3095,7 +3095,7 @@ BUILTIN(gl_get_current_window, "", "", "R:window?",
 }
 
 BUILTIN(gl_get_swap_interval, "", "", "IB",
-    "SDL_GL_GetSwapInterval() -> int, bool")
+    "Get the swap interval for the current OpenGL context.\nReturns, in order:\n  interval: output interval value. 0 if there is no vertical retrace synchronization, 1 if the buffer swap is synchronized with the vertical retrace, and -1 if late swaps happen immediately instead of waiting for the next retrace.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GL_GetSwapInterval")
 (VM &vm, iint *ret0) {
     (void)vm;
     int interval_o = (int)0;
@@ -3105,7 +3105,7 @@ BUILTIN(gl_get_swap_interval, "", "", "IB",
 }
 
 BUILTIN(gl_load_library, "path", "S?", "B",
-    "SDL_GL_LoadLibrary(string? path) -> bool")
+    "Dynamically load an OpenGL library.\npath: the platform dependent OpenGL library name, or nil to open the default OpenGL library.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GL_LoadLibrary")
 (VM &vm, LString * path) {
     (void)vm;
     auto ret_ = SDL_GL_LoadLibrary((path ? path->data() : nullptr));
@@ -3113,14 +3113,14 @@ BUILTIN(gl_load_library, "path", "S?", "B",
 }
 
 BUILTIN(gl_reset_attributes, "", "", "",
-    "SDL_GL_ResetAttributes()")
+    "Reset all previously set OpenGL context attributes to their default values.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GL_ResetAttributes")
 (VM &vm) {
     (void)vm;
     SDL_GL_ResetAttributes();
 }
 
 BUILTIN(gl_set_attribute, "attr,value", "II", "B",
-    "SDL_GL_SetAttribute(int attr, int value) -> bool")
+    "Set an OpenGL window attribute before window creation.\nattr: an enum value specifying the OpenGL attribute to set.\nvalue: the desired value for the attribute.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GL_SetAttribute")
 (VM &vm, iint attr, iint value) {
     (void)vm;
     auto ret_ = SDL_GL_SetAttribute((SDL_GLAttr)attr, (int)value);
@@ -3128,7 +3128,7 @@ BUILTIN(gl_set_attribute, "attr,value", "II", "B",
 }
 
 BUILTIN(gl_set_swap_interval, "interval", "I", "B",
-    "SDL_GL_SetSwapInterval(int interval) -> bool")
+    "Set the swap interval for the current OpenGL context.\ninterval: 0 for immediate updates, 1 for updates synchronized with the vertical retrace, -1 for adaptive vsync.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GL_SetSwapInterval")
 (VM &vm, iint interval) {
     (void)vm;
     auto ret_ = SDL_GL_SetSwapInterval((int)interval);
@@ -3136,7 +3136,7 @@ BUILTIN(gl_set_swap_interval, "interval", "I", "B",
 }
 
 BUILTIN(gl_swap_window, "window", "R:window?", "B",
-    "SDL_GL_SwapWindow(resource<window>? window) -> bool")
+    "Update a window with OpenGL rendering.\nwindow: the window to change.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GL_SwapWindow")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GL_SwapWindow((SDL_Window *)HP(window));
@@ -3144,14 +3144,14 @@ BUILTIN(gl_swap_window, "window", "R:window?", "B",
 }
 
 BUILTIN(gl_unload_library, "", "", "",
-    "SDL_GL_UnloadLibrary()")
+    "Unload the OpenGL library previously loaded by sdl.gl_load_library().\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GL_UnloadLibrary")
 (VM &vm) {
     (void)vm;
     SDL_GL_UnloadLibrary();
 }
 
 BUILTIN(gpu_supports_properties, "props", "I", "B",
-    "SDL_GPUSupportsProperties(int props) -> bool")
+    "Checks for GPU runtime support.\nprops: the properties to use.\nReturns true if supported, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUSupportsProperties")
 (VM &vm, iint props) {
     (void)vm;
     auto ret_ = SDL_GPUSupportsProperties((SDL_PropertiesID)props);
@@ -3159,7 +3159,7 @@ BUILTIN(gpu_supports_properties, "props", "I", "B",
 }
 
 BUILTIN(gpu_supports_shader_formats, "format_flags,name", "IS?", "B",
-    "SDL_GPUSupportsShaderFormats(int format_flags, string? name) -> bool")
+    "Checks for GPU runtime support.\nformat_flags: a bitflag indicating which shader formats the app is able to provide.\nname: the preferred GPU driver, or nil to let SDL pick the optimal driver.\nReturns true if supported, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUSupportsShaderFormats")
 (VM &vm, iint format_flags, LString * name) {
     (void)vm;
     auto ret_ = SDL_GPUSupportsShaderFormats((SDL_GPUShaderFormat)format_flags, (name ? name->data() : nullptr));
@@ -3167,7 +3167,7 @@ BUILTIN(gpu_supports_shader_formats, "format_flags,name", "IS?", "B",
 }
 
 BUILTIN(gpu_texture_format_texel_block_size, "format", "I", "I",
-    "SDL_GPUTextureFormatTexelBlockSize(int format) -> int")
+    "Obtains the texel block size for a texture format.\nformat: the texture format you want to know the texel size of.\nReturns the texel block size of the texture format.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUTextureFormatTexelBlockSize")
 (VM &vm, iint format) {
     (void)vm;
     auto ret_ = SDL_GPUTextureFormatTexelBlockSize((SDL_GPUTextureFormat)format);
@@ -3175,7 +3175,7 @@ BUILTIN(gpu_texture_format_texel_block_size, "format", "I", "I",
 }
 
 BUILTIN(gpu_texture_supports_format, "device,format,type,usage", "R:gpudevice?III", "B",
-    "SDL_GPUTextureSupportsFormat(resource<gpudevice>? device, int format, int type, int usage) -> bool")
+    "Determines whether a texture format is supported for a given type and usage.\ndevice: a GPU context.\nformat: the texture format to check.\ntype: the type of texture (2D, 3D, Cube).\nusage: a bitmask of all usage scenarios to check.\nReturns whether the texture format is supported for this type and usage.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUTextureSupportsFormat")
 (VM &vm, LResource * device, iint format, iint type, iint usage) {
     (void)vm;
     auto ret_ = SDL_GPUTextureSupportsFormat((SDL_GPUDevice *)HP(device), (SDL_GPUTextureFormat)format, (SDL_GPUTextureType)type, (SDL_GPUTextureUsageFlags)usage);
@@ -3183,7 +3183,7 @@ BUILTIN(gpu_texture_supports_format, "device,format,type,usage", "R:gpudevice?II
 }
 
 BUILTIN(gpu_texture_supports_sample_count, "device,format,sample_count", "R:gpudevice?II", "B",
-    "SDL_GPUTextureSupportsSampleCount(resource<gpudevice>? device, int format, int sample_count) -> bool")
+    "Determines if a sample count for a texture format is supported.\ndevice: a GPU context.\nformat: the texture format to check.\nsample_count: the sample count to check.\nReturns whether the sample count is supported for this texture format.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GPUTextureSupportsSampleCount")
 (VM &vm, LResource * device, iint format, iint sample_count) {
     (void)vm;
     auto ret_ = SDL_GPUTextureSupportsSampleCount((SDL_GPUDevice *)HP(device), (SDL_GPUTextureFormat)format, (SDL_GPUSampleCount)sample_count);
@@ -3191,7 +3191,7 @@ BUILTIN(gpu_texture_supports_sample_count, "device,format,sample_count", "R:gpud
 }
 
 BUILTIN(_guid_to_string, "guid,cbGUID", "AI", "I",
-    "SDL_GUIDToString(sdl.GUID guid, int cbGUID) -> int")
+    "Get an ASCII string representation for a given sdl.GUID.\nguid: the sdl.GUID you wish to convert to string.\ncbGUID: the size of pszGUID, should be at least 33 bytes.\nReturns pszGUID: buffer in which to write the ASCII string.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GUIDToString")
 (VM &vm, RefObj * guid, iint cbGUID) {
     (void)vm;
     Arena arena;
@@ -3203,7 +3203,7 @@ BUILTIN(_guid_to_string, "guid,cbGUID", "AI", "I",
 }
 
 BUILTIN(gamepad_connected, "gamepad", "R:gamepad?", "B",
-    "SDL_GamepadConnected(resource<gamepad>? gamepad) -> bool")
+    "Check if a gamepad has been opened and is currently connected.\ngamepad: a gamepad identifier previously returned by sdl.open_gamepad().\nReturns true if the gamepad has been opened and is currently connected, or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GamepadConnected")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GamepadConnected((SDL_Gamepad *)HP(gamepad));
@@ -3211,7 +3211,7 @@ BUILTIN(gamepad_connected, "gamepad", "R:gamepad?", "B",
 }
 
 BUILTIN(gamepad_events_enabled, "", "", "B",
-    "SDL_GamepadEventsEnabled() -> bool")
+    "Query the state of gamepad event processing.\nReturns true if gamepad events are being processed, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GamepadEventsEnabled")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GamepadEventsEnabled();
@@ -3219,7 +3219,7 @@ BUILTIN(gamepad_events_enabled, "", "", "B",
 }
 
 BUILTIN(gamepad_has_axis, "gamepad,axis", "R:gamepad?I", "B",
-    "SDL_GamepadHasAxis(resource<gamepad>? gamepad, int axis) -> bool")
+    "Query whether a gamepad has a given axis.\ngamepad: a gamepad.\naxis: an axis enum value (an sdl.GamepadAxis value).\nReturns true if the gamepad has this axis, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GamepadHasAxis")
 (VM &vm, LResource * gamepad, iint axis) {
     (void)vm;
     auto ret_ = SDL_GamepadHasAxis((SDL_Gamepad *)HP(gamepad), (SDL_GamepadAxis)axis);
@@ -3227,7 +3227,7 @@ BUILTIN(gamepad_has_axis, "gamepad,axis", "R:gamepad?I", "B",
 }
 
 BUILTIN(gamepad_has_button, "gamepad,button", "R:gamepad?I", "B",
-    "SDL_GamepadHasButton(resource<gamepad>? gamepad, int button) -> bool")
+    "Query whether a gamepad has a given button.\ngamepad: a gamepad.\nbutton: a button enum value (an sdl.GamepadButton value).\nReturns true if the gamepad has this button, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GamepadHasButton")
 (VM &vm, LResource * gamepad, iint button) {
     (void)vm;
     auto ret_ = SDL_GamepadHasButton((SDL_Gamepad *)HP(gamepad), (SDL_GamepadButton)button);
@@ -3235,7 +3235,7 @@ BUILTIN(gamepad_has_button, "gamepad,button", "R:gamepad?I", "B",
 }
 
 BUILTIN(gamepad_has_sensor, "gamepad,type", "R:gamepad?I", "B",
-    "SDL_GamepadHasSensor(resource<gamepad>? gamepad, int type) -> bool")
+    "Return whether a gamepad has a particular sensor.\ngamepad: the gamepad to query.\ntype: the type of sensor to query.\nReturns true if the sensor exists, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GamepadHasSensor")
 (VM &vm, LResource * gamepad, iint type) {
     (void)vm;
     auto ret_ = SDL_GamepadHasSensor((SDL_Gamepad *)HP(gamepad), (SDL_SensorType)type);
@@ -3243,7 +3243,7 @@ BUILTIN(gamepad_has_sensor, "gamepad,type", "R:gamepad?I", "B",
 }
 
 BUILTIN(gamepad_sensor_enabled, "gamepad,type", "R:gamepad?I", "B",
-    "SDL_GamepadSensorEnabled(resource<gamepad>? gamepad, int type) -> bool")
+    "Query whether sensor data reporting is enabled for a gamepad.\ngamepad: the gamepad to query.\ntype: the type of sensor to query.\nReturns true if the sensor is enabled, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GamepadSensorEnabled")
 (VM &vm, LResource * gamepad, iint type) {
     (void)vm;
     auto ret_ = SDL_GamepadSensorEnabled((SDL_Gamepad *)HP(gamepad), (SDL_SensorType)type);
@@ -3251,14 +3251,14 @@ BUILTIN(gamepad_sensor_enabled, "gamepad,type", "R:gamepad?I", "B",
 }
 
 BUILTIN(generate_mipmaps_for_gpu_texture, "command_buffer,texture", "R:gpucommandbuffer?R:gputexture?", "",
-    "SDL_GenerateMipmapsForGPUTexture(resource<gpucommandbuffer>? command_buffer, resource<gputexture>? texture)")
+    "Generates mipmaps for the given texture.\ncommand_buffer: a command_buffer.\ntexture: a texture with more than 1 mip level.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GenerateMipmapsForGPUTexture")
 (VM &vm, LResource * command_buffer, LResource * texture) {
     (void)vm;
     SDL_GenerateMipmapsForGPUTexture((SDL_GPUCommandBuffer *)HP(command_buffer), (SDL_GPUTexture *)HP(texture));
 }
 
 BUILTIN(get_app_metadata_property, "name", "S?", "S",
-    "SDL_GetAppMetadataProperty(string? name) -> string")
+    "Get metadata about your app.\nname: the name of the metadata property to get.\nReturns the current value of the metadata property, or the default if it is not set, nil for properties with no default.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAppMetadataProperty")
 (VM &vm, LString * name) {
     (void)vm;
     auto ret_ = SDL_GetAppMetadataProperty((name ? name->data() : nullptr));
@@ -3266,7 +3266,7 @@ BUILTIN(get_app_metadata_property, "name", "S?", "S",
 }
 
 BUILTIN(_get_assertion_report, "t0", "T", "A1?",
-    "SDL_GetAssertionReport() -> sdl.AssertData?")
+    "Get a list of all assertion failures.\nReturns a list of all failed assertions or nil if the list is empty. This memory should not be modified or freed by the application. This pointer remains valid until the next call to sdl.quit() or sdl.reset_assertion_report().\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAssertionReport")
 (VM &vm, iint t0) {
     (void)vm;
     (void)t0;
@@ -3275,7 +3275,7 @@ BUILTIN(_get_assertion_report, "t0", "T", "A1?",
 }
 
 BUILTIN(get_async_io_size, "asyncio", "R:asyncio?", "I",
-    "SDL_GetAsyncIOSize(resource<asyncio>? asyncio) -> int")
+    "Use this function to get the size of the data stream in an sdl.AsyncIO.\nasyncio: the sdl.AsyncIO to get the size of the data stream from.\nReturns the size of the data stream in the sdl.IOStream on success or a negative error code on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAsyncIOSize")
 (VM &vm, LResource * asyncio) {
     (void)vm;
     auto ret_ = SDL_GetAsyncIOSize((SDL_AsyncIO *)HP(asyncio));
@@ -3283,7 +3283,7 @@ BUILTIN(get_async_io_size, "asyncio", "R:asyncio?", "I",
 }
 
 BUILTIN(_get_audio_device_format, "t0,devid", "TI", "A1IB",
-    "SDL_GetAudioDeviceFormat(int devid) -> sdl.AudioSpec, int, bool")
+    "Get the current audio format of a specific audio device.\ndevid: the instance ID of the device to query.\nReturns, in order:\n  spec: on return, will be filled with device details.\n  sample_frames: store device buffer size, in sample frames. Can be nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioDeviceFormat")
 (VM &vm, Value *ret0, iint *ret1, iint t0, iint devid) {
     (void)vm;
     (void)t0;
@@ -3296,7 +3296,7 @@ BUILTIN(_get_audio_device_format, "t0,devid", "TI", "A1IB",
 }
 
 BUILTIN(get_audio_device_gain, "devid", "I", "F",
-    "SDL_GetAudioDeviceGain(int devid) -> float")
+    "Get the gain of an audio device.\ndevid: the audio device to query.\nReturns the gain of the device or -1.0f on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioDeviceGain")
 (VM &vm, iint devid) {
     (void)vm;
     auto ret_ = SDL_GetAudioDeviceGain((SDL_AudioDeviceID)devid);
@@ -3304,7 +3304,7 @@ BUILTIN(get_audio_device_gain, "devid", "I", "F",
 }
 
 BUILTIN(get_audio_device_name, "devid", "I", "S",
-    "SDL_GetAudioDeviceName(int devid) -> string")
+    "Get the human-readable name of a specific audio device.\ndevid: the instance ID of the device to query.\nReturns the name of the audio device, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioDeviceName")
 (VM &vm, iint devid) {
     (void)vm;
     auto ret_ = SDL_GetAudioDeviceName((SDL_AudioDeviceID)devid);
@@ -3312,7 +3312,7 @@ BUILTIN(get_audio_device_name, "devid", "I", "S",
 }
 
 BUILTIN(get_audio_driver, "index", "I", "S",
-    "SDL_GetAudioDriver(int index) -> string")
+    "Use this function to get the name of a built in audio driver.\nindex: the index of the audio driver; the value ranges from 0 to sdl.get_num_audio_drivers() - 1.\nReturns the name of the audio driver at the requested index, or nil if an invalid index was specified.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioDriver")
 (VM &vm, iint index) {
     (void)vm;
     auto ret_ = SDL_GetAudioDriver((int)index);
@@ -3320,7 +3320,7 @@ BUILTIN(get_audio_driver, "index", "I", "S",
 }
 
 BUILTIN(get_audio_format_name, "format", "I", "S",
-    "SDL_GetAudioFormatName(int format) -> string")
+    "Get the human readable name of an audio format.\nformat: the audio format to query.\nReturns the human readable name of the specified audio format or \"sdl.AUDIO_UNKNOWN\" if the format isn't recognized.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioFormatName")
 (VM &vm, iint format) {
     (void)vm;
     auto ret_ = SDL_GetAudioFormatName((SDL_AudioFormat)format);
@@ -3328,7 +3328,7 @@ BUILTIN(get_audio_format_name, "format", "I", "S",
 }
 
 BUILTIN(get_audio_stream_available, "stream", "R:audiostream?", "I",
-    "SDL_GetAudioStreamAvailable(resource<audiostream>? stream) -> int")
+    "Get the number of converted/resampled bytes available.\nstream: the audio stream to query.\nReturns the number of converted/resampled bytes available or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioStreamAvailable")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_GetAudioStreamAvailable((SDL_AudioStream *)HP(stream));
@@ -3336,7 +3336,7 @@ BUILTIN(get_audio_stream_available, "stream", "R:audiostream?", "I",
 }
 
 BUILTIN(get_audio_stream_device, "stream", "R:audiostream?", "I",
-    "SDL_GetAudioStreamDevice(resource<audiostream>? stream) -> int")
+    "Query an audio stream for its currently-bound device.\nstream: the audio stream to query.\nReturns the bound audio device, or 0 if not bound or invalid.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioStreamDevice")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_GetAudioStreamDevice((SDL_AudioStream *)HP(stream));
@@ -3344,7 +3344,7 @@ BUILTIN(get_audio_stream_device, "stream", "R:audiostream?", "I",
 }
 
 BUILTIN(_get_audio_stream_format, "t0,t1,stream", "TTR:audiostream?", "A1A2B",
-    "SDL_GetAudioStreamFormat(resource<audiostream>? stream) -> sdl.AudioSpec, sdl.AudioSpec, bool")
+    "Query the current format of an audio stream.\nstream: the sdl.AudioStream to query.\nReturns, in order:\n  src_spec: where to store the input audio format; ignored if nil.\n  dst_spec: where to store the output audio format; ignored if nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioStreamFormat")
 (VM &vm, Value *ret0, Value *ret1, iint t0, iint t1, LResource * stream) {
     (void)vm;
     (void)t0;
@@ -3358,7 +3358,7 @@ BUILTIN(_get_audio_stream_format, "t0,t1,stream", "TTR:audiostream?", "A1A2B",
 }
 
 BUILTIN(get_audio_stream_frequency_ratio, "stream", "R:audiostream?", "F",
-    "SDL_GetAudioStreamFrequencyRatio(resource<audiostream>? stream) -> float")
+    "Get the frequency ratio of an audio stream.\nstream: the sdl.AudioStream to query.\nReturns the frequency ratio of the stream or 0.0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioStreamFrequencyRatio")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_GetAudioStreamFrequencyRatio((SDL_AudioStream *)HP(stream));
@@ -3366,7 +3366,7 @@ BUILTIN(get_audio_stream_frequency_ratio, "stream", "R:audiostream?", "F",
 }
 
 BUILTIN(get_audio_stream_gain, "stream", "R:audiostream?", "F",
-    "SDL_GetAudioStreamGain(resource<audiostream>? stream) -> float")
+    "Get the gain of an audio stream.\nstream: the sdl.AudioStream to query.\nReturns the gain of the stream or -1.0f on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioStreamGain")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_GetAudioStreamGain((SDL_AudioStream *)HP(stream));
@@ -3374,7 +3374,7 @@ BUILTIN(get_audio_stream_gain, "stream", "R:audiostream?", "F",
 }
 
 BUILTIN(get_audio_stream_properties, "stream", "R:audiostream?", "I",
-    "SDL_GetAudioStreamProperties(resource<audiostream>? stream) -> int")
+    "Get the properties associated with an audio stream.\nstream: the sdl.AudioStream to query.\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioStreamProperties")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_GetAudioStreamProperties((SDL_AudioStream *)HP(stream));
@@ -3382,7 +3382,7 @@ BUILTIN(get_audio_stream_properties, "stream", "R:audiostream?", "I",
 }
 
 BUILTIN(get_audio_stream_queued, "stream", "R:audiostream?", "I",
-    "SDL_GetAudioStreamQueued(resource<audiostream>? stream) -> int")
+    "Get the number of bytes currently queued.\nstream: the audio stream to query.\nReturns the number of bytes queued or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetAudioStreamQueued")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_GetAudioStreamQueued((SDL_AudioStream *)HP(stream));
@@ -3390,7 +3390,7 @@ BUILTIN(get_audio_stream_queued, "stream", "R:audiostream?", "I",
 }
 
 BUILTIN(get_base_path, "", "", "S",
-    "SDL_GetBasePath() -> string")
+    "Get the directory where the application was run from.\nReturns an absolute path in UTF-8 encoding to the application data directory. nil will be returned on error or when the platform doesn't implement this functionality, call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetBasePath")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetBasePath();
@@ -3398,7 +3398,7 @@ BUILTIN(get_base_path, "", "", "S",
 }
 
 BUILTIN(get_boolean_property, "props,name,default_value", "IS?B", "B",
-    "SDL_GetBooleanProperty(int props, string? name, bool default_value) -> bool")
+    "Get a boolean property from a group of properties.\nprops: the properties to query.\nname: the name of the property to query.\ndefault_value: the default value of the property.\nReturns the value of the property, or `default_value` if it is not set or not a boolean property.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetBooleanProperty")
 (VM &vm, iint props, LString * name, iint default_value) {
     (void)vm;
     auto ret_ = SDL_GetBooleanProperty((SDL_PropertiesID)props, (name ? name->data() : nullptr), (bool)default_value);
@@ -3406,7 +3406,7 @@ BUILTIN(get_boolean_property, "props,name,default_value", "IS?B", "B",
 }
 
 BUILTIN(get_cpu_cache_line_size, "", "", "I",
-    "SDL_GetCPUCacheLineSize() -> int")
+    "Determine the L1 cache line size of the CPU.\nReturns the L1 cache line size of the CPU, in bytes.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCPUCacheLineSize")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetCPUCacheLineSize();
@@ -3414,7 +3414,7 @@ BUILTIN(get_cpu_cache_line_size, "", "", "I",
 }
 
 BUILTIN(get_camera_driver, "index", "I", "S",
-    "SDL_GetCameraDriver(int index) -> string")
+    "Use this function to get the name of a built in camera driver.\nindex: the index of the camera driver; the value ranges from 0 to sdl.get_num_camera_drivers() - 1.\nReturns the name of the camera driver at the requested index, or nil if an invalid index was specified.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCameraDriver")
 (VM &vm, iint index) {
     (void)vm;
     auto ret_ = SDL_GetCameraDriver((int)index);
@@ -3422,7 +3422,7 @@ BUILTIN(get_camera_driver, "index", "I", "S",
 }
 
 BUILTIN(_get_camera_format, "t0,camera", "TR:camera?", "A1B",
-    "SDL_GetCameraFormat(resource<camera>? camera) -> sdl.CameraSpec, bool")
+    "Get the spec that a camera is using when generating images.\ncamera: opened camera device.\nReturns, in order:\n  spec: the sdl.CameraSpec to be initialized by this function.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCameraFormat")
 (VM &vm, Value *ret0, iint t0, LResource * camera) {
     (void)vm;
     (void)t0;
@@ -3433,7 +3433,7 @@ BUILTIN(_get_camera_format, "t0,camera", "TR:camera?", "A1B",
 }
 
 BUILTIN(get_camera_id, "camera", "R:camera?", "I",
-    "SDL_GetCameraID(resource<camera>? camera) -> int")
+    "Get the instance ID of an opened camera.\ncamera: an sdl.Camera to query.\nReturns the instance ID of the specified camera on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCameraID")
 (VM &vm, LResource * camera) {
     (void)vm;
     auto ret_ = SDL_GetCameraID((SDL_Camera *)HP(camera));
@@ -3441,7 +3441,7 @@ BUILTIN(get_camera_id, "camera", "R:camera?", "I",
 }
 
 BUILTIN(get_camera_name, "instance_id", "I", "S",
-    "SDL_GetCameraName(int instance_id) -> string")
+    "Get the human-readable device name for a camera.\ninstance_id: the camera device instance ID.\nReturns a human-readable device name or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCameraName")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetCameraName((SDL_CameraID)instance_id);
@@ -3449,7 +3449,7 @@ BUILTIN(get_camera_name, "instance_id", "I", "S",
 }
 
 BUILTIN(get_camera_permission_state, "camera", "R:camera?", "I",
-    "SDL_GetCameraPermissionState(resource<camera>? camera) -> int")
+    "Query if camera access has been approved by the user.\ncamera: the opened camera device to query.\nReturns an sdl.CameraPermissionState value indicating if access is granted, or `sdl.CAMERA_PERMISSION_STATE_PENDING` if the decision is still pending.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCameraPermissionState")
 (VM &vm, LResource * camera) {
     (void)vm;
     auto ret_ = SDL_GetCameraPermissionState((SDL_Camera *)HP(camera));
@@ -3457,7 +3457,7 @@ BUILTIN(get_camera_permission_state, "camera", "R:camera?", "I",
 }
 
 BUILTIN(get_camera_position, "instance_id", "I", "I",
-    "SDL_GetCameraPosition(int instance_id) -> int")
+    "Get the position of the camera in relation to the system.\ninstance_id: the camera device instance ID.\nReturns the position of the camera on the system hardware.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCameraPosition")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetCameraPosition((SDL_CameraID)instance_id);
@@ -3465,7 +3465,7 @@ BUILTIN(get_camera_position, "instance_id", "I", "I",
 }
 
 BUILTIN(get_camera_properties, "camera", "R:camera?", "I",
-    "SDL_GetCameraProperties(resource<camera>? camera) -> int")
+    "Get the properties associated with an opened camera.\ncamera: the sdl.Camera obtained from sdl.open_camera().\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCameraProperties")
 (VM &vm, LResource * camera) {
     (void)vm;
     auto ret_ = SDL_GetCameraProperties((SDL_Camera *)HP(camera));
@@ -3473,7 +3473,7 @@ BUILTIN(get_camera_properties, "camera", "R:camera?", "I",
 }
 
 BUILTIN(get_clipboard_text, "", "", "S",
-    "SDL_GetClipboardText() -> string")
+    "Get UTF-8 text from the clipboard.\nReturns the clipboard text on success or an empty string on failure; call sdl.get_error() for more information. This should be freed with SDL_free() when it is no longer needed.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetClipboardText")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetClipboardText();
@@ -3482,7 +3482,7 @@ BUILTIN(get_clipboard_text, "", "", "S",
 }
 
 BUILTIN(_get_closest_fullscreen_display_mode, "t0,displayID,w,h,refresh_rate,include_high_density_modes", "TIIIFB", "A1B",
-    "SDL_GetClosestFullscreenDisplayMode(int displayID, int w, int h, float refresh_rate, bool include_high_density_modes) -> sdl.DisplayMode, bool")
+    "Get the closest match to the requested display mode.\ndisplayID: the instance ID of the display to query.\nw: the width in pixels of the desired display mode.\nh: the height in pixels of the desired display mode.\nrefresh_rate: the refresh rate of the desired display mode, or 0.0f for the desktop refresh rate.\ninclude_high_density_modes: boolean to include high density modes in the search.\nReturns, in order:\n  closest: closest display mode equal to or larger than the desired mode.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetClosestFullscreenDisplayMode")
 (VM &vm, Value *ret0, iint t0, iint displayID, iint w, iint h, double refresh_rate, iint include_high_density_modes) {
     (void)vm;
     (void)t0;
@@ -3493,7 +3493,7 @@ BUILTIN(_get_closest_fullscreen_display_mode, "t0,displayID,w,h,refresh_rate,inc
 }
 
 BUILTIN(get_current_audio_driver, "", "", "S",
-    "SDL_GetCurrentAudioDriver() -> string")
+    "Get the name of the current audio driver.\nReturns the name of the current audio driver or nil if no driver has been initialized.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCurrentAudioDriver")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetCurrentAudioDriver();
@@ -3501,7 +3501,7 @@ BUILTIN(get_current_audio_driver, "", "", "S",
 }
 
 BUILTIN(get_current_camera_driver, "", "", "S",
-    "SDL_GetCurrentCameraDriver() -> string")
+    "Get the name of the current camera driver.\nReturns the name of the current camera driver or nil if no driver has been initialized.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCurrentCameraDriver")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetCurrentCameraDriver();
@@ -3509,7 +3509,7 @@ BUILTIN(get_current_camera_driver, "", "", "S",
 }
 
 BUILTIN(get_current_directory, "", "", "S",
-    "SDL_GetCurrentDirectory() -> string")
+    "Get what the system believes is the \"current working directory.\"\nReturns a UTF-8 string of the current working directory in platform-dependent notation. nil if there's a problem. This should be freed with SDL_free() when it is no longer needed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCurrentDirectory")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetCurrentDirectory();
@@ -3518,7 +3518,7 @@ BUILTIN(get_current_directory, "", "", "S",
 }
 
 BUILTIN(_get_current_display_mode, "t0,displayID", "TI", "A1?",
-    "SDL_GetCurrentDisplayMode(int displayID) -> sdl.DisplayMode?")
+    "Get information about the current display mode.\ndisplayID: the instance ID of the display to query.\nReturns a pointer to the desktop display mode or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCurrentDisplayMode")
 (VM &vm, iint t0, iint displayID) {
     (void)vm;
     (void)t0;
@@ -3527,7 +3527,7 @@ BUILTIN(_get_current_display_mode, "t0,displayID", "TI", "A1?",
 }
 
 BUILTIN(get_current_display_orientation, "displayID", "I", "I",
-    "SDL_GetCurrentDisplayOrientation(int displayID) -> int")
+    "Get the orientation of a display.\ndisplayID: the instance ID of the display to query.\nReturns the sdl.DisplayOrientation enum value of the display, or `sdl.ORIENTATION_UNKNOWN` if it isn't available.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCurrentDisplayOrientation")
 (VM &vm, iint displayID) {
     (void)vm;
     auto ret_ = SDL_GetCurrentDisplayOrientation((SDL_DisplayID)displayID);
@@ -3535,7 +3535,7 @@ BUILTIN(get_current_display_orientation, "displayID", "I", "I",
 }
 
 BUILTIN(get_current_render_output_size, "renderer", "R:renderer?", "IIB",
-    "SDL_GetCurrentRenderOutputSize(resource<renderer>? renderer) -> int, int, bool")
+    "Get the current output size in pixels of a rendering context.\nrenderer: the rendering context.\nReturns, in order:\n  w: current width.\n  h: current height.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCurrentRenderOutputSize")
 (VM &vm, iint *ret0, iint *ret1, LResource * renderer) {
     (void)vm;
     int w_o = (int)0;
@@ -3547,7 +3547,7 @@ BUILTIN(get_current_render_output_size, "renderer", "R:renderer?", "IIB",
 }
 
 BUILTIN(get_current_thread_id, "", "", "I",
-    "SDL_GetCurrentThreadID() -> int")
+    "Get the thread identifier for the current thread.\nReturns the ID of the current thread.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCurrentThreadID")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetCurrentThreadID();
@@ -3555,7 +3555,7 @@ BUILTIN(get_current_thread_id, "", "", "I",
 }
 
 BUILTIN(get_current_time, "", "", "IB",
-    "SDL_GetCurrentTime() -> int, bool")
+    "Gets the current value of the system realtime clock in nanoseconds since Jan 1, 1970 in Universal Coordinated Time (UTC).\nReturns, in order:\n  ticks: the sdl.Time to hold the returned tick count.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCurrentTime")
 (VM &vm, iint *ret0) {
     (void)vm;
     long long ticks_o = (long long)0;
@@ -3565,7 +3565,7 @@ BUILTIN(get_current_time, "", "", "IB",
 }
 
 BUILTIN(get_current_video_driver, "", "", "S",
-    "SDL_GetCurrentVideoDriver() -> string")
+    "Get the name of the currently initialized video driver.\nReturns the name of the current video driver or nil if no driver has been initialized.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCurrentVideoDriver")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetCurrentVideoDriver();
@@ -3573,7 +3573,7 @@ BUILTIN(get_current_video_driver, "", "", "S",
 }
 
 BUILTIN(get_cursor, "", "", "R:cursor?",
-    "SDL_GetCursor() -> resource<cursor>?")
+    "Get the active cursor.\nReturns the active cursor or nil if there is no mouse.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetCursor")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetCursor();
@@ -3581,7 +3581,7 @@ BUILTIN(get_cursor, "", "", "R:cursor?",
 }
 
 BUILTIN(get_date_time_locale_preferences, "", "", "IIB",
-    "SDL_GetDateTimeLocalePreferences() -> int, int, bool")
+    "Gets the current preferred date and time format for the system locale.\nReturns, in order:\n  dateFormat: sdl.DateFormat to hold the returned date format, may be nil.\n  timeFormat: sdl.TimeFormat to hold the returned time format, may be nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDateTimeLocalePreferences")
 (VM &vm, iint *ret0, iint *ret1) {
     (void)vm;
     SDL_DateFormat dateFormat_o = (SDL_DateFormat)0;
@@ -3593,7 +3593,7 @@ BUILTIN(get_date_time_locale_preferences, "", "", "IIB",
 }
 
 BUILTIN(get_day_of_week, "year,month,day", "III", "I",
-    "SDL_GetDayOfWeek(int year, int month, int day) -> int")
+    "Get the day of week for a calendar date.\nyear: the year component of the date.\nmonth: the month component of the date.\nday: the day component of the date.\nReturns a value between 0 and 6 (0 being Sunday) if the date is valid or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDayOfWeek")
 (VM &vm, iint year, iint month, iint day) {
     (void)vm;
     auto ret_ = SDL_GetDayOfWeek((int)year, (int)month, (int)day);
@@ -3601,7 +3601,7 @@ BUILTIN(get_day_of_week, "year,month,day", "III", "I",
 }
 
 BUILTIN(get_day_of_year, "year,month,day", "III", "I",
-    "SDL_GetDayOfYear(int year, int month, int day) -> int")
+    "Get the day of year for a calendar date.\nyear: the year component of the date.\nmonth: the month component of the date.\nday: the day component of the date.\nReturns the day of year [0-365] if the date is valid or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDayOfYear")
 (VM &vm, iint year, iint month, iint day) {
     (void)vm;
     auto ret_ = SDL_GetDayOfYear((int)year, (int)month, (int)day);
@@ -3609,7 +3609,7 @@ BUILTIN(get_day_of_year, "year,month,day", "III", "I",
 }
 
 BUILTIN(get_days_in_month, "year,month", "II", "I",
-    "SDL_GetDaysInMonth(int year, int month) -> int")
+    "Get the number of days in a month for a given year.\nyear: the year.\nmonth: the month [1-12].\nReturns the number of days in the requested month or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDaysInMonth")
 (VM &vm, iint year, iint month) {
     (void)vm;
     auto ret_ = SDL_GetDaysInMonth((int)year, (int)month);
@@ -3617,7 +3617,7 @@ BUILTIN(get_days_in_month, "year,month", "II", "I",
 }
 
 BUILTIN(get_default_cursor, "", "", "R:cursor?",
-    "SDL_GetDefaultCursor() -> resource<cursor>?")
+    "Get the default cursor.\nReturns the default cursor on success or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDefaultCursor")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetDefaultCursor();
@@ -3625,7 +3625,7 @@ BUILTIN(get_default_cursor, "", "", "R:cursor?",
 }
 
 BUILTIN(get_default_texture_scale_mode, "renderer", "R:renderer?", "IB",
-    "SDL_GetDefaultTextureScaleMode(resource<renderer>? renderer) -> int, bool")
+    "Get default texture scale mode of the given renderer.\nrenderer: the renderer to get data from.\nReturns, in order:\n  scale_mode: current default scale mode. See sdl.set_default_texture_scale_mode() for the meaning of the value.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDefaultTextureScaleMode")
 (VM &vm, iint *ret0, LResource * renderer) {
     (void)vm;
     SDL_ScaleMode scale_mode_o = (SDL_ScaleMode)0;
@@ -3635,7 +3635,7 @@ BUILTIN(get_default_texture_scale_mode, "renderer", "R:renderer?", "IB",
 }
 
 BUILTIN(_get_desktop_display_mode, "t0,displayID", "TI", "A1?",
-    "SDL_GetDesktopDisplayMode(int displayID) -> sdl.DisplayMode?")
+    "Get information about the desktop's display mode.\ndisplayID: the instance ID of the display to query.\nReturns a pointer to the desktop display mode or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDesktopDisplayMode")
 (VM &vm, iint t0, iint displayID) {
     (void)vm;
     (void)t0;
@@ -3644,7 +3644,7 @@ BUILTIN(_get_desktop_display_mode, "t0,displayID", "TI", "A1?",
 }
 
 BUILTIN(_get_display_bounds, "t0,displayID", "TI", "A1B",
-    "SDL_GetDisplayBounds(int displayID) -> sdl.Rect, bool")
+    "Get the desktop area represented by a display.\ndisplayID: the instance ID of the display to query.\nReturns, in order:\n  rect: the sdl.Rect structure filled in with the display bounds.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDisplayBounds")
 (VM &vm, Value *ret0, iint t0, iint displayID) {
     (void)vm;
     (void)t0;
@@ -3655,7 +3655,7 @@ BUILTIN(_get_display_bounds, "t0,displayID", "TI", "A1B",
 }
 
 BUILTIN(get_display_content_scale, "displayID", "I", "F",
-    "SDL_GetDisplayContentScale(int displayID) -> float")
+    "Get the content scale of a display.\ndisplayID: the instance ID of the display to query.\nReturns the content scale of the display, or 0.0f on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDisplayContentScale")
 (VM &vm, iint displayID) {
     (void)vm;
     auto ret_ = SDL_GetDisplayContentScale((SDL_DisplayID)displayID);
@@ -3663,7 +3663,7 @@ BUILTIN(get_display_content_scale, "displayID", "I", "F",
 }
 
 BUILTIN(_get_display_for_point, "point", "A", "I",
-    "SDL_GetDisplayForPoint(sdl.Point? point) -> int")
+    "Get the display containing a point.\npoint: the point to query.\nReturns the instance ID of the display containing the point or 0 on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDisplayForPoint")
 (VM &vm, RefObj * point) {
     (void)vm;
     Arena arena;
@@ -3675,7 +3675,7 @@ BUILTIN(_get_display_for_point, "point", "A", "I",
 }
 
 BUILTIN(_get_display_for_rect, "rect", "A", "I",
-    "SDL_GetDisplayForRect(sdl.Rect? rect) -> int")
+    "Get the display primarily containing a rect.\nrect: the rect to query.\nReturns the instance ID of the display entirely containing the rect or closest to the center of the rect on success or 0 on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDisplayForRect")
 (VM &vm, RefObj * rect) {
     (void)vm;
     Arena arena;
@@ -3687,7 +3687,7 @@ BUILTIN(_get_display_for_rect, "rect", "A", "I",
 }
 
 BUILTIN(get_display_for_window, "window", "R:window?", "I",
-    "SDL_GetDisplayForWindow(resource<window>? window) -> int")
+    "Get the display associated with a window.\nwindow: the window to query.\nReturns the instance ID of the display containing the center of the window on success or 0 on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDisplayForWindow")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetDisplayForWindow((SDL_Window *)HP(window));
@@ -3695,7 +3695,7 @@ BUILTIN(get_display_for_window, "window", "R:window?", "I",
 }
 
 BUILTIN(get_display_name, "displayID", "I", "S",
-    "SDL_GetDisplayName(int displayID) -> string")
+    "Get the name of a display in UTF-8 encoding.\ndisplayID: the instance ID of the display to query.\nReturns the name of a display or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDisplayName")
 (VM &vm, iint displayID) {
     (void)vm;
     auto ret_ = SDL_GetDisplayName((SDL_DisplayID)displayID);
@@ -3703,7 +3703,7 @@ BUILTIN(get_display_name, "displayID", "I", "S",
 }
 
 BUILTIN(get_display_properties, "displayID", "I", "I",
-    "SDL_GetDisplayProperties(int displayID) -> int")
+    "Get the properties associated with a display.\ndisplayID: the instance ID of the display to query.\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDisplayProperties")
 (VM &vm, iint displayID) {
     (void)vm;
     auto ret_ = SDL_GetDisplayProperties((SDL_DisplayID)displayID);
@@ -3711,7 +3711,7 @@ BUILTIN(get_display_properties, "displayID", "I", "I",
 }
 
 BUILTIN(_get_display_usable_bounds, "t0,displayID", "TI", "A1B",
-    "SDL_GetDisplayUsableBounds(int displayID) -> sdl.Rect, bool")
+    "Get the usable desktop area represented by a display, in screen coordinates.\ndisplayID: the instance ID of the display to query.\nReturns, in order:\n  rect: the sdl.Rect structure filled in with the display bounds.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetDisplayUsableBounds")
 (VM &vm, Value *ret0, iint t0, iint displayID) {
     (void)vm;
     (void)t0;
@@ -3722,7 +3722,7 @@ BUILTIN(_get_display_usable_bounds, "t0,displayID", "TI", "A1B",
 }
 
 BUILTIN(get_environment, "", "", "R:environment?",
-    "SDL_GetEnvironment() -> resource<environment>?")
+    "Get the process environment.\nReturns a pointer to the environment for the process or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetEnvironment")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetEnvironment();
@@ -3730,7 +3730,7 @@ BUILTIN(get_environment, "", "", "R:environment?",
 }
 
 BUILTIN(get_environment_variable, "env,name", "R:environment?S?", "S",
-    "SDL_GetEnvironmentVariable(resource<environment>? env, string? name) -> string")
+    "Get the value of a variable in the environment.\nenv: the environment to query.\nname: the name of the variable to get.\nReturns a pointer to the value of the variable or nil if it can't be found.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetEnvironmentVariable")
 (VM &vm, LResource * env, LString * name) {
     (void)vm;
     auto ret_ = SDL_GetEnvironmentVariable((SDL_Environment *)HP(env), (name ? name->data() : nullptr));
@@ -3738,7 +3738,7 @@ BUILTIN(get_environment_variable, "env,name", "R:environment?S?", "S",
 }
 
 BUILTIN(get_error, "", "", "S",
-    "SDL_GetError() -> string")
+    "Retrieve a message about the last error that occurred on the current thread.\nReturns a message with information about the specific error that occurred, or an empty string if there hasn't been an error message set since the last call to sdl.clear_error().\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetError")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetError();
@@ -3746,7 +3746,7 @@ BUILTIN(get_error, "", "", "S",
 }
 
 BUILTIN(get_float_property, "props,name,default_value", "IS?F", "F",
-    "SDL_GetFloatProperty(int props, string? name, float default_value) -> float")
+    "Get a floating point property from a group of properties.\nprops: the properties to query.\nname: the name of the property to query.\ndefault_value: the default value of the property.\nReturns the value of the property, or `default_value` if it is not set or not a float property.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetFloatProperty")
 (VM &vm, iint props, LString * name, double default_value) {
     (void)vm;
     auto ret_ = SDL_GetFloatProperty((SDL_PropertiesID)props, (name ? name->data() : nullptr), (float)default_value);
@@ -3754,7 +3754,7 @@ BUILTIN(get_float_property, "props,name,default_value", "IS?F", "F",
 }
 
 BUILTIN(get_gpu_device_driver, "device", "R:gpudevice?", "S",
-    "SDL_GetGPUDeviceDriver(resource<gpudevice>? device) -> string")
+    "Returns the name of the backend used to create this GPU context.\ndevice: a GPU context to query.\nReturns the name of the device's driver, or nil on error.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGPUDeviceDriver")
 (VM &vm, LResource * device) {
     (void)vm;
     auto ret_ = SDL_GetGPUDeviceDriver((SDL_GPUDevice *)HP(device));
@@ -3762,7 +3762,7 @@ BUILTIN(get_gpu_device_driver, "device", "R:gpudevice?", "S",
 }
 
 BUILTIN(get_gpu_driver, "index", "I", "S",
-    "SDL_GetGPUDriver(int index) -> string")
+    "Get the name of a built in GPU driver.\nindex: the index of a GPU driver.\nReturns the name of the GPU driver with the given **index**.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGPUDriver")
 (VM &vm, iint index) {
     (void)vm;
     auto ret_ = SDL_GetGPUDriver((int)index);
@@ -3770,7 +3770,7 @@ BUILTIN(get_gpu_driver, "index", "I", "S",
 }
 
 BUILTIN(get_gpu_renderer_device, "renderer", "R:renderer?", "R:gpudevice?",
-    "SDL_GetGPURendererDevice(resource<renderer>? renderer) -> resource<gpudevice>?")
+    "Return the GPU device used by a renderer.\nrenderer: the rendering context.\nReturns the GPU device used by the renderer, or nil if the renderer is not a GPU renderer; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGPURendererDevice")
 (VM &vm, LResource * renderer) {
     (void)vm;
     auto ret_ = SDL_GetGPURendererDevice((SDL_Renderer *)HP(renderer));
@@ -3778,7 +3778,7 @@ BUILTIN(get_gpu_renderer_device, "renderer", "R:renderer?", "R:gpudevice?",
 }
 
 BUILTIN(get_gpu_shader_formats, "device", "R:gpudevice?", "I",
-    "SDL_GetGPUShaderFormats(resource<gpudevice>? device) -> int")
+    "Returns the supported shader formats for this GPU context.\ndevice: a GPU context to query.\nReturns a bitflag indicating which shader formats the driver is able to consume.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGPUShaderFormats")
 (VM &vm, LResource * device) {
     (void)vm;
     auto ret_ = SDL_GetGPUShaderFormats((SDL_GPUDevice *)HP(device));
@@ -3786,7 +3786,7 @@ BUILTIN(get_gpu_shader_formats, "device", "R:gpudevice?", "I",
 }
 
 BUILTIN(get_gpu_swapchain_texture_format, "device,window", "R:gpudevice?R:window?", "I",
-    "SDL_GetGPUSwapchainTextureFormat(resource<gpudevice>? device, resource<window>? window) -> int")
+    "Obtains the texture format of the swapchain for the given window.\ndevice: a GPU context.\nwindow: an sdl.Window that has been claimed.\nReturns the texture format of the swapchain.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGPUSwapchainTextureFormat")
 (VM &vm, LResource * device, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetGPUSwapchainTextureFormat((SDL_GPUDevice *)HP(device), (SDL_Window *)HP(window));
@@ -3794,7 +3794,7 @@ BUILTIN(get_gpu_swapchain_texture_format, "device,window", "R:gpudevice?R:window
 }
 
 BUILTIN(get_gpu_texture_format_from_pixel_format, "format", "I", "I",
-    "SDL_GetGPUTextureFormatFromPixelFormat(int format) -> int")
+    "Get the GPU texture format corresponding to an SDL pixel format.\nformat: a pixel format.\nReturns the corresponding GPU texture format, or sdl.GPU_TEXTUREFORMAT_INVALID if there is no corresponding GPU texture format.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGPUTextureFormatFromPixelFormat")
 (VM &vm, iint format) {
     (void)vm;
     auto ret_ = SDL_GetGPUTextureFormatFromPixelFormat((SDL_PixelFormat)format);
@@ -3802,7 +3802,7 @@ BUILTIN(get_gpu_texture_format_from_pixel_format, "format", "I", "I",
 }
 
 BUILTIN(get_gamepad_apple_sf_symbols_name_for_axis, "gamepad,axis", "R:gamepad?I", "S",
-    "SDL_GetGamepadAppleSFSymbolsNameForAxis(resource<gamepad>? gamepad, int axis) -> string")
+    "Return the sfSymbolsName for a given axis on a gamepad on Apple platforms.\ngamepad: the gamepad to query.\naxis: an axis on the gamepad.\nReturns the sfSymbolsName or nil if the name can't be found.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadAppleSFSymbolsNameForAxis")
 (VM &vm, LResource * gamepad, iint axis) {
     (void)vm;
     auto ret_ = SDL_GetGamepadAppleSFSymbolsNameForAxis((SDL_Gamepad *)HP(gamepad), (SDL_GamepadAxis)axis);
@@ -3810,7 +3810,7 @@ BUILTIN(get_gamepad_apple_sf_symbols_name_for_axis, "gamepad,axis", "R:gamepad?I
 }
 
 BUILTIN(get_gamepad_apple_sf_symbols_name_for_button, "gamepad,button", "R:gamepad?I", "S",
-    "SDL_GetGamepadAppleSFSymbolsNameForButton(resource<gamepad>? gamepad, int button) -> string")
+    "Return the sfSymbolsName for a given button on a gamepad on Apple platforms.\ngamepad: the gamepad to query.\nbutton: a button on the gamepad.\nReturns the sfSymbolsName or nil if the name can't be found.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadAppleSFSymbolsNameForButton")
 (VM &vm, LResource * gamepad, iint button) {
     (void)vm;
     auto ret_ = SDL_GetGamepadAppleSFSymbolsNameForButton((SDL_Gamepad *)HP(gamepad), (SDL_GamepadButton)button);
@@ -3818,7 +3818,7 @@ BUILTIN(get_gamepad_apple_sf_symbols_name_for_button, "gamepad,button", "R:gamep
 }
 
 BUILTIN(get_gamepad_axis, "gamepad,axis", "R:gamepad?I", "I",
-    "SDL_GetGamepadAxis(resource<gamepad>? gamepad, int axis) -> int")
+    "Get the current state of an axis control on a gamepad.\ngamepad: a gamepad.\naxis: an axis index (one of the sdl.GamepadAxis values).\nReturns axis state.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadAxis")
 (VM &vm, LResource * gamepad, iint axis) {
     (void)vm;
     auto ret_ = SDL_GetGamepadAxis((SDL_Gamepad *)HP(gamepad), (SDL_GamepadAxis)axis);
@@ -3826,7 +3826,7 @@ BUILTIN(get_gamepad_axis, "gamepad,axis", "R:gamepad?I", "I",
 }
 
 BUILTIN(get_gamepad_axis_from_string, "str", "S?", "I",
-    "SDL_GetGamepadAxisFromString(string? str) -> int")
+    "Convert a string into sdl.GamepadAxis enum.\nstr: string representing a sdl.Gamepad axis.\nReturns the sdl.GamepadAxis enum corresponding to the input string, or `sdl.GAMEPAD_AXIS_INVALID` if no match was found.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadAxisFromString")
 (VM &vm, LString * str) {
     (void)vm;
     auto ret_ = SDL_GetGamepadAxisFromString((str ? str->data() : nullptr));
@@ -3834,7 +3834,7 @@ BUILTIN(get_gamepad_axis_from_string, "str", "S?", "I",
 }
 
 BUILTIN(get_gamepad_button, "gamepad,button", "R:gamepad?I", "B",
-    "SDL_GetGamepadButton(resource<gamepad>? gamepad, int button) -> bool")
+    "Get the current state of a button on a gamepad.\ngamepad: a gamepad.\nbutton: a button index (one of the sdl.GamepadButton values).\nReturns true if the button is pressed, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadButton")
 (VM &vm, LResource * gamepad, iint button) {
     (void)vm;
     auto ret_ = SDL_GetGamepadButton((SDL_Gamepad *)HP(gamepad), (SDL_GamepadButton)button);
@@ -3842,7 +3842,7 @@ BUILTIN(get_gamepad_button, "gamepad,button", "R:gamepad?I", "B",
 }
 
 BUILTIN(get_gamepad_button_from_string, "str", "S?", "I",
-    "SDL_GetGamepadButtonFromString(string? str) -> int")
+    "Convert a string into an sdl.GamepadButton enum.\nstr: string representing a sdl.Gamepad button.\nReturns the sdl.GamepadButton enum corresponding to the input string, or `sdl.GAMEPAD_BUTTON_INVALID` if no match was found.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadButtonFromString")
 (VM &vm, LString * str) {
     (void)vm;
     auto ret_ = SDL_GetGamepadButtonFromString((str ? str->data() : nullptr));
@@ -3850,7 +3850,7 @@ BUILTIN(get_gamepad_button_from_string, "str", "S?", "I",
 }
 
 BUILTIN(get_gamepad_button_label, "gamepad,button", "R:gamepad?I", "I",
-    "SDL_GetGamepadButtonLabel(resource<gamepad>? gamepad, int button) -> int")
+    "Get the label of a button on a gamepad.\ngamepad: a gamepad.\nbutton: a button index (one of the sdl.GamepadButton values).\nReturns the sdl.GamepadButtonLabel enum corresponding to the button label.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadButtonLabel")
 (VM &vm, LResource * gamepad, iint button) {
     (void)vm;
     auto ret_ = SDL_GetGamepadButtonLabel((SDL_Gamepad *)HP(gamepad), (SDL_GamepadButton)button);
@@ -3858,7 +3858,7 @@ BUILTIN(get_gamepad_button_label, "gamepad,button", "R:gamepad?I", "I",
 }
 
 BUILTIN(get_gamepad_button_label_for_type, "type,button", "II", "I",
-    "SDL_GetGamepadButtonLabelForType(int type, int button) -> int")
+    "Get the label of a button on a gamepad.\ntype: the type of gamepad to check.\nbutton: a button index (one of the sdl.GamepadButton values).\nReturns the sdl.GamepadButtonLabel enum corresponding to the button label.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadButtonLabelForType")
 (VM &vm, iint type, iint button) {
     (void)vm;
     auto ret_ = SDL_GetGamepadButtonLabelForType((SDL_GamepadType)type, (SDL_GamepadButton)button);
@@ -3866,7 +3866,7 @@ BUILTIN(get_gamepad_button_label_for_type, "type,button", "II", "I",
 }
 
 BUILTIN(get_gamepad_connection_state, "gamepad", "R:gamepad?", "I",
-    "SDL_GetGamepadConnectionState(resource<gamepad>? gamepad) -> int")
+    "Get the connection state of a gamepad.\ngamepad: the gamepad object to query.\nReturns the connection state on success or `sdl.JOYSTICK_CONNECTION_INVALID` on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadConnectionState")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadConnectionState((SDL_Gamepad *)HP(gamepad));
@@ -3874,7 +3874,7 @@ BUILTIN(get_gamepad_connection_state, "gamepad", "R:gamepad?", "I",
 }
 
 BUILTIN(get_gamepad_firmware_version, "gamepad", "R:gamepad?", "I",
-    "SDL_GetGamepadFirmwareVersion(resource<gamepad>? gamepad) -> int")
+    "Get the firmware version of an opened gamepad, if available.\ngamepad: the gamepad object to query.\nReturns the gamepad firmware version, or zero if unavailable.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadFirmwareVersion")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadFirmwareVersion((SDL_Gamepad *)HP(gamepad));
@@ -3882,7 +3882,7 @@ BUILTIN(get_gamepad_firmware_version, "gamepad", "R:gamepad?", "I",
 }
 
 BUILTIN(get_gamepad_from_id, "instance_id", "I", "R:gamepad?",
-    "SDL_GetGamepadFromID(int instance_id) -> resource<gamepad>?")
+    "Get the sdl.Gamepad associated with a joystick instance ID, if it has been opened.\ninstance_id: the joystick instance ID of the gamepad.\nReturns an sdl.Gamepad on success or nil on failure or if it hasn't been opened yet; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadFromID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetGamepadFromID((SDL_JoystickID)instance_id);
@@ -3890,7 +3890,7 @@ BUILTIN(get_gamepad_from_id, "instance_id", "I", "R:gamepad?",
 }
 
 BUILTIN(get_gamepad_from_player_index, "player_index", "I", "R:gamepad?",
-    "SDL_GetGamepadFromPlayerIndex(int player_index) -> resource<gamepad>?")
+    "Get the sdl.Gamepad associated with a player index.\nplayer_index: the player index, which different from the instance ID.\nReturns the sdl.Gamepad associated with a player index.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadFromPlayerIndex")
 (VM &vm, iint player_index) {
     (void)vm;
     auto ret_ = SDL_GetGamepadFromPlayerIndex((int)player_index);
@@ -3898,7 +3898,7 @@ BUILTIN(get_gamepad_from_player_index, "player_index", "I", "R:gamepad?",
 }
 
 BUILTIN(_get_gamepad_guid_for_id, "t0,instance_id", "TI", "A1",
-    "SDL_GetGamepadGUIDForID(int instance_id) -> sdl.GUID")
+    "Get the implementation-dependent GUID of a gamepad.\ninstance_id: the joystick instance ID.\nReturns the GUID of the selected gamepad. If called on an invalid index, this function returns a zero GUID.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadGUIDForID")
 (VM &vm, iint t0, iint instance_id) {
     (void)vm;
     (void)t0;
@@ -3907,7 +3907,7 @@ BUILTIN(_get_gamepad_guid_for_id, "t0,instance_id", "TI", "A1",
 }
 
 BUILTIN(get_gamepad_id, "gamepad", "R:gamepad?", "I",
-    "SDL_GetGamepadID(resource<gamepad>? gamepad) -> int")
+    "Get the instance ID of an opened gamepad.\ngamepad: a gamepad identifier previously returned by sdl.open_gamepad().\nReturns the instance ID of the specified gamepad on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadID")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadID((SDL_Gamepad *)HP(gamepad));
@@ -3915,7 +3915,7 @@ BUILTIN(get_gamepad_id, "gamepad", "R:gamepad?", "I",
 }
 
 BUILTIN(get_gamepad_joystick, "gamepad", "R:gamepad?", "R:joystick?",
-    "SDL_GetGamepadJoystick(resource<gamepad>? gamepad) -> resource<joystick>?")
+    "Get the underlying joystick from a gamepad.\ngamepad: the gamepad object that you want to get a joystick from.\nReturns an sdl.Joystick object, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadJoystick")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadJoystick((SDL_Gamepad *)HP(gamepad));
@@ -3923,7 +3923,7 @@ BUILTIN(get_gamepad_joystick, "gamepad", "R:gamepad?", "R:joystick?",
 }
 
 BUILTIN(get_gamepad_mapping, "gamepad", "R:gamepad?", "S",
-    "SDL_GetGamepadMapping(resource<gamepad>? gamepad) -> string")
+    "Get the current mapping of a gamepad.\ngamepad: the gamepad you want to get the current mapping for.\nReturns a string that has the gamepad's mapping or nil if no mapping is available; call sdl.get_error() for more information. This should be freed with SDL_free() when it is no longer needed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadMapping")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadMapping((SDL_Gamepad *)HP(gamepad));
@@ -3932,7 +3932,7 @@ BUILTIN(get_gamepad_mapping, "gamepad", "R:gamepad?", "S",
 }
 
 BUILTIN(_get_gamepad_mapping_for_guid, "guid", "A", "S",
-    "SDL_GetGamepadMappingForGUID(sdl.GUID guid) -> string")
+    "Get the gamepad mapping string for a given GUID.\nguid: a structure containing the GUID for which a mapping is desired.\nReturns a mapping string or nil on failure; call sdl.get_error() for more information. This should be freed with SDL_free() when it is no longer needed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadMappingForGUID")
 (VM &vm, RefObj * guid) {
     (void)vm;
     Arena arena;
@@ -3944,7 +3944,7 @@ BUILTIN(_get_gamepad_mapping_for_guid, "guid", "A", "S",
 }
 
 BUILTIN(get_gamepad_mapping_for_id, "instance_id", "I", "S",
-    "SDL_GetGamepadMappingForID(int instance_id) -> string")
+    "Get the mapping of a gamepad.\ninstance_id: the joystick instance ID.\nReturns the mapping string. Returns nil if no mapping is available. This should be freed with SDL_free() when it is no longer needed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadMappingForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetGamepadMappingForID((SDL_JoystickID)instance_id);
@@ -3953,7 +3953,7 @@ BUILTIN(get_gamepad_mapping_for_id, "instance_id", "I", "S",
 }
 
 BUILTIN(get_gamepad_name, "gamepad", "R:gamepad?", "S",
-    "SDL_GetGamepadName(resource<gamepad>? gamepad) -> string")
+    "Get the implementation-dependent name for an opened gamepad.\ngamepad: a gamepad identifier previously returned by sdl.open_gamepad().\nReturns the implementation dependent name for the gamepad, or nil if there is no name or the identifier passed is invalid.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadName")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadName((SDL_Gamepad *)HP(gamepad));
@@ -3961,7 +3961,7 @@ BUILTIN(get_gamepad_name, "gamepad", "R:gamepad?", "S",
 }
 
 BUILTIN(get_gamepad_name_for_id, "instance_id", "I", "S",
-    "SDL_GetGamepadNameForID(int instance_id) -> string")
+    "Get the implementation dependent name of a gamepad.\ninstance_id: the joystick instance ID.\nReturns the name of the selected gamepad. If no name can be found, this function returns nil; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadNameForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetGamepadNameForID((SDL_JoystickID)instance_id);
@@ -3969,7 +3969,7 @@ BUILTIN(get_gamepad_name_for_id, "instance_id", "I", "S",
 }
 
 BUILTIN(get_gamepad_path, "gamepad", "R:gamepad?", "S",
-    "SDL_GetGamepadPath(resource<gamepad>? gamepad) -> string")
+    "Get the implementation-dependent path for an opened gamepad.\ngamepad: a gamepad identifier previously returned by sdl.open_gamepad().\nReturns the implementation dependent path for the gamepad, or nil if there is no path or the identifier passed is invalid.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadPath")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadPath((SDL_Gamepad *)HP(gamepad));
@@ -3977,7 +3977,7 @@ BUILTIN(get_gamepad_path, "gamepad", "R:gamepad?", "S",
 }
 
 BUILTIN(get_gamepad_path_for_id, "instance_id", "I", "S",
-    "SDL_GetGamepadPathForID(int instance_id) -> string")
+    "Get the implementation dependent path of a gamepad.\ninstance_id: the joystick instance ID.\nReturns the path of the selected gamepad. If no path can be found, this function returns nil; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadPathForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetGamepadPathForID((SDL_JoystickID)instance_id);
@@ -3985,7 +3985,7 @@ BUILTIN(get_gamepad_path_for_id, "instance_id", "I", "S",
 }
 
 BUILTIN(get_gamepad_player_index, "gamepad", "R:gamepad?", "I",
-    "SDL_GetGamepadPlayerIndex(resource<gamepad>? gamepad) -> int")
+    "Get the player index of an opened gamepad.\ngamepad: the gamepad object to query.\nReturns the player index for gamepad, or -1 if it's not available.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadPlayerIndex")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadPlayerIndex((SDL_Gamepad *)HP(gamepad));
@@ -3993,7 +3993,7 @@ BUILTIN(get_gamepad_player_index, "gamepad", "R:gamepad?", "I",
 }
 
 BUILTIN(get_gamepad_player_index_for_id, "instance_id", "I", "I",
-    "SDL_GetGamepadPlayerIndexForID(int instance_id) -> int")
+    "Get the player index of a gamepad.\ninstance_id: the joystick instance ID.\nReturns the player index of a gamepad, or -1 if it's not available.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadPlayerIndexForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetGamepadPlayerIndexForID((SDL_JoystickID)instance_id);
@@ -4001,7 +4001,7 @@ BUILTIN(get_gamepad_player_index_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(get_gamepad_power_info, "gamepad", "R:gamepad?", "II",
-    "SDL_GetGamepadPowerInfo(resource<gamepad>? gamepad) -> int, int")
+    "Get the battery state of a gamepad.\ngamepad: the gamepad object to query.\nReturns, in order:\n  percent: percentage of battery life left, between 0 and 100. This will be filled in with -1 we can't determine a value or there is no battery.\n  result: the current battery state.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadPowerInfo")
 (VM &vm, iint *ret0, LResource * gamepad) {
     (void)vm;
     int percent_o = (int)0;
@@ -4011,7 +4011,7 @@ BUILTIN(get_gamepad_power_info, "gamepad", "R:gamepad?", "II",
 }
 
 BUILTIN(get_gamepad_product, "gamepad", "R:gamepad?", "I",
-    "SDL_GetGamepadProduct(resource<gamepad>? gamepad) -> int")
+    "Get the USB product ID of an opened gamepad, if available.\ngamepad: the gamepad object to query.\nReturns the USB product ID, or zero if unavailable.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadProduct")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadProduct((SDL_Gamepad *)HP(gamepad));
@@ -4019,7 +4019,7 @@ BUILTIN(get_gamepad_product, "gamepad", "R:gamepad?", "I",
 }
 
 BUILTIN(get_gamepad_product_for_id, "instance_id", "I", "I",
-    "SDL_GetGamepadProductForID(int instance_id) -> int")
+    "Get the USB product ID of a gamepad, if available.\ninstance_id: the joystick instance ID.\nReturns the USB product ID of the selected gamepad. If called on an invalid index, this function returns zero.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadProductForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetGamepadProductForID((SDL_JoystickID)instance_id);
@@ -4027,7 +4027,7 @@ BUILTIN(get_gamepad_product_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(get_gamepad_product_version, "gamepad", "R:gamepad?", "I",
-    "SDL_GetGamepadProductVersion(resource<gamepad>? gamepad) -> int")
+    "Get the product version of an opened gamepad, if available.\ngamepad: the gamepad object to query.\nReturns the USB product version, or zero if unavailable.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadProductVersion")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadProductVersion((SDL_Gamepad *)HP(gamepad));
@@ -4035,7 +4035,7 @@ BUILTIN(get_gamepad_product_version, "gamepad", "R:gamepad?", "I",
 }
 
 BUILTIN(get_gamepad_product_version_for_id, "instance_id", "I", "I",
-    "SDL_GetGamepadProductVersionForID(int instance_id) -> int")
+    "Get the product version of a gamepad, if available.\ninstance_id: the joystick instance ID.\nReturns the product version of the selected gamepad. If called on an invalid index, this function returns zero.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadProductVersionForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetGamepadProductVersionForID((SDL_JoystickID)instance_id);
@@ -4043,7 +4043,7 @@ BUILTIN(get_gamepad_product_version_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(get_gamepad_properties, "gamepad", "R:gamepad?", "I",
-    "SDL_GetGamepadProperties(resource<gamepad>? gamepad) -> int")
+    "Get the properties associated with an opened gamepad.\ngamepad: a gamepad identifier previously returned by sdl.open_gamepad().\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadProperties")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadProperties((SDL_Gamepad *)HP(gamepad));
@@ -4051,7 +4051,7 @@ BUILTIN(get_gamepad_properties, "gamepad", "R:gamepad?", "I",
 }
 
 BUILTIN(get_gamepad_sensor_data, "gamepad,type,num_values", "R:gamepad?II", "FB",
-    "SDL_GetGamepadSensorData(resource<gamepad>? gamepad, int type, int num_values) -> float, bool")
+    "Get the current state of a gamepad sensor.\ngamepad: the gamepad to query.\ntype: the type of sensor to query.\nnum_values: the number of values to write to data.\nReturns, in order:\n  data: current sensor state.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadSensorData")
 (VM &vm, double *ret0, LResource * gamepad, iint type, iint num_values) {
     (void)vm;
     float data_o = (float)0;
@@ -4061,7 +4061,7 @@ BUILTIN(get_gamepad_sensor_data, "gamepad,type,num_values", "R:gamepad?II", "FB"
 }
 
 BUILTIN(get_gamepad_sensor_data_rate, "gamepad,type", "R:gamepad?I", "F",
-    "SDL_GetGamepadSensorDataRate(resource<gamepad>? gamepad, int type) -> float")
+    "Get the data rate (number of events per second) of a gamepad sensor.\ngamepad: the gamepad to query.\ntype: the type of sensor to query.\nReturns the data rate, or 0.0f if the data rate is not available.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadSensorDataRate")
 (VM &vm, LResource * gamepad, iint type) {
     (void)vm;
     auto ret_ = SDL_GetGamepadSensorDataRate((SDL_Gamepad *)HP(gamepad), (SDL_SensorType)type);
@@ -4069,7 +4069,7 @@ BUILTIN(get_gamepad_sensor_data_rate, "gamepad,type", "R:gamepad?I", "F",
 }
 
 BUILTIN(get_gamepad_serial, "gamepad", "R:gamepad?", "S",
-    "SDL_GetGamepadSerial(resource<gamepad>? gamepad) -> string")
+    "Get the serial number of an opened gamepad, if available.\ngamepad: the gamepad object to query.\nReturns the serial number, or nil if unavailable.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadSerial")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadSerial((SDL_Gamepad *)HP(gamepad));
@@ -4077,7 +4077,7 @@ BUILTIN(get_gamepad_serial, "gamepad", "R:gamepad?", "S",
 }
 
 BUILTIN(get_gamepad_steam_handle, "gamepad", "R:gamepad?", "I",
-    "SDL_GetGamepadSteamHandle(resource<gamepad>? gamepad) -> int")
+    "Get the Steam Input handle of an opened gamepad, if available.\ngamepad: the gamepad object to query.\nReturns the gamepad handle, or 0 if unavailable.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadSteamHandle")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadSteamHandle((SDL_Gamepad *)HP(gamepad));
@@ -4085,7 +4085,7 @@ BUILTIN(get_gamepad_steam_handle, "gamepad", "R:gamepad?", "I",
 }
 
 BUILTIN(get_gamepad_string_for_axis, "axis", "I", "S",
-    "SDL_GetGamepadStringForAxis(int axis) -> string")
+    "Convert from an sdl.GamepadAxis enum to a string.\naxis: an enum value for a given sdl.GamepadAxis.\nReturns a string for the given axis, or nil if an invalid axis is specified. The string returned is of the format used by sdl.Gamepad mapping strings.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadStringForAxis")
 (VM &vm, iint axis) {
     (void)vm;
     auto ret_ = SDL_GetGamepadStringForAxis((SDL_GamepadAxis)axis);
@@ -4093,7 +4093,7 @@ BUILTIN(get_gamepad_string_for_axis, "axis", "I", "S",
 }
 
 BUILTIN(get_gamepad_string_for_button, "button", "I", "S",
-    "SDL_GetGamepadStringForButton(int button) -> string")
+    "Convert from an sdl.GamepadButton enum to a string.\nbutton: an enum value for a given sdl.GamepadButton.\nReturns a string for the given button, or nil if an invalid button is specified. The string returned is of the format used by sdl.Gamepad mapping strings.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadStringForButton")
 (VM &vm, iint button) {
     (void)vm;
     auto ret_ = SDL_GetGamepadStringForButton((SDL_GamepadButton)button);
@@ -4101,7 +4101,7 @@ BUILTIN(get_gamepad_string_for_button, "button", "I", "S",
 }
 
 BUILTIN(get_gamepad_string_for_type, "type", "I", "S",
-    "SDL_GetGamepadStringForType(int type) -> string")
+    "Convert from an sdl.GamepadType enum to a string.\ntype: an enum value for a given sdl.GamepadType.\nReturns a string for the given type, or nil if an invalid type is specified. The string returned is of the format used by sdl.Gamepad mapping strings.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadStringForType")
 (VM &vm, iint type) {
     (void)vm;
     auto ret_ = SDL_GetGamepadStringForType((SDL_GamepadType)type);
@@ -4109,7 +4109,7 @@ BUILTIN(get_gamepad_string_for_type, "type", "I", "S",
 }
 
 BUILTIN(get_gamepad_touchpad_finger, "gamepad,touchpad,finger", "R:gamepad?II", "BFFFB",
-    "SDL_GetGamepadTouchpadFinger(resource<gamepad>? gamepad, int touchpad, int finger) -> int, float, float, float, bool")
+    "Get the current state of a finger on a touchpad on a gamepad.\ngamepad: a gamepad.\ntouchpad: a touchpad.\nfinger: a finger.\nReturns, in order:\n  down: true if the finger is down, false otherwise, may be nil.\n  x: x position, normalized 0 to 1, with the origin in the upper left, may be nil.\n  y: y position, normalized 0 to 1, with the origin in the upper left, may be nil.\n  pressure: pressure value, may be nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadTouchpadFinger")
 (VM &vm, iint *ret0, double *ret1, double *ret2, double *ret3, LResource * gamepad, iint touchpad, iint finger) {
     (void)vm;
     bool down_o = (bool)0;
@@ -4125,7 +4125,7 @@ BUILTIN(get_gamepad_touchpad_finger, "gamepad,touchpad,finger", "R:gamepad?II", 
 }
 
 BUILTIN(get_gamepad_type, "gamepad", "R:gamepad?", "I",
-    "SDL_GetGamepadType(resource<gamepad>? gamepad) -> int")
+    "Get the type of an opened gamepad.\ngamepad: the gamepad object to query.\nReturns the gamepad type, or sdl.GAMEPAD_TYPE_UNKNOWN if it's not available.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadType")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadType((SDL_Gamepad *)HP(gamepad));
@@ -4133,7 +4133,7 @@ BUILTIN(get_gamepad_type, "gamepad", "R:gamepad?", "I",
 }
 
 BUILTIN(get_gamepad_type_for_id, "instance_id", "I", "I",
-    "SDL_GetGamepadTypeForID(int instance_id) -> int")
+    "Get the type of a gamepad.\ninstance_id: the joystick instance ID.\nReturns the gamepad type.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadTypeForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetGamepadTypeForID((SDL_JoystickID)instance_id);
@@ -4141,7 +4141,7 @@ BUILTIN(get_gamepad_type_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(get_gamepad_type_from_string, "str", "S?", "I",
-    "SDL_GetGamepadTypeFromString(string? str) -> int")
+    "Convert a string into sdl.GamepadType enum.\nstr: string representing a sdl.GamepadType type.\nReturns the sdl.GamepadType enum corresponding to the input string, or `sdl.GAMEPAD_TYPE_UNKNOWN` if no match was found.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadTypeFromString")
 (VM &vm, LString * str) {
     (void)vm;
     auto ret_ = SDL_GetGamepadTypeFromString((str ? str->data() : nullptr));
@@ -4149,7 +4149,7 @@ BUILTIN(get_gamepad_type_from_string, "str", "S?", "I",
 }
 
 BUILTIN(get_gamepad_vendor, "gamepad", "R:gamepad?", "I",
-    "SDL_GetGamepadVendor(resource<gamepad>? gamepad) -> int")
+    "Get the USB vendor ID of an opened gamepad, if available.\ngamepad: the gamepad object to query.\nReturns the USB vendor ID, or zero if unavailable.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadVendor")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetGamepadVendor((SDL_Gamepad *)HP(gamepad));
@@ -4157,7 +4157,7 @@ BUILTIN(get_gamepad_vendor, "gamepad", "R:gamepad?", "I",
 }
 
 BUILTIN(get_gamepad_vendor_for_id, "instance_id", "I", "I",
-    "SDL_GetGamepadVendorForID(int instance_id) -> int")
+    "Get the USB vendor ID of a gamepad, if available.\ninstance_id: the joystick instance ID.\nReturns the USB vendor ID of the selected gamepad. If called on an invalid index, this function returns zero.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGamepadVendorForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetGamepadVendorForID((SDL_JoystickID)instance_id);
@@ -4165,7 +4165,7 @@ BUILTIN(get_gamepad_vendor_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(get_global_mouse_state, "", "", "FFI",
-    "SDL_GetGlobalMouseState() -> float, float, int")
+    "Query the platform for the asynchronous mouse button state and the desktop-relative platform-cursor position.\nReturns, in order:\n  x: receive the platform-cursor's x-position from the desktop's top left corner, can be nil if unused.\n  y: receive the platform-cursor's y-position from the desktop's top left corner, can be nil if unused.\n  result: a 32-bit bitmask of the button state that can be bitwise-compared against the sdl.BUTTON_MASK(X) macro.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGlobalMouseState")
 (VM &vm, double *ret0, double *ret1) {
     (void)vm;
     float x_o = (float)0;
@@ -4177,7 +4177,7 @@ BUILTIN(get_global_mouse_state, "", "", "FFI",
 }
 
 BUILTIN(get_global_properties, "", "", "I",
-    "SDL_GetGlobalProperties() -> int")
+    "Get the global SDL properties.\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGlobalProperties")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetGlobalProperties();
@@ -4185,7 +4185,7 @@ BUILTIN(get_global_properties, "", "", "I",
 }
 
 BUILTIN(get_grabbed_window, "", "", "R:window?",
-    "SDL_GetGrabbedWindow() -> resource<window>?")
+    "Get the window that currently has an input grab enabled.\nReturns the window if input is grabbed or nil otherwise.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetGrabbedWindow")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetGrabbedWindow();
@@ -4193,7 +4193,7 @@ BUILTIN(get_grabbed_window, "", "", "R:window?",
 }
 
 BUILTIN(get_haptic_effect_status, "haptic,effect", "R:haptic?I", "B",
-    "SDL_GetHapticEffectStatus(resource<haptic>? haptic, int effect) -> bool")
+    "Get the status of the current effect on the specified haptic device.\nhaptic: the sdl.Haptic device to query for the effect status on.\neffect: the ID of the haptic effect to query its status.\nReturns true if it is playing, false if it isn't playing or haptic status isn't supported.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetHapticEffectStatus")
 (VM &vm, LResource * haptic, iint effect) {
     (void)vm;
     auto ret_ = SDL_GetHapticEffectStatus((SDL_Haptic *)HP(haptic), (SDL_HapticEffectID)effect);
@@ -4201,7 +4201,7 @@ BUILTIN(get_haptic_effect_status, "haptic,effect", "R:haptic?I", "B",
 }
 
 BUILTIN(get_haptic_features, "haptic", "R:haptic?", "I",
-    "SDL_GetHapticFeatures(resource<haptic>? haptic) -> int")
+    "Get the haptic device's supported features in bitwise manner.\nhaptic: the sdl.Haptic device to query.\nReturns a list of supported haptic features in bitwise manner (OR'd), or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetHapticFeatures")
 (VM &vm, LResource * haptic) {
     (void)vm;
     auto ret_ = SDL_GetHapticFeatures((SDL_Haptic *)HP(haptic));
@@ -4209,7 +4209,7 @@ BUILTIN(get_haptic_features, "haptic", "R:haptic?", "I",
 }
 
 BUILTIN(get_haptic_from_id, "instance_id", "I", "R:haptic?",
-    "SDL_GetHapticFromID(int instance_id) -> resource<haptic>?")
+    "Get the sdl.Haptic associated with an instance ID, if it has been opened.\ninstance_id: the instance ID to get the sdl.Haptic for.\nReturns an sdl.Haptic on success or nil on failure or if it hasn't been opened yet; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetHapticFromID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetHapticFromID((SDL_HapticID)instance_id);
@@ -4217,7 +4217,7 @@ BUILTIN(get_haptic_from_id, "instance_id", "I", "R:haptic?",
 }
 
 BUILTIN(get_haptic_id, "haptic", "R:haptic?", "I",
-    "SDL_GetHapticID(resource<haptic>? haptic) -> int")
+    "Get the instance ID of an opened haptic device.\nhaptic: the sdl.Haptic device to query.\nReturns the instance ID of the specified haptic device on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetHapticID")
 (VM &vm, LResource * haptic) {
     (void)vm;
     auto ret_ = SDL_GetHapticID((SDL_Haptic *)HP(haptic));
@@ -4225,7 +4225,7 @@ BUILTIN(get_haptic_id, "haptic", "R:haptic?", "I",
 }
 
 BUILTIN(get_haptic_name, "haptic", "R:haptic?", "S",
-    "SDL_GetHapticName(resource<haptic>? haptic) -> string")
+    "Get the implementation dependent name of a haptic device.\nhaptic: the sdl.Haptic obtained from sdl.open_joystick().\nReturns the name of the selected haptic device. If no name can be found, this function returns nil; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetHapticName")
 (VM &vm, LResource * haptic) {
     (void)vm;
     auto ret_ = SDL_GetHapticName((SDL_Haptic *)HP(haptic));
@@ -4233,7 +4233,7 @@ BUILTIN(get_haptic_name, "haptic", "R:haptic?", "S",
 }
 
 BUILTIN(get_haptic_name_for_id, "instance_id", "I", "S",
-    "SDL_GetHapticNameForID(int instance_id) -> string")
+    "Get the implementation dependent name of a haptic device.\ninstance_id: the haptic device instance ID.\nReturns the name of the selected haptic device. If no name can be found, this function returns nil; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetHapticNameForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetHapticNameForID((SDL_HapticID)instance_id);
@@ -4241,7 +4241,7 @@ BUILTIN(get_haptic_name_for_id, "instance_id", "I", "S",
 }
 
 BUILTIN(get_hint, "name", "S?", "S",
-    "SDL_GetHint(string? name) -> string")
+    "Get the value of a hint.\nname: the hint to query.\nReturns the string value of a hint or nil if the hint isn't set.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetHint")
 (VM &vm, LString * name) {
     (void)vm;
     auto ret_ = SDL_GetHint((name ? name->data() : nullptr));
@@ -4249,7 +4249,7 @@ BUILTIN(get_hint, "name", "S?", "S",
 }
 
 BUILTIN(get_hint_boolean, "name,default_value", "S?B", "B",
-    "SDL_GetHintBoolean(string? name, bool default_value) -> bool")
+    "Get the boolean value of a hint variable.\nname: the name of the hint to get the boolean value from.\ndefault_value: the value to return if the hint does not exist.\nReturns the boolean value of a hint or the provided default value if the hint does not exist.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetHintBoolean")
 (VM &vm, LString * name, iint default_value) {
     (void)vm;
     auto ret_ = SDL_GetHintBoolean((name ? name->data() : nullptr), (bool)default_value);
@@ -4257,7 +4257,7 @@ BUILTIN(get_hint_boolean, "name,default_value", "S?B", "B",
 }
 
 BUILTIN(get_io_properties, "context", "R:iostream?", "I",
-    "SDL_GetIOProperties(resource<iostream>? context) -> int")
+    "Get the properties associated with an sdl.IOStream.\ncontext: a pointer to an sdl.IOStream structure.\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetIOProperties")
 (VM &vm, LResource * context) {
     (void)vm;
     auto ret_ = SDL_GetIOProperties((SDL_IOStream *)HP(context));
@@ -4265,7 +4265,7 @@ BUILTIN(get_io_properties, "context", "R:iostream?", "I",
 }
 
 BUILTIN(get_io_size, "context", "R:iostream?", "I",
-    "SDL_GetIOSize(resource<iostream>? context) -> int")
+    "Use this function to get the size of the data stream in an sdl.IOStream.\ncontext: the sdl.IOStream to get the size of the data stream from.\nReturns the size of the data stream in the sdl.IOStream on success or a negative error code on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetIOSize")
 (VM &vm, LResource * context) {
     (void)vm;
     auto ret_ = SDL_GetIOSize((SDL_IOStream *)HP(context));
@@ -4273,7 +4273,7 @@ BUILTIN(get_io_size, "context", "R:iostream?", "I",
 }
 
 BUILTIN(get_io_status, "context", "R:iostream?", "I",
-    "SDL_GetIOStatus(resource<iostream>? context) -> int")
+    "Query the stream status of an sdl.IOStream.\ncontext: the sdl.IOStream to query.\nReturns an sdl.IOStatus enum with the current state.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetIOStatus")
 (VM &vm, LResource * context) {
     (void)vm;
     auto ret_ = SDL_GetIOStatus((SDL_IOStream *)HP(context));
@@ -4281,7 +4281,7 @@ BUILTIN(get_io_status, "context", "R:iostream?", "I",
 }
 
 BUILTIN(get_joystick_axis, "joystick,axis", "R:joystick?I", "I",
-    "SDL_GetJoystickAxis(resource<joystick>? joystick, int axis) -> int")
+    "Get the current state of an axis control on a joystick.\njoystick: an sdl.Joystick structure containing joystick information.\naxis: the axis to query; the axis indices start at index 0.\nReturns a 16-bit signed integer representing the current position of the axis or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickAxis")
 (VM &vm, LResource * joystick, iint axis) {
     (void)vm;
     auto ret_ = SDL_GetJoystickAxis((SDL_Joystick *)HP(joystick), (int)axis);
@@ -4289,7 +4289,7 @@ BUILTIN(get_joystick_axis, "joystick,axis", "R:joystick?I", "I",
 }
 
 BUILTIN(get_joystick_axis_initial_state, "joystick,axis", "R:joystick?I", "IB",
-    "SDL_GetJoystickAxisInitialState(resource<joystick>? joystick, int axis) -> int, bool")
+    "Get the initial state of an axis control on a joystick.\njoystick: an sdl.Joystick structure containing joystick information.\naxis: the axis to query; the axis indices start at index 0.\nReturns, in order:\n  state: upon return, the initial value is supplied here.\n  ok: true if this axis has any initial value, or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickAxisInitialState")
 (VM &vm, iint *ret0, LResource * joystick, iint axis) {
     (void)vm;
     short state_o = (short)0;
@@ -4299,7 +4299,7 @@ BUILTIN(get_joystick_axis_initial_state, "joystick,axis", "R:joystick?I", "IB",
 }
 
 BUILTIN(get_joystick_ball, "joystick,ball", "R:joystick?I", "IIB",
-    "SDL_GetJoystickBall(resource<joystick>? joystick, int ball) -> int, int, bool")
+    "Get the ball axis change since the last poll.\njoystick: the sdl.Joystick to query.\nball: the ball index to query; ball indices start at index 0.\nReturns, in order:\n  dx: stores the difference in the x axis position since the last poll.\n  dy: stores the difference in the y axis position since the last poll.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickBall")
 (VM &vm, iint *ret0, iint *ret1, LResource * joystick, iint ball) {
     (void)vm;
     int dx_o = (int)0;
@@ -4311,7 +4311,7 @@ BUILTIN(get_joystick_ball, "joystick,ball", "R:joystick?I", "IIB",
 }
 
 BUILTIN(get_joystick_button, "joystick,button", "R:joystick?I", "B",
-    "SDL_GetJoystickButton(resource<joystick>? joystick, int button) -> bool")
+    "Get the current state of a button on a joystick.\njoystick: an sdl.Joystick structure containing joystick information.\nbutton: the button index to get the state from; indices start at index 0.\nReturns true if the button is pressed, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickButton")
 (VM &vm, LResource * joystick, iint button) {
     (void)vm;
     auto ret_ = SDL_GetJoystickButton((SDL_Joystick *)HP(joystick), (int)button);
@@ -4319,7 +4319,7 @@ BUILTIN(get_joystick_button, "joystick,button", "R:joystick?I", "B",
 }
 
 BUILTIN(get_joystick_connection_state, "joystick", "R:joystick?", "I",
-    "SDL_GetJoystickConnectionState(resource<joystick>? joystick) -> int")
+    "Get the connection state of a joystick.\njoystick: the joystick to query.\nReturns the connection state on success or `sdl.JOYSTICK_CONNECTION_INVALID` on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickConnectionState")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetJoystickConnectionState((SDL_Joystick *)HP(joystick));
@@ -4327,7 +4327,7 @@ BUILTIN(get_joystick_connection_state, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_joystick_firmware_version, "joystick", "R:joystick?", "I",
-    "SDL_GetJoystickFirmwareVersion(resource<joystick>? joystick) -> int")
+    "Get the firmware version of an opened joystick, if available.\njoystick: the sdl.Joystick obtained from sdl.open_joystick().\nReturns the firmware version of the selected joystick, or 0 if unavailable.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickFirmwareVersion")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetJoystickFirmwareVersion((SDL_Joystick *)HP(joystick));
@@ -4335,7 +4335,7 @@ BUILTIN(get_joystick_firmware_version, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_joystick_from_id, "instance_id", "I", "R:joystick?",
-    "SDL_GetJoystickFromID(int instance_id) -> resource<joystick>?")
+    "Get the sdl.Joystick associated with an instance ID, if it has been opened.\ninstance_id: the instance ID to get the sdl.Joystick for.\nReturns an sdl.Joystick on success or nil on failure or if it hasn't been opened yet; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickFromID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetJoystickFromID((SDL_JoystickID)instance_id);
@@ -4343,7 +4343,7 @@ BUILTIN(get_joystick_from_id, "instance_id", "I", "R:joystick?",
 }
 
 BUILTIN(get_joystick_from_player_index, "player_index", "I", "R:joystick?",
-    "SDL_GetJoystickFromPlayerIndex(int player_index) -> resource<joystick>?")
+    "Get the sdl.Joystick associated with a player index.\nplayer_index: the player index to get the sdl.Joystick for.\nReturns an sdl.Joystick on success or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickFromPlayerIndex")
 (VM &vm, iint player_index) {
     (void)vm;
     auto ret_ = SDL_GetJoystickFromPlayerIndex((int)player_index);
@@ -4351,7 +4351,7 @@ BUILTIN(get_joystick_from_player_index, "player_index", "I", "R:joystick?",
 }
 
 BUILTIN(_get_joystick_guid, "t0,joystick", "TR:joystick?", "A1",
-    "SDL_GetJoystickGUID(resource<joystick>? joystick) -> sdl.GUID")
+    "Get the implementation-dependent GUID for the joystick.\njoystick: the sdl.Joystick obtained from sdl.open_joystick().\nReturns the GUID of the given joystick. If called on an invalid index, this function returns a zero GUID; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickGUID")
 (VM &vm, iint t0, LResource * joystick) {
     (void)vm;
     (void)t0;
@@ -4360,7 +4360,7 @@ BUILTIN(_get_joystick_guid, "t0,joystick", "TR:joystick?", "A1",
 }
 
 BUILTIN(_get_joystick_guid_for_id, "t0,instance_id", "TI", "A1",
-    "SDL_GetJoystickGUIDForID(int instance_id) -> sdl.GUID")
+    "Get the implementation-dependent GUID of a joystick.\ninstance_id: the joystick instance ID.\nReturns the GUID of the selected joystick. If called with an invalid instance_id, this function returns a zero GUID.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickGUIDForID")
 (VM &vm, iint t0, iint instance_id) {
     (void)vm;
     (void)t0;
@@ -4369,7 +4369,7 @@ BUILTIN(_get_joystick_guid_for_id, "t0,instance_id", "TI", "A1",
 }
 
 BUILTIN(_get_joystick_guid_info, "guid", "A", "IIII",
-    "SDL_GetJoystickGUIDInfo(sdl.GUID guid) -> int, int, int, int")
+    "Get the device information encoded in a sdl.GUID structure.\nguid: the sdl.GUID you wish to get info about.\nReturns, in order:\n  vendor: device VID, or 0 if not available.\n  product: device PID, or 0 if not available.\n  version: device version, or 0 if not available.\n  crc16: CRC used to distinguish different products with the same VID/PID, or 0 if not available.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickGUIDInfo")
 (VM &vm, iint *ret0, iint *ret1, iint *ret2, RefObj * guid) {
     (void)vm;
     Arena arena;
@@ -4387,7 +4387,7 @@ BUILTIN(_get_joystick_guid_info, "guid", "A", "IIII",
 }
 
 BUILTIN(get_joystick_hat, "joystick,hat", "R:joystick?I", "I",
-    "SDL_GetJoystickHat(resource<joystick>? joystick, int hat) -> int")
+    "Get the current state of a POV hat on a joystick.\njoystick: an sdl.Joystick structure containing joystick information.\nhat: the hat index to get the state from; indices start at index 0.\nReturns the current hat position.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickHat")
 (VM &vm, LResource * joystick, iint hat) {
     (void)vm;
     auto ret_ = SDL_GetJoystickHat((SDL_Joystick *)HP(joystick), (int)hat);
@@ -4395,7 +4395,7 @@ BUILTIN(get_joystick_hat, "joystick,hat", "R:joystick?I", "I",
 }
 
 BUILTIN(get_joystick_id, "joystick", "R:joystick?", "I",
-    "SDL_GetJoystickID(resource<joystick>? joystick) -> int")
+    "Get the instance ID of an opened joystick.\njoystick: an sdl.Joystick structure containing joystick information.\nReturns the instance ID of the specified joystick on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickID")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetJoystickID((SDL_Joystick *)HP(joystick));
@@ -4403,7 +4403,7 @@ BUILTIN(get_joystick_id, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_joystick_name, "joystick", "R:joystick?", "S",
-    "SDL_GetJoystickName(resource<joystick>? joystick) -> string")
+    "Get the implementation dependent name of a joystick.\njoystick: the sdl.Joystick obtained from sdl.open_joystick().\nReturns the name of the selected joystick. If no name can be found, this function returns nil; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickName")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetJoystickName((SDL_Joystick *)HP(joystick));
@@ -4411,7 +4411,7 @@ BUILTIN(get_joystick_name, "joystick", "R:joystick?", "S",
 }
 
 BUILTIN(get_joystick_name_for_id, "instance_id", "I", "S",
-    "SDL_GetJoystickNameForID(int instance_id) -> string")
+    "Get the implementation dependent name of a joystick.\ninstance_id: the joystick instance ID.\nReturns the name of the selected joystick. If no name can be found, this function returns nil; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickNameForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetJoystickNameForID((SDL_JoystickID)instance_id);
@@ -4419,7 +4419,7 @@ BUILTIN(get_joystick_name_for_id, "instance_id", "I", "S",
 }
 
 BUILTIN(get_joystick_path, "joystick", "R:joystick?", "S",
-    "SDL_GetJoystickPath(resource<joystick>? joystick) -> string")
+    "Get the implementation dependent path of a joystick.\njoystick: the sdl.Joystick obtained from sdl.open_joystick().\nReturns the path of the selected joystick. If no path can be found, this function returns nil; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickPath")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetJoystickPath((SDL_Joystick *)HP(joystick));
@@ -4427,7 +4427,7 @@ BUILTIN(get_joystick_path, "joystick", "R:joystick?", "S",
 }
 
 BUILTIN(get_joystick_path_for_id, "instance_id", "I", "S",
-    "SDL_GetJoystickPathForID(int instance_id) -> string")
+    "Get the implementation dependent path of a joystick.\ninstance_id: the joystick instance ID.\nReturns the path of the selected joystick. If no path can be found, this function returns nil; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickPathForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetJoystickPathForID((SDL_JoystickID)instance_id);
@@ -4435,7 +4435,7 @@ BUILTIN(get_joystick_path_for_id, "instance_id", "I", "S",
 }
 
 BUILTIN(get_joystick_player_index, "joystick", "R:joystick?", "I",
-    "SDL_GetJoystickPlayerIndex(resource<joystick>? joystick) -> int")
+    "Get the player index of an opened joystick.\njoystick: the sdl.Joystick obtained from sdl.open_joystick().\nReturns the player index, or -1 if it's not available.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickPlayerIndex")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetJoystickPlayerIndex((SDL_Joystick *)HP(joystick));
@@ -4443,7 +4443,7 @@ BUILTIN(get_joystick_player_index, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_joystick_player_index_for_id, "instance_id", "I", "I",
-    "SDL_GetJoystickPlayerIndexForID(int instance_id) -> int")
+    "Get the player index of a joystick.\ninstance_id: the joystick instance ID.\nReturns the player index of a joystick, or -1 if it's not available.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickPlayerIndexForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetJoystickPlayerIndexForID((SDL_JoystickID)instance_id);
@@ -4451,7 +4451,7 @@ BUILTIN(get_joystick_player_index_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(get_joystick_power_info, "joystick", "R:joystick?", "II",
-    "SDL_GetJoystickPowerInfo(resource<joystick>? joystick) -> int, int")
+    "Get the battery state of a joystick.\njoystick: the joystick to query.\nReturns, in order:\n  percent: percentage of battery life left, between 0 and 100. This will be filled in with -1 we can't determine a value or there is no battery.\n  result: the current battery state or `sdl.POWERSTATE_ERROR` on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickPowerInfo")
 (VM &vm, iint *ret0, LResource * joystick) {
     (void)vm;
     int percent_o = (int)0;
@@ -4461,7 +4461,7 @@ BUILTIN(get_joystick_power_info, "joystick", "R:joystick?", "II",
 }
 
 BUILTIN(get_joystick_product, "joystick", "R:joystick?", "I",
-    "SDL_GetJoystickProduct(resource<joystick>? joystick) -> int")
+    "Get the USB product ID of an opened joystick, if available.\njoystick: the sdl.Joystick obtained from sdl.open_joystick().\nReturns the USB product ID of the selected joystick, or 0 if unavailable.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickProduct")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetJoystickProduct((SDL_Joystick *)HP(joystick));
@@ -4469,7 +4469,7 @@ BUILTIN(get_joystick_product, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_joystick_product_for_id, "instance_id", "I", "I",
-    "SDL_GetJoystickProductForID(int instance_id) -> int")
+    "Get the USB product ID of a joystick, if available.\ninstance_id: the joystick instance ID.\nReturns the USB product ID of the selected joystick. If called with an invalid instance_id, this function returns 0.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickProductForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetJoystickProductForID((SDL_JoystickID)instance_id);
@@ -4477,7 +4477,7 @@ BUILTIN(get_joystick_product_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(get_joystick_product_version, "joystick", "R:joystick?", "I",
-    "SDL_GetJoystickProductVersion(resource<joystick>? joystick) -> int")
+    "Get the product version of an opened joystick, if available.\njoystick: the sdl.Joystick obtained from sdl.open_joystick().\nReturns the product version of the selected joystick, or 0 if unavailable.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickProductVersion")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetJoystickProductVersion((SDL_Joystick *)HP(joystick));
@@ -4485,7 +4485,7 @@ BUILTIN(get_joystick_product_version, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_joystick_product_version_for_id, "instance_id", "I", "I",
-    "SDL_GetJoystickProductVersionForID(int instance_id) -> int")
+    "Get the product version of a joystick, if available.\ninstance_id: the joystick instance ID.\nReturns the product version of the selected joystick. If called with an invalid instance_id, this function returns 0.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickProductVersionForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetJoystickProductVersionForID((SDL_JoystickID)instance_id);
@@ -4493,7 +4493,7 @@ BUILTIN(get_joystick_product_version_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(get_joystick_properties, "joystick", "R:joystick?", "I",
-    "SDL_GetJoystickProperties(resource<joystick>? joystick) -> int")
+    "Get the properties associated with a joystick.\njoystick: the sdl.Joystick obtained from sdl.open_joystick().\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickProperties")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetJoystickProperties((SDL_Joystick *)HP(joystick));
@@ -4501,7 +4501,7 @@ BUILTIN(get_joystick_properties, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_joystick_serial, "joystick", "R:joystick?", "S",
-    "SDL_GetJoystickSerial(resource<joystick>? joystick) -> string")
+    "Get the serial number of an opened joystick, if available.\njoystick: the sdl.Joystick obtained from sdl.open_joystick().\nReturns the serial number of the selected joystick, or nil if unavailable.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickSerial")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetJoystickSerial((SDL_Joystick *)HP(joystick));
@@ -4509,7 +4509,7 @@ BUILTIN(get_joystick_serial, "joystick", "R:joystick?", "S",
 }
 
 BUILTIN(get_joystick_type, "joystick", "R:joystick?", "I",
-    "SDL_GetJoystickType(resource<joystick>? joystick) -> int")
+    "Get the type of an opened joystick.\njoystick: the sdl.Joystick obtained from sdl.open_joystick().\nReturns the sdl.JoystickType of the selected joystick.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickType")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetJoystickType((SDL_Joystick *)HP(joystick));
@@ -4517,7 +4517,7 @@ BUILTIN(get_joystick_type, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_joystick_type_for_id, "instance_id", "I", "I",
-    "SDL_GetJoystickTypeForID(int instance_id) -> int")
+    "Get the type of a joystick, if available.\ninstance_id: the joystick instance ID.\nReturns the sdl.JoystickType of the selected joystick. If called with an invalid instance_id, this function returns `sdl.JOYSTICK_TYPE_UNKNOWN`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickTypeForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetJoystickTypeForID((SDL_JoystickID)instance_id);
@@ -4525,7 +4525,7 @@ BUILTIN(get_joystick_type_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(get_joystick_vendor, "joystick", "R:joystick?", "I",
-    "SDL_GetJoystickVendor(resource<joystick>? joystick) -> int")
+    "Get the USB vendor ID of an opened joystick, if available.\njoystick: the sdl.Joystick obtained from sdl.open_joystick().\nReturns the USB vendor ID of the selected joystick, or 0 if unavailable.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickVendor")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetJoystickVendor((SDL_Joystick *)HP(joystick));
@@ -4533,7 +4533,7 @@ BUILTIN(get_joystick_vendor, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_joystick_vendor_for_id, "instance_id", "I", "I",
-    "SDL_GetJoystickVendorForID(int instance_id) -> int")
+    "Get the USB vendor ID of a joystick, if available.\ninstance_id: the joystick instance ID.\nReturns the USB vendor ID of the selected joystick. If called with an invalid instance_id, this function returns 0.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetJoystickVendorForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetJoystickVendorForID((SDL_JoystickID)instance_id);
@@ -4541,7 +4541,7 @@ BUILTIN(get_joystick_vendor_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(get_key_from_name, "name", "S?", "I",
-    "SDL_GetKeyFromName(string? name) -> int")
+    "Get a key code from a human-readable name.\nname: the human-readable key name.\nReturns key code, or `sdl.K_UNKNOWN` if the name wasn't recognized; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetKeyFromName")
 (VM &vm, LString * name) {
     (void)vm;
     auto ret_ = SDL_GetKeyFromName((name ? name->data() : nullptr));
@@ -4549,7 +4549,7 @@ BUILTIN(get_key_from_name, "name", "S?", "I",
 }
 
 BUILTIN(get_key_from_scancode, "scancode,modstate,key_event", "IIB", "I",
-    "SDL_GetKeyFromScancode(int scancode, int modstate, bool key_event) -> int")
+    "Get the key code corresponding to the given scancode according to the current keyboard layout.\nscancode: the desired sdl.Scancode to query.\nmodstate: the modifier state to use when translating the scancode to a keycode.\nkey_event: true if the keycode will be used in key events.\nReturns the sdl.Keycode that corresponds to the given sdl.Scancode.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetKeyFromScancode")
 (VM &vm, iint scancode, iint modstate, iint key_event) {
     (void)vm;
     auto ret_ = SDL_GetKeyFromScancode((SDL_Scancode)scancode, (SDL_Keymod)modstate, (bool)key_event);
@@ -4557,7 +4557,7 @@ BUILTIN(get_key_from_scancode, "scancode,modstate,key_event", "IIB", "I",
 }
 
 BUILTIN(get_key_name, "key", "I", "S",
-    "SDL_GetKeyName(int key) -> string")
+    "Get a human-readable name for a key.\nkey: the desired sdl.Keycode to query.\nReturns a UTF-8 encoded string of the key name.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetKeyName")
 (VM &vm, iint key) {
     (void)vm;
     auto ret_ = SDL_GetKeyName((SDL_Keycode)key);
@@ -4565,7 +4565,7 @@ BUILTIN(get_key_name, "key", "I", "S",
 }
 
 BUILTIN(get_keyboard_focus, "", "", "R:window?",
-    "SDL_GetKeyboardFocus() -> resource<window>?")
+    "Query the window which currently has keyboard focus.\nReturns the window with keyboard focus.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetKeyboardFocus")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetKeyboardFocus();
@@ -4573,7 +4573,7 @@ BUILTIN(get_keyboard_focus, "", "", "R:window?",
 }
 
 BUILTIN(get_keyboard_name_for_id, "instance_id", "I", "S",
-    "SDL_GetKeyboardNameForID(int instance_id) -> string")
+    "Get the name of a keyboard.\ninstance_id: the keyboard instance ID.\nReturns the name of the selected keyboard or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetKeyboardNameForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetKeyboardNameForID((SDL_KeyboardID)instance_id);
@@ -4581,7 +4581,7 @@ BUILTIN(get_keyboard_name_for_id, "instance_id", "I", "S",
 }
 
 BUILTIN(get_log_priority, "category", "I", "I",
-    "SDL_GetLogPriority(int category) -> int")
+    "Get the priority of a particular log category.\ncategory: the category to query.\nReturns the sdl.LogPriority for the requested category.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetLogPriority")
 (VM &vm, iint category) {
     (void)vm;
     auto ret_ = SDL_GetLogPriority((int)category);
@@ -4589,7 +4589,7 @@ BUILTIN(get_log_priority, "category", "I", "I",
 }
 
 BUILTIN(get_masks_for_pixel_format, "format", "I", "IIIIIB",
-    "SDL_GetMasksForPixelFormat(int format) -> int, int, int, int, int, bool")
+    "Convert one of the enumerated pixel formats to a bpp value and RGBA masks.\nformat: one of the sdl.PixelFormat values.\nReturns, in order:\n  bpp: a bits per pixel value; usually 15, 16, or 32.\n  Rmask: red mask for the format.\n  Gmask: green mask for the format.\n  Bmask: blue mask for the format.\n  Amask: alpha mask for the format.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetMasksForPixelFormat")
 (VM &vm, iint *ret0, iint *ret1, iint *ret2, iint *ret3, iint *ret4, iint format) {
     (void)vm;
     int bpp_o = (int)0;
@@ -4607,7 +4607,7 @@ BUILTIN(get_masks_for_pixel_format, "format", "I", "IIIIIB",
 }
 
 BUILTIN(get_max_haptic_effects, "haptic", "R:haptic?", "I",
-    "SDL_GetMaxHapticEffects(resource<haptic>? haptic) -> int")
+    "Get the number of effects a haptic device can store.\nhaptic: the sdl.Haptic device to query.\nReturns the number of effects the haptic device can store or a negative error code on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetMaxHapticEffects")
 (VM &vm, LResource * haptic) {
     (void)vm;
     auto ret_ = SDL_GetMaxHapticEffects((SDL_Haptic *)HP(haptic));
@@ -4615,7 +4615,7 @@ BUILTIN(get_max_haptic_effects, "haptic", "R:haptic?", "I",
 }
 
 BUILTIN(get_max_haptic_effects_playing, "haptic", "R:haptic?", "I",
-    "SDL_GetMaxHapticEffectsPlaying(resource<haptic>? haptic) -> int")
+    "Get the number of effects a haptic device can play at the same time.\nhaptic: the sdl.Haptic device to query maximum playing effects.\nReturns the number of effects the haptic device can play at the same time or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetMaxHapticEffectsPlaying")
 (VM &vm, LResource * haptic) {
     (void)vm;
     auto ret_ = SDL_GetMaxHapticEffectsPlaying((SDL_Haptic *)HP(haptic));
@@ -4623,7 +4623,7 @@ BUILTIN(get_max_haptic_effects_playing, "haptic", "R:haptic?", "I",
 }
 
 BUILTIN(get_mod_state, "", "", "I",
-    "SDL_GetModState() -> int")
+    "Get the current key modifier state for the keyboard.\nReturns an OR'd combination of the modifier keys for the keyboard.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetModState")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetModState();
@@ -4631,7 +4631,7 @@ BUILTIN(get_mod_state, "", "", "I",
 }
 
 BUILTIN(get_mouse_focus, "", "", "R:window?",
-    "SDL_GetMouseFocus() -> resource<window>?")
+    "Get the window which currently has mouse focus.\nReturns the window with mouse focus.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetMouseFocus")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetMouseFocus();
@@ -4639,7 +4639,7 @@ BUILTIN(get_mouse_focus, "", "", "R:window?",
 }
 
 BUILTIN(get_mouse_name_for_id, "instance_id", "I", "S",
-    "SDL_GetMouseNameForID(int instance_id) -> string")
+    "Get the name of a mouse.\ninstance_id: the mouse instance ID.\nReturns the name of the selected mouse, or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetMouseNameForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetMouseNameForID((SDL_MouseID)instance_id);
@@ -4647,7 +4647,7 @@ BUILTIN(get_mouse_name_for_id, "instance_id", "I", "S",
 }
 
 BUILTIN(get_mouse_state, "", "", "FFI",
-    "SDL_GetMouseState() -> float, float, int")
+    "Query SDL's cache for the synchronous mouse button state and the window-relative SDL-cursor position.\nReturns, in order:\n  x: receive the SDL-cursor's x-position from the focused window's top left corner, can be nil if unused.\n  y: receive the SDL-cursor's y-position from the focused window's top left corner, can be nil if unused.\n  result: a 32-bit bitmask of the button state that can be bitwise-compared against the sdl.BUTTON_MASK(X) macro.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetMouseState")
 (VM &vm, double *ret0, double *ret1) {
     (void)vm;
     float x_o = (float)0;
@@ -4659,7 +4659,7 @@ BUILTIN(get_mouse_state, "", "", "FFI",
 }
 
 BUILTIN(get_natural_display_orientation, "displayID", "I", "I",
-    "SDL_GetNaturalDisplayOrientation(int displayID) -> int")
+    "Get the orientation of a display when it is unrotated.\ndisplayID: the instance ID of the display to query.\nReturns the sdl.DisplayOrientation enum value of the display, or `sdl.ORIENTATION_UNKNOWN` if it isn't available.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNaturalDisplayOrientation")
 (VM &vm, iint displayID) {
     (void)vm;
     auto ret_ = SDL_GetNaturalDisplayOrientation((SDL_DisplayID)displayID);
@@ -4667,7 +4667,7 @@ BUILTIN(get_natural_display_orientation, "displayID", "I", "I",
 }
 
 BUILTIN(get_num_audio_drivers, "", "", "I",
-    "SDL_GetNumAudioDrivers() -> int")
+    "Use this function to get the number of built-in audio drivers.\nReturns the number of built-in audio drivers.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumAudioDrivers")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetNumAudioDrivers();
@@ -4675,7 +4675,7 @@ BUILTIN(get_num_audio_drivers, "", "", "I",
 }
 
 BUILTIN(get_num_camera_drivers, "", "", "I",
-    "SDL_GetNumCameraDrivers() -> int")
+    "Use this function to get the number of built-in camera drivers.\nReturns the number of built-in camera drivers.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumCameraDrivers")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetNumCameraDrivers();
@@ -4683,7 +4683,7 @@ BUILTIN(get_num_camera_drivers, "", "", "I",
 }
 
 BUILTIN(get_num_gpu_drivers, "", "", "I",
-    "SDL_GetNumGPUDrivers() -> int")
+    "Get the number of GPU drivers compiled into SDL.\nReturns the number of built in GPU drivers.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumGPUDrivers")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetNumGPUDrivers();
@@ -4691,7 +4691,7 @@ BUILTIN(get_num_gpu_drivers, "", "", "I",
 }
 
 BUILTIN(get_num_gamepad_touchpad_fingers, "gamepad,touchpad", "R:gamepad?I", "I",
-    "SDL_GetNumGamepadTouchpadFingers(resource<gamepad>? gamepad, int touchpad) -> int")
+    "Get the number of supported simultaneous fingers on a touchpad on a game gamepad.\ngamepad: a gamepad.\ntouchpad: a touchpad.\nReturns number of supported simultaneous fingers.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumGamepadTouchpadFingers")
 (VM &vm, LResource * gamepad, iint touchpad) {
     (void)vm;
     auto ret_ = SDL_GetNumGamepadTouchpadFingers((SDL_Gamepad *)HP(gamepad), (int)touchpad);
@@ -4699,7 +4699,7 @@ BUILTIN(get_num_gamepad_touchpad_fingers, "gamepad,touchpad", "R:gamepad?I", "I"
 }
 
 BUILTIN(get_num_gamepad_touchpads, "gamepad", "R:gamepad?", "I",
-    "SDL_GetNumGamepadTouchpads(resource<gamepad>? gamepad) -> int")
+    "Get the number of touchpads on a gamepad.\ngamepad: a gamepad.\nReturns number of touchpads.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumGamepadTouchpads")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetNumGamepadTouchpads((SDL_Gamepad *)HP(gamepad));
@@ -4707,7 +4707,7 @@ BUILTIN(get_num_gamepad_touchpads, "gamepad", "R:gamepad?", "I",
 }
 
 BUILTIN(get_num_haptic_axes, "haptic", "R:haptic?", "I",
-    "SDL_GetNumHapticAxes(resource<haptic>? haptic) -> int")
+    "Get the number of haptic axes the device has.\nhaptic: the sdl.Haptic device to query.\nReturns the number of axes on success or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumHapticAxes")
 (VM &vm, LResource * haptic) {
     (void)vm;
     auto ret_ = SDL_GetNumHapticAxes((SDL_Haptic *)HP(haptic));
@@ -4715,7 +4715,7 @@ BUILTIN(get_num_haptic_axes, "haptic", "R:haptic?", "I",
 }
 
 BUILTIN(get_num_joystick_axes, "joystick", "R:joystick?", "I",
-    "SDL_GetNumJoystickAxes(resource<joystick>? joystick) -> int")
+    "Get the number of general axis controls on a joystick.\njoystick: an sdl.Joystick structure containing joystick information.\nReturns the number of axis controls/number of axes on success or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumJoystickAxes")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetNumJoystickAxes((SDL_Joystick *)HP(joystick));
@@ -4723,7 +4723,7 @@ BUILTIN(get_num_joystick_axes, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_num_joystick_balls, "joystick", "R:joystick?", "I",
-    "SDL_GetNumJoystickBalls(resource<joystick>? joystick) -> int")
+    "Get the number of trackballs on a joystick.\njoystick: an sdl.Joystick structure containing joystick information.\nReturns the number of trackballs on success or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumJoystickBalls")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetNumJoystickBalls((SDL_Joystick *)HP(joystick));
@@ -4731,7 +4731,7 @@ BUILTIN(get_num_joystick_balls, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_num_joystick_buttons, "joystick", "R:joystick?", "I",
-    "SDL_GetNumJoystickButtons(resource<joystick>? joystick) -> int")
+    "Get the number of buttons on a joystick.\njoystick: an sdl.Joystick structure containing joystick information.\nReturns the number of buttons on success or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumJoystickButtons")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetNumJoystickButtons((SDL_Joystick *)HP(joystick));
@@ -4739,7 +4739,7 @@ BUILTIN(get_num_joystick_buttons, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_num_joystick_hats, "joystick", "R:joystick?", "I",
-    "SDL_GetNumJoystickHats(resource<joystick>? joystick) -> int")
+    "Get the number of POV hats on a joystick.\njoystick: an sdl.Joystick structure containing joystick information.\nReturns the number of POV hats on success or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumJoystickHats")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_GetNumJoystickHats((SDL_Joystick *)HP(joystick));
@@ -4747,7 +4747,7 @@ BUILTIN(get_num_joystick_hats, "joystick", "R:joystick?", "I",
 }
 
 BUILTIN(get_num_logical_cpu_cores, "", "", "I",
-    "SDL_GetNumLogicalCPUCores() -> int")
+    "Get the number of logical CPU cores available.\nReturns the total number of logical CPU cores. On CPUs that include technologies such as hyperthreading, the number of logical cores may be more than the number of physical cores.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumLogicalCPUCores")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetNumLogicalCPUCores();
@@ -4755,7 +4755,7 @@ BUILTIN(get_num_logical_cpu_cores, "", "", "I",
 }
 
 BUILTIN(get_num_render_drivers, "", "", "I",
-    "SDL_GetNumRenderDrivers() -> int")
+    "Get the number of 2D rendering drivers available for the current display.\nReturns the number of built in render drivers.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumRenderDrivers")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetNumRenderDrivers();
@@ -4763,7 +4763,7 @@ BUILTIN(get_num_render_drivers, "", "", "I",
 }
 
 BUILTIN(get_num_video_drivers, "", "", "I",
-    "SDL_GetNumVideoDrivers() -> int")
+    "Get the number of video drivers compiled into SDL.\nReturns the number of built in video drivers.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumVideoDrivers")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetNumVideoDrivers();
@@ -4771,7 +4771,7 @@ BUILTIN(get_num_video_drivers, "", "", "I",
 }
 
 BUILTIN(get_number_property, "props,name,default_value", "IS?I", "I",
-    "SDL_GetNumberProperty(int props, string? name, int default_value) -> int")
+    "Get a number property from a group of properties.\nprops: the properties to query.\nname: the name of the property to query.\ndefault_value: the default value of the property.\nReturns the value of the property, or `default_value` if it is not set or not a number property.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetNumberProperty")
 (VM &vm, iint props, LString * name, iint default_value) {
     (void)vm;
     auto ret_ = SDL_GetNumberProperty((SDL_PropertiesID)props, (name ? name->data() : nullptr), (Sint64)default_value);
@@ -4779,7 +4779,7 @@ BUILTIN(get_number_property, "props,name,default_value", "IS?I", "I",
 }
 
 BUILTIN(_get_path_info, "t0,path", "TS?", "A1B",
-    "SDL_GetPathInfo(string? path) -> sdl.PathInfo, bool")
+    "Get information about a filesystem path.\npath: the path to query.\nReturns, in order:\n  info: information about the path, or nil to check for the existence of a file.\n  ok: true on success or false if the file doesn't exist, or another failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPathInfo")
 (VM &vm, Value *ret0, iint t0, LString * path) {
     (void)vm;
     (void)t0;
@@ -4790,7 +4790,7 @@ BUILTIN(_get_path_info, "t0,path", "TS?", "A1B",
 }
 
 BUILTIN(get_pen_device_type, "instance_id", "I", "I",
-    "SDL_GetPenDeviceType(int instance_id) -> int")
+    "Get the device type of the given pen.\ninstance_id: the pen instance ID.\nReturns the device type of the given pen, or sdl.PEN_DEVICE_TYPE_INVALID on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPenDeviceType")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetPenDeviceType((SDL_PenID)instance_id);
@@ -4798,7 +4798,7 @@ BUILTIN(get_pen_device_type, "instance_id", "I", "I",
 }
 
 BUILTIN(get_performance_counter, "", "", "I",
-    "SDL_GetPerformanceCounter() -> int")
+    "Get the current value of the high resolution counter.\nReturns the current counter value.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPerformanceCounter")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetPerformanceCounter();
@@ -4806,7 +4806,7 @@ BUILTIN(get_performance_counter, "", "", "I",
 }
 
 BUILTIN(get_performance_frequency, "", "", "I",
-    "SDL_GetPerformanceFrequency() -> int")
+    "Get the count per second of the high resolution counter.\nReturns a platform-specific count per second.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPerformanceFrequency")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetPerformanceFrequency();
@@ -4814,7 +4814,7 @@ BUILTIN(get_performance_frequency, "", "", "I",
 }
 
 BUILTIN(_get_pixel_format_details, "t0,format", "TI", "A1?",
-    "SDL_GetPixelFormatDetails(int format) -> sdl.PixelFormatDetails?")
+    "Create an sdl.PixelFormatDetails structure corresponding to a pixel format.\nformat: one of the sdl.PixelFormat values.\nReturns a pointer to a sdl.PixelFormatDetails structure or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPixelFormatDetails")
 (VM &vm, iint t0, iint format) {
     (void)vm;
     (void)t0;
@@ -4823,7 +4823,7 @@ BUILTIN(_get_pixel_format_details, "t0,format", "TI", "A1?",
 }
 
 BUILTIN(get_pixel_format_for_masks, "bpp,Rmask,Gmask,Bmask,Amask", "IIIII", "I",
-    "SDL_GetPixelFormatForMasks(int bpp, int Rmask, int Gmask, int Bmask, int Amask) -> int")
+    "Convert a bpp value and RGBA masks to an enumerated pixel format.\nbpp: a bits per pixel value; usually 15, 16, or 32.\nRmask: the red mask for the format.\nGmask: the green mask for the format.\nBmask: the blue mask for the format.\nAmask: the alpha mask for the format.\nReturns the sdl.PixelFormat value corresponding to the format masks, or sdl.PIXELFORMAT_UNKNOWN if there isn't a match.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPixelFormatForMasks")
 (VM &vm, iint bpp, iint Rmask, iint Gmask, iint Bmask, iint Amask) {
     (void)vm;
     auto ret_ = SDL_GetPixelFormatForMasks((int)bpp, (Uint32)Rmask, (Uint32)Gmask, (Uint32)Bmask, (Uint32)Amask);
@@ -4831,7 +4831,7 @@ BUILTIN(get_pixel_format_for_masks, "bpp,Rmask,Gmask,Bmask,Amask", "IIIII", "I",
 }
 
 BUILTIN(get_pixel_format_from_gpu_texture_format, "format", "I", "I",
-    "SDL_GetPixelFormatFromGPUTextureFormat(int format) -> int")
+    "Get the SDL pixel format corresponding to a GPU texture format.\nformat: a texture format.\nReturns the corresponding pixel format, or sdl.PIXELFORMAT_UNKNOWN if there is no corresponding pixel format.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPixelFormatFromGPUTextureFormat")
 (VM &vm, iint format) {
     (void)vm;
     auto ret_ = SDL_GetPixelFormatFromGPUTextureFormat((SDL_GPUTextureFormat)format);
@@ -4839,7 +4839,7 @@ BUILTIN(get_pixel_format_from_gpu_texture_format, "format", "I", "I",
 }
 
 BUILTIN(get_pixel_format_name, "format", "I", "S",
-    "SDL_GetPixelFormatName(int format) -> string")
+    "Get the human readable name of a pixel format.\nformat: the pixel format to query.\nReturns the human readable name of the specified pixel format or \"sdl.PIXELFORMAT_UNKNOWN\" if the format isn't recognized.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPixelFormatName")
 (VM &vm, iint format) {
     (void)vm;
     auto ret_ = SDL_GetPixelFormatName((SDL_PixelFormat)format);
@@ -4847,7 +4847,7 @@ BUILTIN(get_pixel_format_name, "format", "I", "S",
 }
 
 BUILTIN(get_platform, "", "", "S",
-    "SDL_GetPlatform() -> string")
+    "Get the name of the platform.\nReturns the name of the platform. If the correct platform name is not available, returns a string beginning with the text \"Unknown\".\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPlatform")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetPlatform();
@@ -4855,7 +4855,7 @@ BUILTIN(get_platform, "", "", "S",
 }
 
 BUILTIN(get_power_info, "", "", "III",
-    "SDL_GetPowerInfo() -> int, int, int")
+    "Get the current power supply details.\nReturns, in order:\n  seconds: seconds of battery life left. This will be filled in with -1 if we can't determine a value or there is no battery.\n  percent: percentage of battery life left, between 0 and 100. This will be filled in with -1 when we can't determine a value or there is no battery.\n  result: the current battery state or `sdl.POWERSTATE_ERROR` on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPowerInfo")
 (VM &vm, iint *ret0, iint *ret1) {
     (void)vm;
     int seconds_o = (int)0;
@@ -4867,7 +4867,7 @@ BUILTIN(get_power_info, "", "", "III",
 }
 
 BUILTIN(get_pref_path, "org,app", "S?S?", "S",
-    "SDL_GetPrefPath(string? org, string? app) -> string")
+    "Get the user-and-app-specific path where files can be written.\norg: the name of your organization.\napp: the name of your application.\nReturns a UTF-8 string of the user directory in platform-dependent notation. nil if there's a problem (creating directory failed, etc.). This should be freed with SDL_free() when it is no longer needed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPrefPath")
 (VM &vm, LString * org, LString * app) {
     (void)vm;
     auto ret_ = SDL_GetPrefPath((org ? org->data() : nullptr), (app ? app->data() : nullptr));
@@ -4876,7 +4876,7 @@ BUILTIN(get_pref_path, "org,app", "S?S?", "S",
 }
 
 BUILTIN(get_primary_display, "", "", "I",
-    "SDL_GetPrimaryDisplay() -> int")
+    "Return the primary display.\nReturns the instance ID of the primary display on success or 0 on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPrimaryDisplay")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetPrimaryDisplay();
@@ -4884,7 +4884,7 @@ BUILTIN(get_primary_display, "", "", "I",
 }
 
 BUILTIN(get_primary_selection_text, "", "", "S",
-    "SDL_GetPrimarySelectionText() -> string")
+    "Get UTF-8 text from the primary selection.\nReturns the primary selection text on success or an empty string on failure; call sdl.get_error() for more information. This should be freed with SDL_free() when it is no longer needed.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPrimarySelectionText")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetPrimarySelectionText();
@@ -4893,7 +4893,7 @@ BUILTIN(get_primary_selection_text, "", "", "S",
 }
 
 BUILTIN(get_process_input, "process", "R:process?", "R:iostream?",
-    "SDL_GetProcessInput(resource<process>? process) -> resource<iostream>?")
+    "Get the sdl.IOStream associated with process standard input.\nprocess: The process to get the input stream for.\nReturns the input stream or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetProcessInput")
 (VM &vm, LResource * process) {
     (void)vm;
     auto ret_ = SDL_GetProcessInput((SDL_Process *)HP(process));
@@ -4901,7 +4901,7 @@ BUILTIN(get_process_input, "process", "R:process?", "R:iostream?",
 }
 
 BUILTIN(get_process_output, "process", "R:process?", "R:iostream?",
-    "SDL_GetProcessOutput(resource<process>? process) -> resource<iostream>?")
+    "Get the sdl.IOStream associated with process standard output.\nprocess: The process to get the output stream for.\nReturns the output stream or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetProcessOutput")
 (VM &vm, LResource * process) {
     (void)vm;
     auto ret_ = SDL_GetProcessOutput((SDL_Process *)HP(process));
@@ -4909,7 +4909,7 @@ BUILTIN(get_process_output, "process", "R:process?", "R:iostream?",
 }
 
 BUILTIN(get_process_properties, "process", "R:process?", "I",
-    "SDL_GetProcessProperties(resource<process>? process) -> int")
+    "Get the properties associated with a process.\nprocess: the process to query.\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetProcessProperties")
 (VM &vm, LResource * process) {
     (void)vm;
     auto ret_ = SDL_GetProcessProperties((SDL_Process *)HP(process));
@@ -4917,7 +4917,7 @@ BUILTIN(get_process_properties, "process", "R:process?", "I",
 }
 
 BUILTIN(get_property_type, "props,name", "IS?", "I",
-    "SDL_GetPropertyType(int props, string? name) -> int")
+    "Get the type of a property in a group of properties.\nprops: the properties to query.\nname: the name of the property to query.\nReturns the type of the property, or sdl.PROPERTY_TYPE_INVALID if it is not set.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetPropertyType")
 (VM &vm, iint props, LString * name) {
     (void)vm;
     auto ret_ = SDL_GetPropertyType((SDL_PropertiesID)props, (name ? name->data() : nullptr));
@@ -4925,7 +4925,7 @@ BUILTIN(get_property_type, "props,name", "IS?", "I",
 }
 
 BUILTIN(_get_rgb, "pixelvalue,format,palette", "IAR:palette?", "III",
-    "SDL_GetRGB(int pixelvalue, sdl.PixelFormatDetails? format, resource<palette>? palette) -> int, int, int")
+    "Get RGB values from a pixel in the specified format.\npixelvalue: a pixel value.\nformat: a pointer to sdl.PixelFormatDetails describing the pixel format.\npalette: an optional palette for indexed formats, may be nil.\nReturns, in order:\n  r: red component, may be nil.\n  g: green component, may be nil.\n  b: blue component, may be nil.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRGB")
 (VM &vm, iint *ret0, iint *ret1, iint pixelvalue, RefObj * format, LResource * palette) {
     (void)vm;
     Arena arena;
@@ -4942,7 +4942,7 @@ BUILTIN(_get_rgb, "pixelvalue,format,palette", "IAR:palette?", "III",
 }
 
 BUILTIN(_get_rgba, "pixelvalue,format,palette", "IAR:palette?", "IIII",
-    "SDL_GetRGBA(int pixelvalue, sdl.PixelFormatDetails? format, resource<palette>? palette) -> int, int, int, int")
+    "Get RGBA values from a pixel in the specified format.\npixelvalue: a pixel value.\nformat: a pointer to sdl.PixelFormatDetails describing the pixel format.\npalette: an optional palette for indexed formats, may be nil.\nReturns, in order:\n  r: red component, may be nil.\n  g: green component, may be nil.\n  b: blue component, may be nil.\n  a: alpha component, may be nil.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRGBA")
 (VM &vm, iint *ret0, iint *ret1, iint *ret2, iint pixelvalue, RefObj * format, LResource * palette) {
     (void)vm;
     Arena arena;
@@ -4961,7 +4961,7 @@ BUILTIN(_get_rgba, "pixelvalue,format,palette", "IAR:palette?", "IIII",
 }
 
 BUILTIN(get_real_gamepad_type, "gamepad", "R:gamepad?", "I",
-    "SDL_GetRealGamepadType(resource<gamepad>? gamepad) -> int")
+    "Get the type of an opened gamepad, ignoring any mapping override.\ngamepad: the gamepad object to query.\nReturns the gamepad type, or sdl.GAMEPAD_TYPE_UNKNOWN if it's not available.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRealGamepadType")
 (VM &vm, LResource * gamepad) {
     (void)vm;
     auto ret_ = SDL_GetRealGamepadType((SDL_Gamepad *)HP(gamepad));
@@ -4969,7 +4969,7 @@ BUILTIN(get_real_gamepad_type, "gamepad", "R:gamepad?", "I",
 }
 
 BUILTIN(get_real_gamepad_type_for_id, "instance_id", "I", "I",
-    "SDL_GetRealGamepadTypeForID(int instance_id) -> int")
+    "Get the type of a gamepad, ignoring any mapping override.\ninstance_id: the joystick instance ID.\nReturns the gamepad type.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRealGamepadTypeForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetRealGamepadTypeForID((SDL_JoystickID)instance_id);
@@ -4977,7 +4977,7 @@ BUILTIN(get_real_gamepad_type_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(_get_rect_and_line_intersection, "rect", "A", "IIIIB",
-    "SDL_GetRectAndLineIntersection(sdl.Rect? rect) -> int, int, int, int, bool")
+    "Calculate the intersection of a rectangle and line segment.\nrect: an sdl.Rect structure representing the rectangle to intersect.\nReturns, in order:\n  X1: starting X-coordinate of the line.\n  Y1: starting Y-coordinate of the line.\n  X2: ending X-coordinate of the line.\n  Y2: ending Y-coordinate of the line.\n  ok: true if there is an intersection, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectAndLineIntersection")
 (VM &vm, iint *ret0, iint *ret1, iint *ret2, iint *ret3, RefObj * rect) {
     (void)vm;
     Arena arena;
@@ -4997,7 +4997,7 @@ BUILTIN(_get_rect_and_line_intersection, "rect", "A", "IIIIB",
 }
 
 BUILTIN(_get_rect_and_line_intersection_float, "rect", "A", "FFFFB",
-    "SDL_GetRectAndLineIntersectionFloat(sdl.FRect? rect) -> float, float, float, float, bool")
+    "Calculate the intersection of a rectangle and line segment with float precision.\nrect: an sdl.FRect structure representing the rectangle to intersect.\nReturns, in order:\n  X1: starting X-coordinate of the line.\n  Y1: starting Y-coordinate of the line.\n  X2: ending X-coordinate of the line.\n  Y2: ending Y-coordinate of the line.\n  ok: true if there is an intersection, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectAndLineIntersectionFloat")
 (VM &vm, double *ret0, double *ret1, double *ret2, double *ret3, RefObj * rect) {
     (void)vm;
     Arena arena;
@@ -5017,7 +5017,7 @@ BUILTIN(_get_rect_and_line_intersection_float, "rect", "A", "FFFFB",
 }
 
 BUILTIN(_get_rect_enclosing_points, "t0,points,clip", "TAA", "A1B",
-    "SDL_GetRectEnclosingPoints([sdl.Point] points, sdl.Rect? clip) -> sdl.Rect, bool")
+    "Calculate a minimal rectangle enclosing a set of points.\npoints: an array of sdl.Point structures representing points to be enclosed.\nclip: an sdl.Rect used for clipping or nil to enclose all points.\nReturns, in order:\n  count: the number of structures in the `points` array.\n  result: the minimal enclosing rectangle.\n  ok: true if any points were enclosed or false if all the points were outside of the clipping rectangle.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectEnclosingPoints")
 (VM &vm, Value *ret0, iint t0, RefObj * points, RefObj * clip) {
     (void)vm;
     (void)t0;
@@ -5036,7 +5036,7 @@ BUILTIN(_get_rect_enclosing_points, "t0,points,clip", "TAA", "A1B",
 }
 
 BUILTIN(_get_rect_enclosing_points_float, "t0,points,clip", "TAA", "A1B",
-    "SDL_GetRectEnclosingPointsFloat([sdl.FPoint] points, sdl.FRect? clip) -> sdl.FRect, bool")
+    "Calculate a minimal rectangle enclosing a set of points with float precision.\npoints: an array of sdl.FPoint structures representing points to be enclosed.\nclip: an sdl.FRect used for clipping or nil to enclose all points.\nReturns, in order:\n  count: the number of structures in the `points` array.\n  result: the minimal enclosing rectangle.\n  ok: true if any points were enclosed or false if all the points were outside of the clipping rectangle.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectEnclosingPointsFloat")
 (VM &vm, Value *ret0, iint t0, RefObj * points, RefObj * clip) {
     (void)vm;
     (void)t0;
@@ -5055,7 +5055,7 @@ BUILTIN(_get_rect_enclosing_points_float, "t0,points,clip", "TAA", "A1B",
 }
 
 BUILTIN(_get_rect_intersection, "t0,A,B", "TAA", "A1B",
-    "SDL_GetRectIntersection(sdl.Rect? A, sdl.Rect? B) -> sdl.Rect, bool")
+    "Calculate the intersection of two rectangles.\nA: an sdl.Rect structure representing the first rectangle.\nB: an sdl.Rect structure representing the second rectangle.\nReturns, in order:\n  result: the intersection of rectangles `A` and `B`.\n  ok: true if there is an intersection, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectIntersection")
 (VM &vm, Value *ret0, iint t0, RefObj * A, RefObj * B) {
     (void)vm;
     (void)t0;
@@ -5073,7 +5073,7 @@ BUILTIN(_get_rect_intersection, "t0,A,B", "TAA", "A1B",
 }
 
 BUILTIN(_get_rect_intersection_float, "t0,A,B", "TAA", "A1B",
-    "SDL_GetRectIntersectionFloat(sdl.FRect? A, sdl.FRect? B) -> sdl.FRect, bool")
+    "Calculate the intersection of two rectangles with float precision.\nA: an sdl.FRect structure representing the first rectangle.\nB: an sdl.FRect structure representing the second rectangle.\nReturns, in order:\n  result: the intersection of rectangles `A` and `B`.\n  ok: true if there is an intersection, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectIntersectionFloat")
 (VM &vm, Value *ret0, iint t0, RefObj * A, RefObj * B) {
     (void)vm;
     (void)t0;
@@ -5091,7 +5091,7 @@ BUILTIN(_get_rect_intersection_float, "t0,A,B", "TAA", "A1B",
 }
 
 BUILTIN(_get_rect_union, "t0,A,B", "TAA", "A1B",
-    "SDL_GetRectUnion(sdl.Rect? A, sdl.Rect? B) -> sdl.Rect, bool")
+    "Calculate the union of two rectangles.\nA: an sdl.Rect structure representing the first rectangle.\nB: an sdl.Rect structure representing the second rectangle.\nReturns, in order:\n  result: the union of rectangles `A` and `B`.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectUnion")
 (VM &vm, Value *ret0, iint t0, RefObj * A, RefObj * B) {
     (void)vm;
     (void)t0;
@@ -5109,7 +5109,7 @@ BUILTIN(_get_rect_union, "t0,A,B", "TAA", "A1B",
 }
 
 BUILTIN(_get_rect_union_float, "t0,A,B", "TAA", "A1B",
-    "SDL_GetRectUnionFloat(sdl.FRect? A, sdl.FRect? B) -> sdl.FRect, bool")
+    "Calculate the union of two rectangles with float precision.\nA: an sdl.FRect structure representing the first rectangle.\nB: an sdl.FRect structure representing the second rectangle.\nReturns, in order:\n  result: the union of rectangles `A` and `B`.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRectUnionFloat")
 (VM &vm, Value *ret0, iint t0, RefObj * A, RefObj * B) {
     (void)vm;
     (void)t0;
@@ -5127,7 +5127,7 @@ BUILTIN(_get_rect_union_float, "t0,A,B", "TAA", "A1B",
 }
 
 BUILTIN(get_relative_mouse_state, "", "", "FFI",
-    "SDL_GetRelativeMouseState() -> float, float, int")
+    "Query SDL's cache for the synchronous mouse button state and accumulated mouse delta since last call.\nReturns, in order:\n  x: receive the x mouse delta accumulated since last call, can be nil if unused.\n  y: receive the y mouse delta accumulated since last call, can be nil if unused.\n  result: a 32-bit bitmask of the button state that can be bitwise-compared against the sdl.BUTTON_MASK(X) macro.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRelativeMouseState")
 (VM &vm, double *ret0, double *ret1) {
     (void)vm;
     float x_o = (float)0;
@@ -5139,7 +5139,7 @@ BUILTIN(get_relative_mouse_state, "", "", "FFI",
 }
 
 BUILTIN(_get_render_clip_rect, "t0,renderer", "TR:renderer?", "A1B",
-    "SDL_GetRenderClipRect(resource<renderer>? renderer) -> sdl.Rect, bool")
+    "Get the clip rectangle for the current target.\nrenderer: the rendering context.\nReturns, in order:\n  rect: the current clipping area or an empty rectangle if clipping is disabled.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderClipRect")
 (VM &vm, Value *ret0, iint t0, LResource * renderer) {
     (void)vm;
     (void)t0;
@@ -5150,7 +5150,7 @@ BUILTIN(_get_render_clip_rect, "t0,renderer", "TR:renderer?", "A1B",
 }
 
 BUILTIN(get_render_color_scale, "renderer", "R:renderer?", "FB",
-    "SDL_GetRenderColorScale(resource<renderer>? renderer) -> float, bool")
+    "Get the color scale used for render operations.\nrenderer: the rendering context.\nReturns, in order:\n  scale: current color scale value.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderColorScale")
 (VM &vm, double *ret0, LResource * renderer) {
     (void)vm;
     float scale_o = (float)0;
@@ -5160,7 +5160,7 @@ BUILTIN(get_render_color_scale, "renderer", "R:renderer?", "FB",
 }
 
 BUILTIN(get_render_draw_blend_mode, "renderer", "R:renderer?", "IB",
-    "SDL_GetRenderDrawBlendMode(resource<renderer>? renderer) -> int, bool")
+    "Get the blend mode used for drawing operations.\nrenderer: the rendering context.\nReturns, in order:\n  blendMode: current sdl.BlendMode.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderDrawBlendMode")
 (VM &vm, iint *ret0, LResource * renderer) {
     (void)vm;
     unsigned int blendMode_o = (unsigned int)0;
@@ -5170,7 +5170,7 @@ BUILTIN(get_render_draw_blend_mode, "renderer", "R:renderer?", "IB",
 }
 
 BUILTIN(get_render_draw_color, "renderer", "R:renderer?", "IIIIB",
-    "SDL_GetRenderDrawColor(resource<renderer>? renderer) -> int, int, int, int, bool")
+    "Get the color used for drawing operations (Rect, Line and Clear).\nrenderer: the rendering context.\nReturns, in order:\n  r: red value used to draw on the rendering target.\n  g: green value used to draw on the rendering target.\n  b: blue value used to draw on the rendering target.\n  a: alpha value used to draw on the rendering target; usually `sdl.ALPHA_OPAQUE` (255).\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderDrawColor")
 (VM &vm, iint *ret0, iint *ret1, iint *ret2, iint *ret3, LResource * renderer) {
     (void)vm;
     unsigned char r_o = (unsigned char)0;
@@ -5186,7 +5186,7 @@ BUILTIN(get_render_draw_color, "renderer", "R:renderer?", "IIIIB",
 }
 
 BUILTIN(get_render_draw_color_float, "renderer", "R:renderer?", "FFFFB",
-    "SDL_GetRenderDrawColorFloat(resource<renderer>? renderer) -> float, float, float, float, bool")
+    "Get the color used for drawing operations (Rect, Line and Clear).\nrenderer: the rendering context.\nReturns, in order:\n  r: red value used to draw on the rendering target.\n  g: green value used to draw on the rendering target.\n  b: blue value used to draw on the rendering target.\n  a: alpha value used to draw on the rendering target.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderDrawColorFloat")
 (VM &vm, double *ret0, double *ret1, double *ret2, double *ret3, LResource * renderer) {
     (void)vm;
     float r_o = (float)0;
@@ -5202,7 +5202,7 @@ BUILTIN(get_render_draw_color_float, "renderer", "R:renderer?", "FFFFB",
 }
 
 BUILTIN(get_render_driver, "index", "I", "S",
-    "SDL_GetRenderDriver(int index) -> string")
+    "Use this function to get the name of a built in 2D rendering driver.\nindex: the index of the rendering driver; the value ranges from 0 to sdl.get_num_render_drivers() - 1.\nReturns the name of the rendering driver at the requested index, or nil if an invalid index was specified.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderDriver")
 (VM &vm, iint index) {
     (void)vm;
     auto ret_ = SDL_GetRenderDriver((int)index);
@@ -5210,7 +5210,7 @@ BUILTIN(get_render_driver, "index", "I", "S",
 }
 
 BUILTIN(get_render_logical_presentation, "renderer", "R:renderer?", "IIIB",
-    "SDL_GetRenderLogicalPresentation(resource<renderer>? renderer) -> int, int, int, bool")
+    "Get device independent resolution and presentation mode for rendering.\nrenderer: the rendering context.\nReturns, in order:\n  w: an int filled with the logical presentation width.\n  h: an int filled with the logical presentation height.\n  mode: a variable filled with the logical presentation mode being used.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderLogicalPresentation")
 (VM &vm, iint *ret0, iint *ret1, iint *ret2, LResource * renderer) {
     (void)vm;
     int w_o = (int)0;
@@ -5224,7 +5224,7 @@ BUILTIN(get_render_logical_presentation, "renderer", "R:renderer?", "IIIB",
 }
 
 BUILTIN(_get_render_logical_presentation_rect, "t0,renderer", "TR:renderer?", "A1B",
-    "SDL_GetRenderLogicalPresentationRect(resource<renderer>? renderer) -> sdl.FRect, bool")
+    "Get the final presentation rectangle for rendering.\nrenderer: the rendering context.\nReturns, in order:\n  rect: final presentation rectangle, may be nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderLogicalPresentationRect")
 (VM &vm, Value *ret0, iint t0, LResource * renderer) {
     (void)vm;
     (void)t0;
@@ -5235,7 +5235,7 @@ BUILTIN(_get_render_logical_presentation_rect, "t0,renderer", "TR:renderer?", "A
 }
 
 BUILTIN(get_render_output_size, "renderer", "R:renderer?", "IIB",
-    "SDL_GetRenderOutputSize(resource<renderer>? renderer) -> int, int, bool")
+    "Get the output size in pixels of a rendering context.\nrenderer: the rendering context.\nReturns, in order:\n  w: width in pixels.\n  h: height in pixels.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderOutputSize")
 (VM &vm, iint *ret0, iint *ret1, LResource * renderer) {
     (void)vm;
     int w_o = (int)0;
@@ -5247,7 +5247,7 @@ BUILTIN(get_render_output_size, "renderer", "R:renderer?", "IIB",
 }
 
 BUILTIN(_get_render_safe_area, "t0,renderer", "TR:renderer?", "A1B",
-    "SDL_GetRenderSafeArea(resource<renderer>? renderer) -> sdl.Rect, bool")
+    "Get the safe area for rendering within the current viewport.\nrenderer: the rendering context.\nReturns, in order:\n  rect: area that is safe for interactive content.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderSafeArea")
 (VM &vm, Value *ret0, iint t0, LResource * renderer) {
     (void)vm;
     (void)t0;
@@ -5258,7 +5258,7 @@ BUILTIN(_get_render_safe_area, "t0,renderer", "TR:renderer?", "A1B",
 }
 
 BUILTIN(get_render_scale, "renderer", "R:renderer?", "FFB",
-    "SDL_GetRenderScale(resource<renderer>? renderer) -> float, float, bool")
+    "Get the drawing scale for the current target.\nrenderer: the rendering context.\nReturns, in order:\n  scaleX: horizontal scaling factor.\n  scaleY: vertical scaling factor.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderScale")
 (VM &vm, double *ret0, double *ret1, LResource * renderer) {
     (void)vm;
     float scaleX_o = (float)0;
@@ -5270,7 +5270,7 @@ BUILTIN(get_render_scale, "renderer", "R:renderer?", "FFB",
 }
 
 BUILTIN(get_render_target, "renderer", "R:renderer?", "R:texture?",
-    "SDL_GetRenderTarget(resource<renderer>? renderer) -> resource<texture>?")
+    "Get the current render target.\nrenderer: the rendering context.\nReturns the current render target or nil for the default render target.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderTarget")
 (VM &vm, LResource * renderer) {
     (void)vm;
     auto ret_ = SDL_GetRenderTarget((SDL_Renderer *)HP(renderer));
@@ -5278,7 +5278,7 @@ BUILTIN(get_render_target, "renderer", "R:renderer?", "R:texture?",
 }
 
 BUILTIN(get_render_texture_address_mode, "renderer", "R:renderer?", "IIB",
-    "SDL_GetRenderTextureAddressMode(resource<renderer>? renderer) -> int, int, bool")
+    "Get the texture addressing mode used in sdl.render_geometry().\nrenderer: the rendering context.\nReturns, in order:\n  u_mode: sdl.TextureAddressMode to use for horizontal texture coordinates in sdl.render_geometry(), may be nil.\n  v_mode: sdl.TextureAddressMode to use for vertical texture coordinates in sdl.render_geometry(), may be nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderTextureAddressMode")
 (VM &vm, iint *ret0, iint *ret1, LResource * renderer) {
     (void)vm;
     SDL_TextureAddressMode u_mode_o = (SDL_TextureAddressMode)0;
@@ -5290,7 +5290,7 @@ BUILTIN(get_render_texture_address_mode, "renderer", "R:renderer?", "IIB",
 }
 
 BUILTIN(get_render_v_sync, "renderer", "R:renderer?", "IB",
-    "SDL_GetRenderVSync(resource<renderer>? renderer) -> int, bool")
+    "Get VSync of the given renderer.\nrenderer: the renderer to toggle.\nReturns, in order:\n  vsync: an int filled with the current vertical refresh sync interval. See sdl.set_render_v_sync() for the meaning of the value.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderVSync")
 (VM &vm, iint *ret0, LResource * renderer) {
     (void)vm;
     int vsync_o = (int)0;
@@ -5300,7 +5300,7 @@ BUILTIN(get_render_v_sync, "renderer", "R:renderer?", "IB",
 }
 
 BUILTIN(_get_render_viewport, "t0,renderer", "TR:renderer?", "A1B",
-    "SDL_GetRenderViewport(resource<renderer>? renderer) -> sdl.Rect, bool")
+    "Get the drawing area for the current target.\nrenderer: the rendering context.\nReturns, in order:\n  rect: the current drawing area.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderViewport")
 (VM &vm, Value *ret0, iint t0, LResource * renderer) {
     (void)vm;
     (void)t0;
@@ -5311,7 +5311,7 @@ BUILTIN(_get_render_viewport, "t0,renderer", "TR:renderer?", "A1B",
 }
 
 BUILTIN(get_render_window, "renderer", "R:renderer?", "R:window?",
-    "SDL_GetRenderWindow(resource<renderer>? renderer) -> resource<window>?")
+    "Get the window associated with a renderer.\nrenderer: the renderer to query.\nReturns the window on success or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderWindow")
 (VM &vm, LResource * renderer) {
     (void)vm;
     auto ret_ = SDL_GetRenderWindow((SDL_Renderer *)HP(renderer));
@@ -5319,7 +5319,7 @@ BUILTIN(get_render_window, "renderer", "R:renderer?", "R:window?",
 }
 
 BUILTIN(get_renderer, "window", "R:window?", "R:renderer?",
-    "SDL_GetRenderer(resource<window>? window) -> resource<renderer>?")
+    "Get the renderer associated with a window.\nwindow: the window to query.\nReturns the rendering context on success or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRenderer")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetRenderer((SDL_Window *)HP(window));
@@ -5327,7 +5327,7 @@ BUILTIN(get_renderer, "window", "R:window?", "R:renderer?",
 }
 
 BUILTIN(get_renderer_from_texture, "texture", "R:texture?", "R:renderer?",
-    "SDL_GetRendererFromTexture(resource<texture>? texture) -> resource<renderer>?")
+    "Get the renderer that created an sdl.Texture.\ntexture: the texture to query.\nReturns a pointer to the sdl.Renderer that created the texture, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRendererFromTexture")
 (VM &vm, LResource * texture) {
     (void)vm;
     auto ret_ = SDL_GetRendererFromTexture((SDL_Texture *)HP(texture));
@@ -5335,7 +5335,7 @@ BUILTIN(get_renderer_from_texture, "texture", "R:texture?", "R:renderer?",
 }
 
 BUILTIN(get_renderer_name, "renderer", "R:renderer?", "S",
-    "SDL_GetRendererName(resource<renderer>? renderer) -> string")
+    "Get the name of a renderer.\nrenderer: the rendering context.\nReturns the name of the selected renderer, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRendererName")
 (VM &vm, LResource * renderer) {
     (void)vm;
     auto ret_ = SDL_GetRendererName((SDL_Renderer *)HP(renderer));
@@ -5343,7 +5343,7 @@ BUILTIN(get_renderer_name, "renderer", "R:renderer?", "S",
 }
 
 BUILTIN(get_renderer_properties, "renderer", "R:renderer?", "I",
-    "SDL_GetRendererProperties(resource<renderer>? renderer) -> int")
+    "Get the properties associated with a renderer.\nrenderer: the rendering context.\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRendererProperties")
 (VM &vm, LResource * renderer) {
     (void)vm;
     auto ret_ = SDL_GetRendererProperties((SDL_Renderer *)HP(renderer));
@@ -5351,7 +5351,7 @@ BUILTIN(get_renderer_properties, "renderer", "R:renderer?", "I",
 }
 
 BUILTIN(get_revision, "", "", "S",
-    "SDL_GetRevision() -> string")
+    "Get the code revision of the SDL library that is linked against your program.\nReturns an arbitrary string, uniquely identifying the exact revision of the SDL library in use.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetRevision")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetRevision();
@@ -5359,7 +5359,7 @@ BUILTIN(get_revision, "", "", "S",
 }
 
 BUILTIN(get_simd_alignment, "", "", "I",
-    "SDL_GetSIMDAlignment() -> int")
+    "Report the alignment this system needs for SIMD allocations.\nReturns the alignment in bytes needed for available, known SIMD instructions.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSIMDAlignment")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetSIMDAlignment();
@@ -5367,7 +5367,7 @@ BUILTIN(get_simd_alignment, "", "", "I",
 }
 
 BUILTIN(get_sandbox, "", "", "I",
-    "SDL_GetSandbox() -> int")
+    "Get the application sandbox environment, if any.\nReturns the application sandbox environment or sdl.SANDBOX_NONE if the application is not running in a sandbox environment.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSandbox")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetSandbox();
@@ -5375,7 +5375,7 @@ BUILTIN(get_sandbox, "", "", "I",
 }
 
 BUILTIN(get_scancode_from_key, "key", "I", "II",
-    "SDL_GetScancodeFromKey(int key) -> int, int")
+    "Get the scancode corresponding to the given key code according to the current keyboard layout.\nkey: the desired sdl.Keycode to query.\nReturns, in order:\n  modstate: modifier state that would be used when the scancode generates this key, may be nil.\n  result: the sdl.Scancode that corresponds to the given sdl.Keycode.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetScancodeFromKey")
 (VM &vm, iint *ret0, iint key) {
     (void)vm;
     unsigned short modstate_o = (unsigned short)0;
@@ -5385,7 +5385,7 @@ BUILTIN(get_scancode_from_key, "key", "I", "II",
 }
 
 BUILTIN(get_scancode_from_name, "name", "S?", "I",
-    "SDL_GetScancodeFromName(string? name) -> int")
+    "Get a scancode from a human-readable name.\nname: the human-readable scancode name.\nReturns the sdl.Scancode, or `sdl.SCANCODE_UNKNOWN` if the name wasn't recognized; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetScancodeFromName")
 (VM &vm, LString * name) {
     (void)vm;
     auto ret_ = SDL_GetScancodeFromName((name ? name->data() : nullptr));
@@ -5393,7 +5393,7 @@ BUILTIN(get_scancode_from_name, "name", "S?", "I",
 }
 
 BUILTIN(get_scancode_name, "scancode", "I", "S",
-    "SDL_GetScancodeName(int scancode) -> string")
+    "Get a human-readable name for a scancode.\nscancode: the desired sdl.Scancode to query.\nReturns a pointer to the name for the scancode. If the scancode doesn't have a name this function returns an empty string (\"\").\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetScancodeName")
 (VM &vm, iint scancode) {
     (void)vm;
     auto ret_ = SDL_GetScancodeName((SDL_Scancode)scancode);
@@ -5401,7 +5401,7 @@ BUILTIN(get_scancode_name, "scancode", "I", "S",
 }
 
 BUILTIN(get_semaphore_value, "sem", "R:semaphore?", "I",
-    "SDL_GetSemaphoreValue(resource<semaphore>? sem) -> int")
+    "Get the current value of a semaphore.\nsem: the semaphore to query.\nReturns the current value of the semaphore.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSemaphoreValue")
 (VM &vm, LResource * sem) {
     (void)vm;
     auto ret_ = SDL_GetSemaphoreValue((SDL_Semaphore *)HP(sem));
@@ -5409,7 +5409,7 @@ BUILTIN(get_semaphore_value, "sem", "R:semaphore?", "I",
 }
 
 BUILTIN(get_sensor_data, "sensor,num_values", "R:sensor?I", "FB",
-    "SDL_GetSensorData(resource<sensor>? sensor, int num_values) -> float, bool")
+    "Get the current state of an opened sensor.\nsensor: the sdl.Sensor object to query.\nnum_values: the number of values to write to data.\nReturns, in order:\n  data: current sensor state.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSensorData")
 (VM &vm, double *ret0, LResource * sensor, iint num_values) {
     (void)vm;
     float data_o = (float)0;
@@ -5419,7 +5419,7 @@ BUILTIN(get_sensor_data, "sensor,num_values", "R:sensor?I", "FB",
 }
 
 BUILTIN(get_sensor_from_id, "instance_id", "I", "R:sensor?",
-    "SDL_GetSensorFromID(int instance_id) -> resource<sensor>?")
+    "Return the sdl.Sensor associated with an instance ID.\ninstance_id: the sensor instance ID.\nReturns an sdl.Sensor object or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSensorFromID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetSensorFromID((SDL_SensorID)instance_id);
@@ -5427,7 +5427,7 @@ BUILTIN(get_sensor_from_id, "instance_id", "I", "R:sensor?",
 }
 
 BUILTIN(get_sensor_id, "sensor", "R:sensor?", "I",
-    "SDL_GetSensorID(resource<sensor>? sensor) -> int")
+    "Get the instance ID of a sensor.\nsensor: the sdl.Sensor object to inspect.\nReturns the sensor instance ID, or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSensorID")
 (VM &vm, LResource * sensor) {
     (void)vm;
     auto ret_ = SDL_GetSensorID((SDL_Sensor *)HP(sensor));
@@ -5435,7 +5435,7 @@ BUILTIN(get_sensor_id, "sensor", "R:sensor?", "I",
 }
 
 BUILTIN(get_sensor_name, "sensor", "R:sensor?", "S",
-    "SDL_GetSensorName(resource<sensor>? sensor) -> string")
+    "Get the implementation dependent name of a sensor.\nsensor: the sdl.Sensor object.\nReturns the sensor name or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSensorName")
 (VM &vm, LResource * sensor) {
     (void)vm;
     auto ret_ = SDL_GetSensorName((SDL_Sensor *)HP(sensor));
@@ -5443,7 +5443,7 @@ BUILTIN(get_sensor_name, "sensor", "R:sensor?", "S",
 }
 
 BUILTIN(get_sensor_name_for_id, "instance_id", "I", "S",
-    "SDL_GetSensorNameForID(int instance_id) -> string")
+    "Get the implementation dependent name of a sensor.\ninstance_id: the sensor instance ID.\nReturns the sensor name, or nil if `instance_id` is not valid.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSensorNameForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetSensorNameForID((SDL_SensorID)instance_id);
@@ -5451,7 +5451,7 @@ BUILTIN(get_sensor_name_for_id, "instance_id", "I", "S",
 }
 
 BUILTIN(get_sensor_non_portable_type, "sensor", "R:sensor?", "I",
-    "SDL_GetSensorNonPortableType(resource<sensor>? sensor) -> int")
+    "Get the platform dependent type of a sensor.\nsensor: the sdl.Sensor object to inspect.\nReturns the sensor platform dependent type, or -1 if `sensor` is nil.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSensorNonPortableType")
 (VM &vm, LResource * sensor) {
     (void)vm;
     auto ret_ = SDL_GetSensorNonPortableType((SDL_Sensor *)HP(sensor));
@@ -5459,7 +5459,7 @@ BUILTIN(get_sensor_non_portable_type, "sensor", "R:sensor?", "I",
 }
 
 BUILTIN(get_sensor_non_portable_type_for_id, "instance_id", "I", "I",
-    "SDL_GetSensorNonPortableTypeForID(int instance_id) -> int")
+    "Get the platform dependent type of a sensor.\ninstance_id: the sensor instance ID.\nReturns the sensor platform dependent type, or -1 if `instance_id` is not valid.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSensorNonPortableTypeForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetSensorNonPortableTypeForID((SDL_SensorID)instance_id);
@@ -5467,7 +5467,7 @@ BUILTIN(get_sensor_non_portable_type_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(get_sensor_properties, "sensor", "R:sensor?", "I",
-    "SDL_GetSensorProperties(resource<sensor>? sensor) -> int")
+    "Get the properties associated with a sensor.\nsensor: the sdl.Sensor object.\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSensorProperties")
 (VM &vm, LResource * sensor) {
     (void)vm;
     auto ret_ = SDL_GetSensorProperties((SDL_Sensor *)HP(sensor));
@@ -5475,7 +5475,7 @@ BUILTIN(get_sensor_properties, "sensor", "R:sensor?", "I",
 }
 
 BUILTIN(get_sensor_type, "sensor", "R:sensor?", "I",
-    "SDL_GetSensorType(resource<sensor>? sensor) -> int")
+    "Get the type of a sensor.\nsensor: the sdl.Sensor object to inspect.\nReturns the sdl.SensorType type, or `sdl.SENSOR_INVALID` if `sensor` is nil.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSensorType")
 (VM &vm, LResource * sensor) {
     (void)vm;
     auto ret_ = SDL_GetSensorType((SDL_Sensor *)HP(sensor));
@@ -5483,7 +5483,7 @@ BUILTIN(get_sensor_type, "sensor", "R:sensor?", "I",
 }
 
 BUILTIN(get_sensor_type_for_id, "instance_id", "I", "I",
-    "SDL_GetSensorTypeForID(int instance_id) -> int")
+    "Get the type of a sensor.\ninstance_id: the sensor instance ID.\nReturns the sdl.SensorType, or `sdl.SENSOR_INVALID` if `instance_id` is not valid.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSensorTypeForID")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_GetSensorTypeForID((SDL_SensorID)instance_id);
@@ -5491,7 +5491,7 @@ BUILTIN(get_sensor_type_for_id, "instance_id", "I", "I",
 }
 
 BUILTIN(get_silence_value_for_format, "format", "I", "I",
-    "SDL_GetSilenceValueForFormat(int format) -> int")
+    "Get the appropriate memset value for silencing an audio format.\nformat: the audio data format to query.\nReturns a byte value that can be passed to memset.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSilenceValueForFormat")
 (VM &vm, iint format) {
     (void)vm;
     auto ret_ = SDL_GetSilenceValueForFormat((SDL_AudioFormat)format);
@@ -5499,7 +5499,7 @@ BUILTIN(get_silence_value_for_format, "format", "I", "I",
 }
 
 BUILTIN(get_storage_file_size, "storage,path", "R:storage?S?", "IB",
-    "SDL_GetStorageFileSize(resource<storage>? storage, string? path) -> int, bool")
+    "Query the size of a file within a storage container.\nstorage: a storage container to query.\npath: the relative path of the file to query.\nReturns, in order:\n  length: file's length.\n  ok: true if the file could be queried or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetStorageFileSize")
 (VM &vm, iint *ret0, LResource * storage, LString * path) {
     (void)vm;
     unsigned long long length_o = (unsigned long long)0;
@@ -5509,7 +5509,7 @@ BUILTIN(get_storage_file_size, "storage,path", "R:storage?S?", "IB",
 }
 
 BUILTIN(_get_storage_path_info, "t0,storage,path", "TR:storage?S?", "A1B",
-    "SDL_GetStoragePathInfo(resource<storage>? storage, string? path) -> sdl.PathInfo, bool")
+    "Get information about a filesystem path in a storage container.\nstorage: a storage container.\npath: the path to query.\nReturns, in order:\n  info: information about the path, or nil to check for the existence of a file.\n  ok: true on success or false if the file doesn't exist, or another failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetStoragePathInfo")
 (VM &vm, Value *ret0, iint t0, LResource * storage, LString * path) {
     (void)vm;
     (void)t0;
@@ -5520,7 +5520,7 @@ BUILTIN(_get_storage_path_info, "t0,storage,path", "TR:storage?S?", "A1B",
 }
 
 BUILTIN(get_storage_space_remaining, "storage", "R:storage?", "I",
-    "SDL_GetStorageSpaceRemaining(resource<storage>? storage) -> int")
+    "Queries the remaining space in a storage container.\nstorage: a storage container to query.\nReturns the amount of remaining space, in bytes.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetStorageSpaceRemaining")
 (VM &vm, LResource * storage) {
     (void)vm;
     auto ret_ = SDL_GetStorageSpaceRemaining((SDL_Storage *)HP(storage));
@@ -5528,7 +5528,7 @@ BUILTIN(get_storage_space_remaining, "storage", "R:storage?", "I",
 }
 
 BUILTIN(get_string_property, "props,name,default_value", "IS?S?", "S",
-    "SDL_GetStringProperty(int props, string? name, string? default_value) -> string")
+    "Get a string property from a group of properties.\nprops: the properties to query.\nname: the name of the property to query.\ndefault_value: the default value of the property.\nReturns the value of the property, or `default_value` if it is not set or not a string property.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetStringProperty")
 (VM &vm, iint props, LString * name, LString * default_value) {
     (void)vm;
     auto ret_ = SDL_GetStringProperty((SDL_PropertiesID)props, (name ? name->data() : nullptr), (default_value ? default_value->data() : nullptr));
@@ -5536,7 +5536,7 @@ BUILTIN(get_string_property, "props,name,default_value", "IS?S?", "S",
 }
 
 BUILTIN(get_surface_alpha_mod, "surface", "R:surface?", "IB",
-    "SDL_GetSurfaceAlphaMod(resource<surface>? surface) -> int, bool")
+    "Get the additional alpha value used in blit operations.\nsurface: the sdl.Surface structure to query.\nReturns, in order:\n  alpha: current alpha value.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSurfaceAlphaMod")
 (VM &vm, iint *ret0, LResource * surface) {
     (void)vm;
     unsigned char alpha_o = (unsigned char)0;
@@ -5546,7 +5546,7 @@ BUILTIN(get_surface_alpha_mod, "surface", "R:surface?", "IB",
 }
 
 BUILTIN(get_surface_blend_mode, "surface", "R:surface?", "IB",
-    "SDL_GetSurfaceBlendMode(resource<surface>? surface) -> int, bool")
+    "Get the blend mode used for blit operations.\nsurface: the sdl.Surface structure to query.\nReturns, in order:\n  blendMode: current sdl.BlendMode.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSurfaceBlendMode")
 (VM &vm, iint *ret0, LResource * surface) {
     (void)vm;
     unsigned int blendMode_o = (unsigned int)0;
@@ -5556,7 +5556,7 @@ BUILTIN(get_surface_blend_mode, "surface", "R:surface?", "IB",
 }
 
 BUILTIN(_get_surface_clip_rect, "t0,surface", "TR:surface?", "A1B",
-    "SDL_GetSurfaceClipRect(resource<surface>? surface) -> sdl.Rect, bool")
+    "Get the clipping rectangle for a surface.\nsurface: the sdl.Surface structure representing the surface to be clipped.\nReturns, in order:\n  rect: the clipping rectangle for the surface.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSurfaceClipRect")
 (VM &vm, Value *ret0, iint t0, LResource * surface) {
     (void)vm;
     (void)t0;
@@ -5567,7 +5567,7 @@ BUILTIN(_get_surface_clip_rect, "t0,surface", "TR:surface?", "A1B",
 }
 
 BUILTIN(get_surface_color_key, "surface", "R:surface?", "IB",
-    "SDL_GetSurfaceColorKey(resource<surface>? surface) -> int, bool")
+    "Get the color key (transparent pixel) for a surface.\nsurface: the sdl.Surface structure to query.\nReturns, in order:\n  key: transparent pixel.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSurfaceColorKey")
 (VM &vm, iint *ret0, LResource * surface) {
     (void)vm;
     unsigned int key_o = (unsigned int)0;
@@ -5577,7 +5577,7 @@ BUILTIN(get_surface_color_key, "surface", "R:surface?", "IB",
 }
 
 BUILTIN(get_surface_color_mod, "surface", "R:surface?", "IIIB",
-    "SDL_GetSurfaceColorMod(resource<surface>? surface) -> int, int, int, bool")
+    "Get the additional color value multiplied into blit operations.\nsurface: the sdl.Surface structure to query.\nReturns, in order:\n  r: current red color value.\n  g: current green color value.\n  b: current blue color value.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSurfaceColorMod")
 (VM &vm, iint *ret0, iint *ret1, iint *ret2, LResource * surface) {
     (void)vm;
     unsigned char r_o = (unsigned char)0;
@@ -5591,7 +5591,7 @@ BUILTIN(get_surface_color_mod, "surface", "R:surface?", "IIIB",
 }
 
 BUILTIN(get_surface_colorspace, "surface", "R:surface?", "I",
-    "SDL_GetSurfaceColorspace(resource<surface>? surface) -> int")
+    "Get the colorspace used by a surface.\nsurface: the sdl.Surface structure to query.\nReturns the colorspace used by the surface, or sdl.COLORSPACE_UNKNOWN if the surface is nil.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSurfaceColorspace")
 (VM &vm, LResource * surface) {
     (void)vm;
     auto ret_ = SDL_GetSurfaceColorspace((SDL_Surface *)HP(surface));
@@ -5599,7 +5599,7 @@ BUILTIN(get_surface_colorspace, "surface", "R:surface?", "I",
 }
 
 BUILTIN(get_surface_palette, "surface", "R:surface?", "R:palette?",
-    "SDL_GetSurfacePalette(resource<surface>? surface) -> resource<palette>?")
+    "Get the palette used by a surface.\nsurface: the sdl.Surface structure to query.\nReturns a pointer to the palette used by the surface, or nil if there is no palette used.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSurfacePalette")
 (VM &vm, LResource * surface) {
     (void)vm;
     auto ret_ = SDL_GetSurfacePalette((SDL_Surface *)HP(surface));
@@ -5607,7 +5607,7 @@ BUILTIN(get_surface_palette, "surface", "R:surface?", "R:palette?",
 }
 
 BUILTIN(get_surface_properties, "surface", "R:surface?", "I",
-    "SDL_GetSurfaceProperties(resource<surface>? surface) -> int")
+    "Get the properties associated with a surface.\nsurface: the sdl.Surface structure to query.\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSurfaceProperties")
 (VM &vm, LResource * surface) {
     (void)vm;
     auto ret_ = SDL_GetSurfaceProperties((SDL_Surface *)HP(surface));
@@ -5615,7 +5615,7 @@ BUILTIN(get_surface_properties, "surface", "R:surface?", "I",
 }
 
 BUILTIN(get_system_page_size, "", "", "I",
-    "SDL_GetSystemPageSize() -> int")
+    "Report the size of a page of memory.\nReturns the size of a single page of memory, in bytes, or 0 if SDL can't determine this information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSystemPageSize")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetSystemPageSize();
@@ -5623,7 +5623,7 @@ BUILTIN(get_system_page_size, "", "", "I",
 }
 
 BUILTIN(get_system_ram, "", "", "I",
-    "SDL_GetSystemRAM() -> int")
+    "Get the amount of RAM configured in the system.\nReturns the amount of RAM configured in the system in MiB.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSystemRAM")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetSystemRAM();
@@ -5631,7 +5631,7 @@ BUILTIN(get_system_ram, "", "", "I",
 }
 
 BUILTIN(get_system_theme, "", "", "I",
-    "SDL_GetSystemTheme() -> int")
+    "Get the current system theme.\nReturns the current system theme, light, dark, or unknown.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetSystemTheme")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetSystemTheme();
@@ -5639,7 +5639,7 @@ BUILTIN(get_system_theme, "", "", "I",
 }
 
 BUILTIN(_get_text_input_area, "t0,window", "TR:window?", "A1IB",
-    "SDL_GetTextInputArea(resource<window>? window) -> sdl.Rect, int, bool")
+    "Get the area used to type Unicode text input.\nwindow: the window for which to query the text input area.\nReturns, in order:\n  rect: the text input area, may be nil.\n  cursor: offset of the current cursor location relative to `rect->x`, may be nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTextInputArea")
 (VM &vm, Value *ret0, iint *ret1, iint t0, LResource * window) {
     (void)vm;
     (void)t0;
@@ -5652,7 +5652,7 @@ BUILTIN(_get_text_input_area, "t0,window", "TR:window?", "A1IB",
 }
 
 BUILTIN(get_texture_alpha_mod, "texture", "R:texture?", "IB",
-    "SDL_GetTextureAlphaMod(resource<texture>? texture) -> int, bool")
+    "Get the additional alpha value multiplied into render copy operations.\ntexture: the texture to query.\nReturns, in order:\n  alpha: current alpha value.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTextureAlphaMod")
 (VM &vm, iint *ret0, LResource * texture) {
     (void)vm;
     unsigned char alpha_o = (unsigned char)0;
@@ -5662,7 +5662,7 @@ BUILTIN(get_texture_alpha_mod, "texture", "R:texture?", "IB",
 }
 
 BUILTIN(get_texture_alpha_mod_float, "texture", "R:texture?", "FB",
-    "SDL_GetTextureAlphaModFloat(resource<texture>? texture) -> float, bool")
+    "Get the additional alpha value multiplied into render copy operations.\ntexture: the texture to query.\nReturns, in order:\n  alpha: current alpha value.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTextureAlphaModFloat")
 (VM &vm, double *ret0, LResource * texture) {
     (void)vm;
     float alpha_o = (float)0;
@@ -5672,7 +5672,7 @@ BUILTIN(get_texture_alpha_mod_float, "texture", "R:texture?", "FB",
 }
 
 BUILTIN(get_texture_blend_mode, "texture", "R:texture?", "IB",
-    "SDL_GetTextureBlendMode(resource<texture>? texture) -> int, bool")
+    "Get the blend mode used for texture copy operations.\ntexture: the texture to query.\nReturns, in order:\n  blendMode: current sdl.BlendMode.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTextureBlendMode")
 (VM &vm, iint *ret0, LResource * texture) {
     (void)vm;
     unsigned int blendMode_o = (unsigned int)0;
@@ -5682,7 +5682,7 @@ BUILTIN(get_texture_blend_mode, "texture", "R:texture?", "IB",
 }
 
 BUILTIN(get_texture_color_mod, "texture", "R:texture?", "IIIB",
-    "SDL_GetTextureColorMod(resource<texture>? texture) -> int, int, int, bool")
+    "Get the additional color value multiplied into render copy operations.\ntexture: the texture to query.\nReturns, in order:\n  r: current red color value.\n  g: current green color value.\n  b: current blue color value.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTextureColorMod")
 (VM &vm, iint *ret0, iint *ret1, iint *ret2, LResource * texture) {
     (void)vm;
     unsigned char r_o = (unsigned char)0;
@@ -5696,7 +5696,7 @@ BUILTIN(get_texture_color_mod, "texture", "R:texture?", "IIIB",
 }
 
 BUILTIN(get_texture_color_mod_float, "texture", "R:texture?", "FFFB",
-    "SDL_GetTextureColorModFloat(resource<texture>? texture) -> float, float, float, bool")
+    "Get the additional color value multiplied into render copy operations.\ntexture: the texture to query.\nReturns, in order:\n  r: current red color value.\n  g: current green color value.\n  b: current blue color value.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTextureColorModFloat")
 (VM &vm, double *ret0, double *ret1, double *ret2, LResource * texture) {
     (void)vm;
     float r_o = (float)0;
@@ -5710,7 +5710,7 @@ BUILTIN(get_texture_color_mod_float, "texture", "R:texture?", "FFFB",
 }
 
 BUILTIN(get_texture_palette, "texture", "R:texture?", "R:palette?",
-    "SDL_GetTexturePalette(resource<texture>? texture) -> resource<palette>?")
+    "Get the palette used by a texture.\ntexture: the texture to query.\nReturns a pointer to the palette used by the texture, or nil if there is no palette used.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTexturePalette")
 (VM &vm, LResource * texture) {
     (void)vm;
     auto ret_ = SDL_GetTexturePalette((SDL_Texture *)HP(texture));
@@ -5718,7 +5718,7 @@ BUILTIN(get_texture_palette, "texture", "R:texture?", "R:palette?",
 }
 
 BUILTIN(get_texture_properties, "texture", "R:texture?", "I",
-    "SDL_GetTextureProperties(resource<texture>? texture) -> int")
+    "Get the properties associated with a texture.\ntexture: the texture to query.\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTextureProperties")
 (VM &vm, LResource * texture) {
     (void)vm;
     auto ret_ = SDL_GetTextureProperties((SDL_Texture *)HP(texture));
@@ -5726,7 +5726,7 @@ BUILTIN(get_texture_properties, "texture", "R:texture?", "I",
 }
 
 BUILTIN(get_texture_scale_mode, "texture", "R:texture?", "IB",
-    "SDL_GetTextureScaleMode(resource<texture>? texture) -> int, bool")
+    "Get the scale mode used for texture scale operations.\ntexture: the texture to query.\nReturns, in order:\n  scaleMode: current scale mode.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTextureScaleMode")
 (VM &vm, iint *ret0, LResource * texture) {
     (void)vm;
     SDL_ScaleMode scaleMode_o = (SDL_ScaleMode)0;
@@ -5736,7 +5736,7 @@ BUILTIN(get_texture_scale_mode, "texture", "R:texture?", "IB",
 }
 
 BUILTIN(get_texture_size, "texture", "R:texture?", "FFB",
-    "SDL_GetTextureSize(resource<texture>? texture) -> float, float, bool")
+    "Get the size of a texture, as floating point values.\ntexture: the texture to query.\nReturns, in order:\n  w: width of the texture in pixels. This argument can be nil if you don't need this information.\n  h: height of the texture in pixels. This argument can be nil if you don't need this information.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTextureSize")
 (VM &vm, double *ret0, double *ret1, LResource * texture) {
     (void)vm;
     float w_o = (float)0;
@@ -5748,7 +5748,7 @@ BUILTIN(get_texture_size, "texture", "R:texture?", "FFB",
 }
 
 BUILTIN(get_ticks, "", "", "I",
-    "SDL_GetTicks() -> int")
+    "Get the number of milliseconds that have elapsed since the SDL library initialization.\nReturns an unsigned 64‑bit integer that represents the number of milliseconds that have elapsed since the SDL library was initialized (typically via a call to sdl.init).\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTicks")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetTicks();
@@ -5756,7 +5756,7 @@ BUILTIN(get_ticks, "", "", "I",
 }
 
 BUILTIN(get_ticks_ns, "", "", "I",
-    "SDL_GetTicksNS() -> int")
+    "Get the number of nanoseconds since SDL library initialization.\nReturns an unsigned 64-bit value representing the number of nanoseconds since the SDL library initialized.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTicksNS")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetTicksNS();
@@ -5764,7 +5764,7 @@ BUILTIN(get_ticks_ns, "", "", "I",
 }
 
 BUILTIN(get_touch_device_name, "touchID", "I", "S",
-    "SDL_GetTouchDeviceName(int touchID) -> string")
+    "Get the touch device name as reported from the driver.\ntouchID: the touch device instance ID.\nReturns touch device name, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTouchDeviceName")
 (VM &vm, iint touchID) {
     (void)vm;
     auto ret_ = SDL_GetTouchDeviceName((SDL_TouchID)touchID);
@@ -5772,7 +5772,7 @@ BUILTIN(get_touch_device_name, "touchID", "I", "S",
 }
 
 BUILTIN(get_touch_device_type, "touchID", "I", "I",
-    "SDL_GetTouchDeviceType(int touchID) -> int")
+    "Get the type of the given touch device.\ntouchID: the ID of a touch device.\nReturns touch device type.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTouchDeviceType")
 (VM &vm, iint touchID) {
     (void)vm;
     auto ret_ = SDL_GetTouchDeviceType((SDL_TouchID)touchID);
@@ -5780,7 +5780,7 @@ BUILTIN(get_touch_device_type, "touchID", "I", "I",
 }
 
 BUILTIN(get_tray_entry_checked, "entry", "R:trayentry?", "B",
-    "SDL_GetTrayEntryChecked(resource<trayentry>? entry) -> bool")
+    "Gets whether or not an entry is checked.\nentry: the entry to be read.\nReturns true if the entry is checked; false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTrayEntryChecked")
 (VM &vm, LResource * entry) {
     (void)vm;
     auto ret_ = SDL_GetTrayEntryChecked((SDL_TrayEntry *)HP(entry));
@@ -5788,7 +5788,7 @@ BUILTIN(get_tray_entry_checked, "entry", "R:trayentry?", "B",
 }
 
 BUILTIN(get_tray_entry_enabled, "entry", "R:trayentry?", "B",
-    "SDL_GetTrayEntryEnabled(resource<trayentry>? entry) -> bool")
+    "Gets whether or not an entry is enabled.\nentry: the entry to be read.\nReturns true if the entry is enabled; false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTrayEntryEnabled")
 (VM &vm, LResource * entry) {
     (void)vm;
     auto ret_ = SDL_GetTrayEntryEnabled((SDL_TrayEntry *)HP(entry));
@@ -5796,7 +5796,7 @@ BUILTIN(get_tray_entry_enabled, "entry", "R:trayentry?", "B",
 }
 
 BUILTIN(get_tray_entry_label, "entry", "R:trayentry?", "S",
-    "SDL_GetTrayEntryLabel(resource<trayentry>? entry) -> string")
+    "Gets the label of an entry.\nentry: the entry to be read.\nReturns the label of the entry in UTF-8 encoding.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTrayEntryLabel")
 (VM &vm, LResource * entry) {
     (void)vm;
     auto ret_ = SDL_GetTrayEntryLabel((SDL_TrayEntry *)HP(entry));
@@ -5804,7 +5804,7 @@ BUILTIN(get_tray_entry_label, "entry", "R:trayentry?", "S",
 }
 
 BUILTIN(get_tray_entry_parent, "entry", "R:trayentry?", "R:traymenu?",
-    "SDL_GetTrayEntryParent(resource<trayentry>? entry) -> resource<traymenu>?")
+    "Gets the menu containing a certain tray entry.\nentry: the entry for which to get the parent menu.\nReturns the parent menu.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTrayEntryParent")
 (VM &vm, LResource * entry) {
     (void)vm;
     auto ret_ = SDL_GetTrayEntryParent((SDL_TrayEntry *)HP(entry));
@@ -5812,7 +5812,7 @@ BUILTIN(get_tray_entry_parent, "entry", "R:trayentry?", "R:traymenu?",
 }
 
 BUILTIN(get_tray_menu, "tray", "R:tray?", "R:traymenu?",
-    "SDL_GetTrayMenu(resource<tray>? tray) -> resource<traymenu>?")
+    "Gets a previously created tray menu.\ntray: the tray entry to bind the menu to.\nReturns the newly created menu.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTrayMenu")
 (VM &vm, LResource * tray) {
     (void)vm;
     auto ret_ = SDL_GetTrayMenu((SDL_Tray *)HP(tray));
@@ -5820,7 +5820,7 @@ BUILTIN(get_tray_menu, "tray", "R:tray?", "R:traymenu?",
 }
 
 BUILTIN(get_tray_menu_parent_entry, "menu", "R:traymenu?", "R:trayentry?",
-    "SDL_GetTrayMenuParentEntry(resource<traymenu>? menu) -> resource<trayentry>?")
+    "Gets the entry for which the menu is a submenu, if the current menu is a submenu.\nmenu: the menu for which to get the parent entry.\nReturns the parent entry, or nil if this menu is not a submenu.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTrayMenuParentEntry")
 (VM &vm, LResource * menu) {
     (void)vm;
     auto ret_ = SDL_GetTrayMenuParentEntry((SDL_TrayMenu *)HP(menu));
@@ -5828,7 +5828,7 @@ BUILTIN(get_tray_menu_parent_entry, "menu", "R:traymenu?", "R:trayentry?",
 }
 
 BUILTIN(get_tray_menu_parent_tray, "menu", "R:traymenu?", "R:tray?",
-    "SDL_GetTrayMenuParentTray(resource<traymenu>? menu) -> resource<tray>?")
+    "Gets the tray for which this menu is the first-level menu, if the current menu isn't a submenu.\nmenu: the menu for which to get the parent enttrayry.\nReturns the parent tray, or nil if this menu is a submenu.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTrayMenuParentTray")
 (VM &vm, LResource * menu) {
     (void)vm;
     auto ret_ = SDL_GetTrayMenuParentTray((SDL_TrayMenu *)HP(menu));
@@ -5836,7 +5836,7 @@ BUILTIN(get_tray_menu_parent_tray, "menu", "R:traymenu?", "R:tray?",
 }
 
 BUILTIN(get_tray_submenu, "entry", "R:trayentry?", "R:traymenu?",
-    "SDL_GetTraySubmenu(resource<trayentry>? entry) -> resource<traymenu>?")
+    "Gets a previously created tray entry submenu.\nentry: the tray entry to bind the menu to.\nReturns the newly created menu.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetTraySubmenu")
 (VM &vm, LResource * entry) {
     (void)vm;
     auto ret_ = SDL_GetTraySubmenu((SDL_TrayEntry *)HP(entry));
@@ -5844,7 +5844,7 @@ BUILTIN(get_tray_submenu, "entry", "R:trayentry?", "R:traymenu?",
 }
 
 BUILTIN(get_user_folder, "folder", "I", "S",
-    "SDL_GetUserFolder(int folder) -> string")
+    "Finds the most suitable user folder for a specific purpose.\nfolder: the type of folder to find.\nReturns either a null-terminated C string containing the full path to the folder, or nil if an error happened.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetUserFolder")
 (VM &vm, iint folder) {
     (void)vm;
     auto ret_ = SDL_GetUserFolder((SDL_Folder)folder);
@@ -5852,7 +5852,7 @@ BUILTIN(get_user_folder, "folder", "I", "S",
 }
 
 BUILTIN(get_version, "", "", "I",
-    "SDL_GetVersion() -> int")
+    "Get the version of SDL that is linked against your program.\nReturns the version of the linked library.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetVersion")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_GetVersion();
@@ -5860,7 +5860,7 @@ BUILTIN(get_version, "", "", "I",
 }
 
 BUILTIN(get_video_driver, "index", "I", "S",
-    "SDL_GetVideoDriver(int index) -> string")
+    "Get the name of a built in video driver.\nindex: the index of a video driver.\nReturns the name of the video driver with the given **index**, or nil if index is out of bounds.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetVideoDriver")
 (VM &vm, iint index) {
     (void)vm;
     auto ret_ = SDL_GetVideoDriver((int)index);
@@ -5868,7 +5868,7 @@ BUILTIN(get_video_driver, "index", "I", "S",
 }
 
 BUILTIN(get_window_aspect_ratio, "window", "R:window?", "FFB",
-    "SDL_GetWindowAspectRatio(resource<window>? window) -> float, float, bool")
+    "Get the aspect ratio of a window's client area.\nwindow: the window to query the width and height from.\nReturns, in order:\n  min_aspect: minimum aspect ratio of the window, may be nil.\n  max_aspect: maximum aspect ratio of the window, may be nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowAspectRatio")
 (VM &vm, double *ret0, double *ret1, LResource * window) {
     (void)vm;
     float min_aspect_o = (float)0;
@@ -5880,7 +5880,7 @@ BUILTIN(get_window_aspect_ratio, "window", "R:window?", "FFB",
 }
 
 BUILTIN(get_window_borders_size, "window", "R:window?", "IIIIB",
-    "SDL_GetWindowBordersSize(resource<window>? window) -> int, int, int, int, bool")
+    "Get the size of a window's borders (decorations) around the client area.\nwindow: the window to query the size values of the border (decorations) from.\nReturns, in order:\n  top: variable for storing the size of the top border; nil is permitted.\n  left: variable for storing the size of the left border; nil is permitted.\n  bottom: variable for storing the size of the bottom border; nil is permitted.\n  right: variable for storing the size of the right border; nil is permitted.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowBordersSize")
 (VM &vm, iint *ret0, iint *ret1, iint *ret2, iint *ret3, LResource * window) {
     (void)vm;
     int top_o = (int)0;
@@ -5896,7 +5896,7 @@ BUILTIN(get_window_borders_size, "window", "R:window?", "IIIIB",
 }
 
 BUILTIN(get_window_display_scale, "window", "R:window?", "F",
-    "SDL_GetWindowDisplayScale(resource<window>? window) -> float")
+    "Get the content display scale relative to a window's pixel size.\nwindow: the window to query.\nReturns the display scale, or 0.0f on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowDisplayScale")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowDisplayScale((SDL_Window *)HP(window));
@@ -5904,7 +5904,7 @@ BUILTIN(get_window_display_scale, "window", "R:window?", "F",
 }
 
 BUILTIN(get_window_flags, "window", "R:window?", "I",
-    "SDL_GetWindowFlags(resource<window>? window) -> int")
+    "Get the window flags.\nwindow: the window to query.\nReturns a mask of the sdl.WindowFlags associated with `window`.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowFlags")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowFlags((SDL_Window *)HP(window));
@@ -5912,7 +5912,7 @@ BUILTIN(get_window_flags, "window", "R:window?", "I",
 }
 
 BUILTIN(get_window_from_id, "id", "I", "R:window?",
-    "SDL_GetWindowFromID(int id) -> resource<window>?")
+    "Get a window from a stored ID.\nid: the ID of the window.\nReturns the window associated with `id` or nil if it doesn't exist; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowFromID")
 (VM &vm, iint id) {
     (void)vm;
     auto ret_ = SDL_GetWindowFromID((SDL_WindowID)id);
@@ -5920,7 +5920,7 @@ BUILTIN(get_window_from_id, "id", "I", "R:window?",
 }
 
 BUILTIN(_get_window_fullscreen_mode, "t0,window", "TR:window?", "A1?",
-    "SDL_GetWindowFullscreenMode(resource<window>? window) -> sdl.DisplayMode?")
+    "Query the display mode to use when a window is visible at fullscreen.\nwindow: the window to query.\nReturns a pointer to the exclusive fullscreen mode to use or nil for borderless fullscreen desktop mode.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowFullscreenMode")
 (VM &vm, iint t0, LResource * window) {
     (void)vm;
     (void)t0;
@@ -5929,7 +5929,7 @@ BUILTIN(_get_window_fullscreen_mode, "t0,window", "TR:window?", "A1?",
 }
 
 BUILTIN(get_window_id, "window", "R:window?", "I",
-    "SDL_GetWindowID(resource<window>? window) -> int")
+    "Get the numeric ID of a window.\nwindow: the window to query.\nReturns the ID of the window on success or 0 on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowID")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowID((SDL_Window *)HP(window));
@@ -5937,7 +5937,7 @@ BUILTIN(get_window_id, "window", "R:window?", "I",
 }
 
 BUILTIN(get_window_keyboard_grab, "window", "R:window?", "B",
-    "SDL_GetWindowKeyboardGrab(resource<window>? window) -> bool")
+    "Get a window's keyboard grab mode.\nwindow: the window to query.\nReturns true if keyboard is grabbed, and false otherwise.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowKeyboardGrab")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowKeyboardGrab((SDL_Window *)HP(window));
@@ -5945,7 +5945,7 @@ BUILTIN(get_window_keyboard_grab, "window", "R:window?", "B",
 }
 
 BUILTIN(get_window_maximum_size, "window", "R:window?", "IIB",
-    "SDL_GetWindowMaximumSize(resource<window>? window) -> int, int, bool")
+    "Get the maximum size of a window's client area.\nwindow: the window to query.\nReturns, in order:\n  w: maximum width of the window, may be nil.\n  h: maximum height of the window, may be nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowMaximumSize")
 (VM &vm, iint *ret0, iint *ret1, LResource * window) {
     (void)vm;
     int w_o = (int)0;
@@ -5957,7 +5957,7 @@ BUILTIN(get_window_maximum_size, "window", "R:window?", "IIB",
 }
 
 BUILTIN(get_window_minimum_size, "window", "R:window?", "IIB",
-    "SDL_GetWindowMinimumSize(resource<window>? window) -> int, int, bool")
+    "Get the minimum size of a window's client area.\nwindow: the window to query.\nReturns, in order:\n  w: minimum width of the window, may be nil.\n  h: minimum height of the window, may be nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowMinimumSize")
 (VM &vm, iint *ret0, iint *ret1, LResource * window) {
     (void)vm;
     int w_o = (int)0;
@@ -5969,7 +5969,7 @@ BUILTIN(get_window_minimum_size, "window", "R:window?", "IIB",
 }
 
 BUILTIN(get_window_mouse_grab, "window", "R:window?", "B",
-    "SDL_GetWindowMouseGrab(resource<window>? window) -> bool")
+    "Get a window's mouse grab mode.\nwindow: the window to query.\nReturns true if mouse is grabbed, and false otherwise.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowMouseGrab")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowMouseGrab((SDL_Window *)HP(window));
@@ -5977,7 +5977,7 @@ BUILTIN(get_window_mouse_grab, "window", "R:window?", "B",
 }
 
 BUILTIN(_get_window_mouse_rect, "t0,window", "TR:window?", "A1?",
-    "SDL_GetWindowMouseRect(resource<window>? window) -> sdl.Rect?")
+    "Get the mouse confinement rectangle of a window.\nwindow: the window to query.\nReturns a pointer to the mouse confinement rectangle of a window, or nil if there isn't one.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowMouseRect")
 (VM &vm, iint t0, LResource * window) {
     (void)vm;
     (void)t0;
@@ -5986,7 +5986,7 @@ BUILTIN(_get_window_mouse_rect, "t0,window", "TR:window?", "A1?",
 }
 
 BUILTIN(get_window_opacity, "window", "R:window?", "F",
-    "SDL_GetWindowOpacity(resource<window>? window) -> float")
+    "Get the opacity of a window.\nwindow: the window to get the current opacity value from.\nReturns the opacity, (0.0f - transparent, 1.0f - opaque), or -1.0f on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowOpacity")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowOpacity((SDL_Window *)HP(window));
@@ -5994,7 +5994,7 @@ BUILTIN(get_window_opacity, "window", "R:window?", "F",
 }
 
 BUILTIN(get_window_parent, "window", "R:window?", "R:window?",
-    "SDL_GetWindowParent(resource<window>? window) -> resource<window>?")
+    "Get parent of a window.\nwindow: the window to query.\nReturns the parent of the window on success or nil if the window has no parent.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowParent")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowParent((SDL_Window *)HP(window));
@@ -6002,7 +6002,7 @@ BUILTIN(get_window_parent, "window", "R:window?", "R:window?",
 }
 
 BUILTIN(get_window_pixel_density, "window", "R:window?", "F",
-    "SDL_GetWindowPixelDensity(resource<window>? window) -> float")
+    "Get the pixel density of a window.\nwindow: the window to query.\nReturns the pixel density or 0.0f on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowPixelDensity")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowPixelDensity((SDL_Window *)HP(window));
@@ -6010,7 +6010,7 @@ BUILTIN(get_window_pixel_density, "window", "R:window?", "F",
 }
 
 BUILTIN(get_window_pixel_format, "window", "R:window?", "I",
-    "SDL_GetWindowPixelFormat(resource<window>? window) -> int")
+    "Get the pixel format associated with the window.\nwindow: the window to query.\nReturns the pixel format of the window on success or sdl.PIXELFORMAT_UNKNOWN on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowPixelFormat")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowPixelFormat((SDL_Window *)HP(window));
@@ -6018,7 +6018,7 @@ BUILTIN(get_window_pixel_format, "window", "R:window?", "I",
 }
 
 BUILTIN(get_window_position, "window", "R:window?", "IIB",
-    "SDL_GetWindowPosition(resource<window>? window) -> int, int, bool")
+    "Get the position of a window.\nwindow: the window to query.\nReturns, in order:\n  x: x position of the window, may be nil.\n  y: y position of the window, may be nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowPosition")
 (VM &vm, iint *ret0, iint *ret1, LResource * window) {
     (void)vm;
     int x_o = (int)0;
@@ -6030,7 +6030,7 @@ BUILTIN(get_window_position, "window", "R:window?", "IIB",
 }
 
 BUILTIN(get_window_progress_state, "window", "R:window?", "I",
-    "SDL_GetWindowProgressState(resource<window>? window) -> int")
+    "Get the state of the progress bar for the given window’s taskbar icon.\nwindow: the window to get the current progress state from.\nReturns the progress state, or `sdl.PROGRESS_STATE_INVALID` on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowProgressState")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowProgressState((SDL_Window *)HP(window));
@@ -6038,7 +6038,7 @@ BUILTIN(get_window_progress_state, "window", "R:window?", "I",
 }
 
 BUILTIN(get_window_progress_value, "window", "R:window?", "F",
-    "SDL_GetWindowProgressValue(resource<window>? window) -> float")
+    "Get the value of the progress bar for the given window’s taskbar icon.\nwindow: the window to get the current progress value from.\nReturns the progress value in the range of [0.0f - 1.0f], or -1.0f on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowProgressValue")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowProgressValue((SDL_Window *)HP(window));
@@ -6046,7 +6046,7 @@ BUILTIN(get_window_progress_value, "window", "R:window?", "F",
 }
 
 BUILTIN(get_window_properties, "window", "R:window?", "I",
-    "SDL_GetWindowProperties(resource<window>? window) -> int")
+    "Get the properties associated with a window.\nwindow: the window to query.\nReturns a valid property ID on success or 0 on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowProperties")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowProperties((SDL_Window *)HP(window));
@@ -6054,7 +6054,7 @@ BUILTIN(get_window_properties, "window", "R:window?", "I",
 }
 
 BUILTIN(get_window_relative_mouse_mode, "window", "R:window?", "B",
-    "SDL_GetWindowRelativeMouseMode(resource<window>? window) -> bool")
+    "Query whether relative mouse mode is enabled for a window.\nwindow: the window to query.\nReturns true if relative mode is enabled for a window or false otherwise.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowRelativeMouseMode")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowRelativeMouseMode((SDL_Window *)HP(window));
@@ -6062,7 +6062,7 @@ BUILTIN(get_window_relative_mouse_mode, "window", "R:window?", "B",
 }
 
 BUILTIN(_get_window_safe_area, "t0,window", "TR:window?", "A1B",
-    "SDL_GetWindowSafeArea(resource<window>? window) -> sdl.Rect, bool")
+    "Get the safe area for this window.\nwindow: the window to query.\nReturns, in order:\n  rect: client area that is safe for interactive content.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowSafeArea")
 (VM &vm, Value *ret0, iint t0, LResource * window) {
     (void)vm;
     (void)t0;
@@ -6073,7 +6073,7 @@ BUILTIN(_get_window_safe_area, "t0,window", "TR:window?", "A1B",
 }
 
 BUILTIN(get_window_size, "window", "R:window?", "IIB",
-    "SDL_GetWindowSize(resource<window>? window) -> int, int, bool")
+    "Get the size of a window's client area.\nwindow: the window to query the width and height from.\nReturns, in order:\n  w: width of the window, may be nil.\n  h: height of the window, may be nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowSize")
 (VM &vm, iint *ret0, iint *ret1, LResource * window) {
     (void)vm;
     int w_o = (int)0;
@@ -6085,7 +6085,7 @@ BUILTIN(get_window_size, "window", "R:window?", "IIB",
 }
 
 BUILTIN(get_window_size_in_pixels, "window", "R:window?", "IIB",
-    "SDL_GetWindowSizeInPixels(resource<window>? window) -> int, int, bool")
+    "Get the size of a window's client area, in pixels.\nwindow: the window from which the drawable size should be queried.\nReturns, in order:\n  w: variable for storing the width in pixels, may be nil.\n  h: variable for storing the height in pixels, may be nil.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowSizeInPixels")
 (VM &vm, iint *ret0, iint *ret1, LResource * window) {
     (void)vm;
     int w_o = (int)0;
@@ -6097,7 +6097,7 @@ BUILTIN(get_window_size_in_pixels, "window", "R:window?", "IIB",
 }
 
 BUILTIN(get_window_surface, "window", "R:window?", "R:surface?",
-    "SDL_GetWindowSurface(resource<window>? window) -> resource<surface>?")
+    "Get the SDL surface associated with the window.\nwindow: the window to query.\nReturns the surface associated with the window, or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowSurface")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowSurface((SDL_Window *)HP(window));
@@ -6105,7 +6105,7 @@ BUILTIN(get_window_surface, "window", "R:window?", "R:surface?",
 }
 
 BUILTIN(get_window_surface_v_sync, "window", "R:window?", "IB",
-    "SDL_GetWindowSurfaceVSync(resource<window>? window) -> int, bool")
+    "Get VSync for the window surface.\nwindow: the window to query.\nReturns, in order:\n  vsync: an int filled with the current vertical refresh sync interval. See sdl.set_window_surface_v_sync() for the meaning of the value.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowSurfaceVSync")
 (VM &vm, iint *ret0, LResource * window) {
     (void)vm;
     int vsync_o = (int)0;
@@ -6115,7 +6115,7 @@ BUILTIN(get_window_surface_v_sync, "window", "R:window?", "IB",
 }
 
 BUILTIN(get_window_title, "window", "R:window?", "S",
-    "SDL_GetWindowTitle(resource<window>? window) -> string")
+    "Get the title of a window.\nwindow: the window to query.\nReturns the title of the window in UTF-8 format or \"\" if there is no title.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_GetWindowTitle")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_GetWindowTitle((SDL_Window *)HP(window));
@@ -6123,7 +6123,7 @@ BUILTIN(get_window_title, "window", "R:window?", "S",
 }
 
 BUILTIN(haptic_rumble_supported, "haptic", "R:haptic?", "B",
-    "SDL_HapticRumbleSupported(resource<haptic>? haptic) -> bool")
+    "Check whether rumble is supported on a haptic device.\nhaptic: haptic device to check for rumble support.\nReturns true if the effect is supported or false if it isn't.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HapticRumbleSupported")
 (VM &vm, LResource * haptic) {
     (void)vm;
     auto ret_ = SDL_HapticRumbleSupported((SDL_Haptic *)HP(haptic));
@@ -6131,7 +6131,7 @@ BUILTIN(haptic_rumble_supported, "haptic", "R:haptic?", "B",
 }
 
 BUILTIN(has_armsimd, "", "", "B",
-    "SDL_HasARMSIMD() -> bool")
+    "Determine whether the CPU has ARM SIMD (ARMv6) features.\nReturns true if the CPU has ARM SIMD features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasARMSIMD")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasARMSIMD();
@@ -6139,7 +6139,7 @@ BUILTIN(has_armsimd, "", "", "B",
 }
 
 BUILTIN(has_avx, "", "", "B",
-    "SDL_HasAVX() -> bool")
+    "Determine whether the CPU has AVX features.\nReturns true if the CPU has AVX features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasAVX")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasAVX();
@@ -6147,7 +6147,7 @@ BUILTIN(has_avx, "", "", "B",
 }
 
 BUILTIN(has_avx2, "", "", "B",
-    "SDL_HasAVX2() -> bool")
+    "Determine whether the CPU has AVX2 features.\nReturns true if the CPU has AVX2 features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasAVX2")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasAVX2();
@@ -6155,7 +6155,7 @@ BUILTIN(has_avx2, "", "", "B",
 }
 
 BUILTIN(has_avx512_f, "", "", "B",
-    "SDL_HasAVX512F() -> bool")
+    "Determine whether the CPU has AVX-512F (foundation) features.\nReturns true if the CPU has AVX-512F features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasAVX512F")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasAVX512F();
@@ -6163,7 +6163,7 @@ BUILTIN(has_avx512_f, "", "", "B",
 }
 
 BUILTIN(has_alti_vec, "", "", "B",
-    "SDL_HasAltiVec() -> bool")
+    "Determine whether the CPU has AltiVec features.\nReturns true if the CPU has AltiVec features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasAltiVec")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasAltiVec();
@@ -6171,7 +6171,7 @@ BUILTIN(has_alti_vec, "", "", "B",
 }
 
 BUILTIN(has_clipboard_data, "mime_type", "S?", "B",
-    "SDL_HasClipboardData(string? mime_type) -> bool")
+    "Query whether there is data in the clipboard for the provided mime type.\nmime_type: the mime type to check for data.\nReturns true if data exists in the clipboard for the provided mime type, false if it does not.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasClipboardData")
 (VM &vm, LString * mime_type) {
     (void)vm;
     auto ret_ = SDL_HasClipboardData((mime_type ? mime_type->data() : nullptr));
@@ -6179,7 +6179,7 @@ BUILTIN(has_clipboard_data, "mime_type", "S?", "B",
 }
 
 BUILTIN(has_clipboard_text, "", "", "B",
-    "SDL_HasClipboardText() -> bool")
+    "Query whether the clipboard exists and contains a non-empty text string.\nReturns true if the clipboard has text, or false if it does not.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasClipboardText")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasClipboardText();
@@ -6187,7 +6187,7 @@ BUILTIN(has_clipboard_text, "", "", "B",
 }
 
 BUILTIN(has_event, "type", "I", "B",
-    "SDL_HasEvent(int type) -> bool")
+    "Check for the existence of a certain event type in the event queue.\ntype: the type of event to be queried; see sdl.EventType for details.\nReturns true if events matching `type` are present, or false if events matching `type` are not present.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasEvent")
 (VM &vm, iint type) {
     (void)vm;
     auto ret_ = SDL_HasEvent((Uint32)type);
@@ -6195,7 +6195,7 @@ BUILTIN(has_event, "type", "I", "B",
 }
 
 BUILTIN(has_events, "minType,maxType", "II", "B",
-    "SDL_HasEvents(int minType, int maxType) -> bool")
+    "Check for the existence of certain event types in the event queue.\nminType: the low end of event type to be queried, inclusive; see sdl.EventType for details.\nmaxType: the high end of event type to be queried, inclusive; see sdl.EventType for details.\nReturns true if events with type >= `minType` and <= `maxType` are present, or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasEvents")
 (VM &vm, iint minType, iint maxType) {
     (void)vm;
     auto ret_ = SDL_HasEvents((Uint32)minType, (Uint32)maxType);
@@ -6203,7 +6203,7 @@ BUILTIN(has_events, "minType,maxType", "II", "B",
 }
 
 BUILTIN(has_gamepad, "", "", "B",
-    "SDL_HasGamepad() -> bool")
+    "Return whether a gamepad is currently connected.\nReturns true if a gamepad is connected, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasGamepad")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasGamepad();
@@ -6211,7 +6211,7 @@ BUILTIN(has_gamepad, "", "", "B",
 }
 
 BUILTIN(has_joystick, "", "", "B",
-    "SDL_HasJoystick() -> bool")
+    "Return whether a joystick is currently connected.\nReturns true if a joystick is connected, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasJoystick")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasJoystick();
@@ -6219,7 +6219,7 @@ BUILTIN(has_joystick, "", "", "B",
 }
 
 BUILTIN(has_keyboard, "", "", "B",
-    "SDL_HasKeyboard() -> bool")
+    "Return whether a keyboard is currently connected.\nReturns true if a keyboard is connected, false otherwise.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasKeyboard")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasKeyboard();
@@ -6227,7 +6227,7 @@ BUILTIN(has_keyboard, "", "", "B",
 }
 
 BUILTIN(has_lasx, "", "", "B",
-    "SDL_HasLASX() -> bool")
+    "Determine whether the CPU has LASX (LOONGARCH SIMD) features.\nReturns true if the CPU has LOONGARCH LASX features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasLASX")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasLASX();
@@ -6235,7 +6235,7 @@ BUILTIN(has_lasx, "", "", "B",
 }
 
 BUILTIN(has_lsx, "", "", "B",
-    "SDL_HasLSX() -> bool")
+    "Determine whether the CPU has LSX (LOONGARCH SIMD) features.\nReturns true if the CPU has LOONGARCH LSX features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasLSX")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasLSX();
@@ -6243,7 +6243,7 @@ BUILTIN(has_lsx, "", "", "B",
 }
 
 BUILTIN(has_mmx, "", "", "B",
-    "SDL_HasMMX() -> bool")
+    "Determine whether the CPU has MMX features.\nReturns true if the CPU has MMX features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasMMX")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasMMX();
@@ -6251,7 +6251,7 @@ BUILTIN(has_mmx, "", "", "B",
 }
 
 BUILTIN(has_mouse, "", "", "B",
-    "SDL_HasMouse() -> bool")
+    "Return whether a mouse is currently connected.\nReturns true if a mouse is connected, false otherwise.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasMouse")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasMouse();
@@ -6259,7 +6259,7 @@ BUILTIN(has_mouse, "", "", "B",
 }
 
 BUILTIN(has_neon, "", "", "B",
-    "SDL_HasNEON() -> bool")
+    "Determine whether the CPU has NEON (ARM SIMD) features.\nReturns true if the CPU has ARM NEON features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasNEON")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasNEON();
@@ -6267,7 +6267,7 @@ BUILTIN(has_neon, "", "", "B",
 }
 
 BUILTIN(has_primary_selection_text, "", "", "B",
-    "SDL_HasPrimarySelectionText() -> bool")
+    "Query whether the primary selection exists and contains a non-empty text string.\nReturns true if the primary selection has text, or false if it does not.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasPrimarySelectionText")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasPrimarySelectionText();
@@ -6275,7 +6275,7 @@ BUILTIN(has_primary_selection_text, "", "", "B",
 }
 
 BUILTIN(has_property, "props,name", "IS?", "B",
-    "SDL_HasProperty(int props, string? name) -> bool")
+    "Return whether a property exists in a group of properties.\nprops: the properties to query.\nname: the name of the property to query.\nReturns true if the property exists, or false if it doesn't.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasProperty")
 (VM &vm, iint props, LString * name) {
     (void)vm;
     auto ret_ = SDL_HasProperty((SDL_PropertiesID)props, (name ? name->data() : nullptr));
@@ -6283,7 +6283,7 @@ BUILTIN(has_property, "props,name", "IS?", "B",
 }
 
 BUILTIN(_has_rect_intersection, "A,B", "AA", "B",
-    "SDL_HasRectIntersection(sdl.Rect? A, sdl.Rect? B) -> bool")
+    "Determine whether two rectangles intersect.\nA: an sdl.Rect structure representing the first rectangle.\nB: an sdl.Rect structure representing the second rectangle.\nReturns true if there is an intersection, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasRectIntersection")
 (VM &vm, RefObj * A, RefObj * B) {
     (void)vm;
     Arena arena;
@@ -6298,7 +6298,7 @@ BUILTIN(_has_rect_intersection, "A,B", "AA", "B",
 }
 
 BUILTIN(_has_rect_intersection_float, "A,B", "AA", "B",
-    "SDL_HasRectIntersectionFloat(sdl.FRect? A, sdl.FRect? B) -> bool")
+    "Determine whether two rectangles intersect with float precision.\nA: an sdl.FRect structure representing the first rectangle.\nB: an sdl.FRect structure representing the second rectangle.\nReturns true if there is an intersection, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasRectIntersectionFloat")
 (VM &vm, RefObj * A, RefObj * B) {
     (void)vm;
     Arena arena;
@@ -6313,7 +6313,7 @@ BUILTIN(_has_rect_intersection_float, "A,B", "AA", "B",
 }
 
 BUILTIN(has_sse, "", "", "B",
-    "SDL_HasSSE() -> bool")
+    "Determine whether the CPU has SSE features.\nReturns true if the CPU has SSE features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasSSE")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasSSE();
@@ -6321,7 +6321,7 @@ BUILTIN(has_sse, "", "", "B",
 }
 
 BUILTIN(has_sse2, "", "", "B",
-    "SDL_HasSSE2() -> bool")
+    "Determine whether the CPU has SSE2 features.\nReturns true if the CPU has SSE2 features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasSSE2")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasSSE2();
@@ -6329,7 +6329,7 @@ BUILTIN(has_sse2, "", "", "B",
 }
 
 BUILTIN(has_sse3, "", "", "B",
-    "SDL_HasSSE3() -> bool")
+    "Determine whether the CPU has SSE3 features.\nReturns true if the CPU has SSE3 features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasSSE3")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasSSE3();
@@ -6337,7 +6337,7 @@ BUILTIN(has_sse3, "", "", "B",
 }
 
 BUILTIN(has_sse41, "", "", "B",
-    "SDL_HasSSE41() -> bool")
+    "Determine whether the CPU has SSE4.1 features.\nReturns true if the CPU has SSE4.1 features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasSSE41")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasSSE41();
@@ -6345,7 +6345,7 @@ BUILTIN(has_sse41, "", "", "B",
 }
 
 BUILTIN(has_sse42, "", "", "B",
-    "SDL_HasSSE42() -> bool")
+    "Determine whether the CPU has SSE4.2 features.\nReturns true if the CPU has SSE4.2 features or false if not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasSSE42")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasSSE42();
@@ -6353,7 +6353,7 @@ BUILTIN(has_sse42, "", "", "B",
 }
 
 BUILTIN(has_screen_keyboard_support, "", "", "B",
-    "SDL_HasScreenKeyboardSupport() -> bool")
+    "Check whether the platform has screen keyboard support.\nReturns true if the platform has some screen keyboard support or false if not.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HasScreenKeyboardSupport")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HasScreenKeyboardSupport();
@@ -6361,7 +6361,7 @@ BUILTIN(has_screen_keyboard_support, "", "", "B",
 }
 
 BUILTIN(hide_cursor, "", "", "B",
-    "SDL_HideCursor() -> bool")
+    "Hide the cursor.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HideCursor")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_HideCursor();
@@ -6369,7 +6369,7 @@ BUILTIN(hide_cursor, "", "", "B",
 }
 
 BUILTIN(hide_window, "window", "R:window?", "B",
-    "SDL_HideWindow(resource<window>? window) -> bool")
+    "Hide a window.\nwindow: the window to hide.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_HideWindow")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_HideWindow((SDL_Window *)HP(window));
@@ -6377,7 +6377,7 @@ BUILTIN(hide_window, "window", "R:window?", "B",
 }
 
 BUILTIN(io_from_const_mem, "mem", "S", "R:iostream?",
-    "SDL_IOFromConstMem(string mem) -> resource<iostream>?")
+    "Use this function to prepare a read-only memory buffer for use with sdl.IOStream.\nmem: a pointer to a read-only buffer to feed an sdl.IOStream stream.\nReturns, in order:\n  size: the buffer size, in bytes.\n  result: a pointer to a new sdl.IOStream structure or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_IOFromConstMem")
 (VM &vm, LString * mem) {
     (void)vm;
     auto ret_ = SDL_IOFromConstMem((const void *)mem->data(), (size_t)mem->len);
@@ -6385,7 +6385,7 @@ BUILTIN(io_from_const_mem, "mem", "S", "R:iostream?",
 }
 
 BUILTIN(io_from_dynamic_mem, "", "", "R:iostream?",
-    "SDL_IOFromDynamicMem() -> resource<iostream>?")
+    "Use this function to create an sdl.IOStream that is backed by dynamically allocated memory.\nReturns a pointer to a new sdl.IOStream structure or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_IOFromDynamicMem")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_IOFromDynamicMem();
@@ -6393,7 +6393,7 @@ BUILTIN(io_from_dynamic_mem, "", "", "R:iostream?",
 }
 
 BUILTIN(io_from_file, "file,mode", "S?S?", "R:iostream?",
-    "SDL_IOFromFile(string? file, string? mode) -> resource<iostream>?")
+    "Use this function to create a new sdl.IOStream structure for reading from and/or writing to a named file.\nfile: a UTF-8 string representing the filename to open.\nmode: an ASCII string representing the mode to be used for opening the file.\nReturns a pointer to the sdl.IOStream structure that is created or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_IOFromFile")
 (VM &vm, LString * file, LString * mode) {
     (void)vm;
     auto ret_ = SDL_IOFromFile((file ? file->data() : nullptr), (mode ? mode->data() : nullptr));
@@ -6401,7 +6401,7 @@ BUILTIN(io_from_file, "file,mode", "S?S?", "R:iostream?",
 }
 
 BUILTIN(init_haptic_rumble, "haptic", "R:haptic?", "B",
-    "SDL_InitHapticRumble(resource<haptic>? haptic) -> bool")
+    "Initialize a haptic device for simple rumble playback.\nhaptic: the haptic device to initialize for simple rumble playback.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_InitHapticRumble")
 (VM &vm, LResource * haptic) {
     (void)vm;
     auto ret_ = SDL_InitHapticRumble((SDL_Haptic *)HP(haptic));
@@ -6409,7 +6409,7 @@ BUILTIN(init_haptic_rumble, "haptic", "R:haptic?", "B",
 }
 
 BUILTIN(init_sub_system, "flags", "I", "B",
-    "SDL_InitSubSystem(int flags) -> bool")
+    "Compatibility function to initialize the SDL library.\nflags: any of the flags used by sdl.init(); see sdl.init for details.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_InitSubSystem")
 (VM &vm, iint flags) {
     (void)vm;
     auto ret_ = SDL_InitSubSystem((SDL_InitFlags)flags);
@@ -6417,14 +6417,14 @@ BUILTIN(init_sub_system, "flags", "I", "B",
 }
 
 BUILTIN(insert_gpu_debug_label, "command_buffer,text", "R:gpucommandbuffer?S?", "",
-    "SDL_InsertGPUDebugLabel(resource<gpucommandbuffer>? command_buffer, string? text)")
+    "Inserts an arbitrary string label into the command buffer callstream.\ncommand_buffer: a command buffer.\ntext: a UTF-8 string constant to insert as the label.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_InsertGPUDebugLabel")
 (VM &vm, LResource * command_buffer, LString * text) {
     (void)vm;
     SDL_InsertGPUDebugLabel((SDL_GPUCommandBuffer *)HP(command_buffer), (text ? text->data() : nullptr));
 }
 
 BUILTIN(insert_tray_entry_at, "menu,pos,label,flags", "R:traymenu?IS?I", "R:trayentry?",
-    "SDL_InsertTrayEntryAt(resource<traymenu>? menu, int pos, string? label, int flags) -> resource<trayentry>?")
+    "Insert a tray entry at a given position.\nmenu: the menu to append the entry to.\npos: the desired position for the new entry. Entries at or following this place will be moved. If pos is -1, the entry is appended.\nlabel: the text to be displayed on the entry, in UTF-8 encoding, or nil for a separator.\nflags: a combination of flags, some of which are mandatory.\nReturns the newly created entry, or nil if pos is out of bounds.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_InsertTrayEntryAt")
 (VM &vm, LResource * menu, iint pos, LString * label, iint flags) {
     (void)vm;
     auto ret_ = SDL_InsertTrayEntryAt((SDL_TrayMenu *)HP(menu), (int)pos, (label ? label->data() : nullptr), (SDL_TrayEntryFlags)flags);
@@ -6432,7 +6432,7 @@ BUILTIN(insert_tray_entry_at, "menu,pos,label,flags", "R:traymenu?IS?I", "R:tray
 }
 
 BUILTIN(is_audio_device_physical, "devid", "I", "B",
-    "SDL_IsAudioDevicePhysical(int devid) -> bool")
+    "Determine if an audio device is physical (instead of logical).\ndevid: the device ID to query.\nReturns true if devid is a physical device, false if it is logical.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_IsAudioDevicePhysical")
 (VM &vm, iint devid) {
     (void)vm;
     auto ret_ = SDL_IsAudioDevicePhysical((SDL_AudioDeviceID)devid);
@@ -6440,7 +6440,7 @@ BUILTIN(is_audio_device_physical, "devid", "I", "B",
 }
 
 BUILTIN(is_audio_device_playback, "devid", "I", "B",
-    "SDL_IsAudioDevicePlayback(int devid) -> bool")
+    "Determine if an audio device is a playback device (instead of recording).\ndevid: the device ID to query.\nReturns true if devid is a playback device, false if it is recording.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_IsAudioDevicePlayback")
 (VM &vm, iint devid) {
     (void)vm;
     auto ret_ = SDL_IsAudioDevicePlayback((SDL_AudioDeviceID)devid);
@@ -6448,7 +6448,7 @@ BUILTIN(is_audio_device_playback, "devid", "I", "B",
 }
 
 BUILTIN(is_gamepad, "instance_id", "I", "B",
-    "SDL_IsGamepad(int instance_id) -> bool")
+    "Check if the given joystick is supported by the gamepad interface.\ninstance_id: the joystick instance ID.\nReturns true if the given joystick is supported by the gamepad interface, false if it isn't or it's an invalid index.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_IsGamepad")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_IsGamepad((SDL_JoystickID)instance_id);
@@ -6456,7 +6456,7 @@ BUILTIN(is_gamepad, "instance_id", "I", "B",
 }
 
 BUILTIN(is_joystick_haptic, "joystick", "R:joystick?", "B",
-    "SDL_IsJoystickHaptic(resource<joystick>? joystick) -> bool")
+    "Query if a joystick has haptic features.\njoystick: the sdl.Joystick to test for haptic capabilities.\nReturns true if the joystick is haptic or false if it isn't.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_IsJoystickHaptic")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_IsJoystickHaptic((SDL_Joystick *)HP(joystick));
@@ -6464,7 +6464,7 @@ BUILTIN(is_joystick_haptic, "joystick", "R:joystick?", "B",
 }
 
 BUILTIN(is_joystick_virtual, "instance_id", "I", "B",
-    "SDL_IsJoystickVirtual(int instance_id) -> bool")
+    "Query whether or not a joystick is virtual.\ninstance_id: the joystick instance ID.\nReturns true if the joystick is virtual, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_IsJoystickVirtual")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_IsJoystickVirtual((SDL_JoystickID)instance_id);
@@ -6472,7 +6472,7 @@ BUILTIN(is_joystick_virtual, "instance_id", "I", "B",
 }
 
 BUILTIN(is_main_thread, "", "", "B",
-    "SDL_IsMainThread() -> bool")
+    "Return whether this is the main thread.\nReturns true if this thread is the main thread, or false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_IsMainThread")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_IsMainThread();
@@ -6480,7 +6480,7 @@ BUILTIN(is_main_thread, "", "", "B",
 }
 
 BUILTIN(is_mouse_haptic, "", "", "B",
-    "SDL_IsMouseHaptic() -> bool")
+    "Query whether or not the current mouse has haptic capabilities.\nReturns true if the mouse is haptic or false if it isn't.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_IsMouseHaptic")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_IsMouseHaptic();
@@ -6488,7 +6488,7 @@ BUILTIN(is_mouse_haptic, "", "", "B",
 }
 
 BUILTIN(is_tv, "", "", "B",
-    "SDL_IsTV() -> bool")
+    "Query if the current device is a TV.\nReturns true if the device is a TV, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_IsTV")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_IsTV();
@@ -6496,7 +6496,7 @@ BUILTIN(is_tv, "", "", "B",
 }
 
 BUILTIN(is_tablet, "", "", "B",
-    "SDL_IsTablet() -> bool")
+    "Query if the current device is a tablet.\nReturns true if the device is a tablet, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_IsTablet")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_IsTablet();
@@ -6504,7 +6504,7 @@ BUILTIN(is_tablet, "", "", "B",
 }
 
 BUILTIN(joystick_connected, "joystick", "R:joystick?", "B",
-    "SDL_JoystickConnected(resource<joystick>? joystick) -> bool")
+    "Get the status of a specified joystick.\njoystick: the joystick to query.\nReturns true if the joystick has been opened, false if it has not; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_JoystickConnected")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_JoystickConnected((SDL_Joystick *)HP(joystick));
@@ -6512,7 +6512,7 @@ BUILTIN(joystick_connected, "joystick", "R:joystick?", "B",
 }
 
 BUILTIN(joystick_events_enabled, "", "", "B",
-    "SDL_JoystickEventsEnabled() -> bool")
+    "Query the state of joystick event processing.\nReturns true if joystick events are being processed, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_JoystickEventsEnabled")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_JoystickEventsEnabled();
@@ -6520,7 +6520,7 @@ BUILTIN(joystick_events_enabled, "", "", "B",
 }
 
 BUILTIN(kill_process, "process,force", "R:process?B", "B",
-    "SDL_KillProcess(resource<process>? process, bool force) -> bool")
+    "Stop a process.\nprocess: The process to stop.\nforce: true to terminate the process immediately, false to try to stop the process gracefully. In general you should try to stop the process gracefully first as terminating a process may leave it with half-written data or in some other unstable state.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_KillProcess")
 (VM &vm, LResource * process, iint force) {
     (void)vm;
     auto ret_ = SDL_KillProcess((SDL_Process *)HP(process), (bool)force);
@@ -6528,7 +6528,7 @@ BUILTIN(kill_process, "process,force", "R:process?B", "B",
 }
 
 BUILTIN(load_bmp, "file", "S?", "R:surface?",
-    "SDL_LoadBMP(string? file) -> resource<surface>?")
+    "Load a BMP image from a file.\nfile: the BMP file to load.\nReturns a pointer to a new sdl.Surface structure or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LoadBMP")
 (VM &vm, LString * file) {
     (void)vm;
     auto ret_ = SDL_LoadBMP((file ? file->data() : nullptr));
@@ -6536,7 +6536,7 @@ BUILTIN(load_bmp, "file", "S?", "R:surface?",
 }
 
 BUILTIN(load_bmp_io, "src,closeio", "R:iostream?B", "R:surface?",
-    "SDL_LoadBMP_IO(resource<iostream>? src, bool closeio) -> resource<surface>?")
+    "Load a BMP image from a seekable SDL data stream.\nsrc: the data stream for the surface.\ncloseio: if true, calls sdl.close_io() on `src` before returning, even in the case of an error.\nReturns a pointer to a new sdl.Surface structure or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LoadBMP_IO")
 (VM &vm, LResource * src, iint closeio) {
     (void)vm;
     auto ret_ = SDL_LoadBMP_IO((SDL_IOStream *)HP(src), (bool)closeio);
@@ -6544,7 +6544,7 @@ BUILTIN(load_bmp_io, "src,closeio", "R:iostream?B", "R:surface?",
 }
 
 BUILTIN(load_png, "file", "S?", "R:surface?",
-    "SDL_LoadPNG(string? file) -> resource<surface>?")
+    "Load a PNG image from a file.\nfile: the PNG file to load.\nReturns a pointer to a new sdl.Surface structure or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LoadPNG")
 (VM &vm, LString * file) {
     (void)vm;
     auto ret_ = SDL_LoadPNG((file ? file->data() : nullptr));
@@ -6552,7 +6552,7 @@ BUILTIN(load_png, "file", "S?", "R:surface?",
 }
 
 BUILTIN(load_png_io, "src,closeio", "R:iostream?B", "R:surface?",
-    "SDL_LoadPNG_IO(resource<iostream>? src, bool closeio) -> resource<surface>?")
+    "Load a PNG image from a seekable SDL data stream.\nsrc: the data stream for the surface.\ncloseio: if true, calls sdl.close_io() on `src` before returning, even in the case of an error.\nReturns a pointer to a new sdl.Surface structure or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LoadPNG_IO")
 (VM &vm, LResource * src, iint closeio) {
     (void)vm;
     auto ret_ = SDL_LoadPNG_IO((SDL_IOStream *)HP(src), (bool)closeio);
@@ -6560,7 +6560,7 @@ BUILTIN(load_png_io, "src,closeio", "R:iostream?B", "R:surface?",
 }
 
 BUILTIN(load_surface, "file", "S?", "R:surface?",
-    "SDL_LoadSurface(string? file) -> resource<surface>?")
+    "Load a BMP or PNG image from a file.\nfile: the file to load.\nReturns a pointer to a new sdl.Surface structure or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LoadSurface")
 (VM &vm, LString * file) {
     (void)vm;
     auto ret_ = SDL_LoadSurface((file ? file->data() : nullptr));
@@ -6568,7 +6568,7 @@ BUILTIN(load_surface, "file", "S?", "R:surface?",
 }
 
 BUILTIN(load_surface_io, "src,closeio", "R:iostream?B", "R:surface?",
-    "SDL_LoadSurface_IO(resource<iostream>? src, bool closeio) -> resource<surface>?")
+    "Load a BMP or PNG image from a seekable SDL data stream.\nsrc: the data stream for the surface.\ncloseio: if true, calls sdl.close_io() on `src` before returning, even in the case of an error.\nReturns a pointer to a new sdl.Surface structure or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LoadSurface_IO")
 (VM &vm, LResource * src, iint closeio) {
     (void)vm;
     auto ret_ = SDL_LoadSurface_IO((SDL_IOStream *)HP(src), (bool)closeio);
@@ -6576,7 +6576,7 @@ BUILTIN(load_surface_io, "src,closeio", "R:iostream?B", "R:surface?",
 }
 
 BUILTIN(lock_audio_stream, "stream", "R:audiostream?", "B",
-    "SDL_LockAudioStream(resource<audiostream>? stream) -> bool")
+    "Lock an audio stream for serialized access.\nstream: the audio stream to lock.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LockAudioStream")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_LockAudioStream((SDL_AudioStream *)HP(stream));
@@ -6584,21 +6584,21 @@ BUILTIN(lock_audio_stream, "stream", "R:audiostream?", "B",
 }
 
 BUILTIN(lock_joysticks, "", "", "",
-    "SDL_LockJoysticks()")
+    "Locking for atomic access to the joystick API.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LockJoysticks")
 (VM &vm) {
     (void)vm;
     SDL_LockJoysticks();
 }
 
 BUILTIN(lock_mutex, "mutex", "R:mutex?", "",
-    "SDL_LockMutex(resource<mutex>? mutex)")
+    "Lock the mutex.\nmutex: the mutex to lock.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LockMutex")
 (VM &vm, LResource * mutex) {
     (void)vm;
     SDL_LockMutex((SDL_Mutex *)HP(mutex));
 }
 
 BUILTIN(lock_properties, "props", "I", "B",
-    "SDL_LockProperties(int props) -> bool")
+    "Lock a group of properties.\nprops: the properties to lock.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LockProperties")
 (VM &vm, iint props) {
     (void)vm;
     auto ret_ = SDL_LockProperties((SDL_PropertiesID)props);
@@ -6606,21 +6606,21 @@ BUILTIN(lock_properties, "props", "I", "B",
 }
 
 BUILTIN(lock_rw_lock_for_reading, "rwlock", "R:rwlock?", "",
-    "SDL_LockRWLockForReading(resource<rwlock>? rwlock)")
+    "Lock the read/write lock for _read only_ operations.\nrwlock: the read/write lock to lock.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LockRWLockForReading")
 (VM &vm, LResource * rwlock) {
     (void)vm;
     SDL_LockRWLockForReading((SDL_RWLock *)HP(rwlock));
 }
 
 BUILTIN(lock_rw_lock_for_writing, "rwlock", "R:rwlock?", "",
-    "SDL_LockRWLockForWriting(resource<rwlock>? rwlock)")
+    "Lock the read/write lock for _write_ operations.\nrwlock: the read/write lock to lock.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LockRWLockForWriting")
 (VM &vm, LResource * rwlock) {
     (void)vm;
     SDL_LockRWLockForWriting((SDL_RWLock *)HP(rwlock));
 }
 
 BUILTIN(lock_surface, "surface", "R:surface?", "B",
-    "SDL_LockSurface(resource<surface>? surface) -> bool")
+    "Set up a surface for directly accessing the pixels.\nsurface: the sdl.Surface structure to be locked.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LockSurface")
 (VM &vm, LResource * surface) {
     (void)vm;
     auto ret_ = SDL_LockSurface((SDL_Surface *)HP(surface));
@@ -6628,7 +6628,7 @@ BUILTIN(lock_surface, "surface", "R:surface?", "B",
 }
 
 BUILTIN(_lock_texture_to_surface, "texture,rect", "R:texture?A", "R:surface?B",
-    "SDL_LockTextureToSurface(resource<texture>? texture, sdl.Rect? rect) -> resource<surface>?, bool")
+    "Lock a portion of the texture for **write-only** pixel access, and expose it as a SDL surface.\ntexture: the texture to lock for access, which must be created with `sdl.TEXTUREACCESS_STREAMING`.\nrect: a pointer to the rectangle to lock for access. If the rect is nil, the entire texture will be locked.\nReturns, in order:\n  surface: an SDL surface of size **rect**. Don't assume any specific pixel content.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_LockTextureToSurface")
 (VM &vm, LResource * *ret0, LResource * texture, RefObj * rect) {
     (void)vm;
     Arena arena;
@@ -6642,7 +6642,7 @@ BUILTIN(_lock_texture_to_surface, "texture,rect", "R:texture?A", "R:surface?B",
 }
 
 BUILTIN(_map_rgb, "format,palette,r,g,b", "AR:palette?III", "I",
-    "SDL_MapRGB(sdl.PixelFormatDetails? format, resource<palette>? palette, int r, int g, int b) -> int")
+    "Map an RGB triple to an opaque pixel value for a given pixel format.\nformat: a pointer to sdl.PixelFormatDetails describing the pixel format.\npalette: an optional palette for indexed formats, may be nil.\nr: the red component of the pixel in the range 0-255.\ng: the green component of the pixel in the range 0-255.\nb: the blue component of the pixel in the range 0-255.\nReturns a pixel value.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_MapRGB")
 (VM &vm, RefObj * format, LResource * palette, iint r, iint g, iint b) {
     (void)vm;
     Arena arena;
@@ -6654,7 +6654,7 @@ BUILTIN(_map_rgb, "format,palette,r,g,b", "AR:palette?III", "I",
 }
 
 BUILTIN(_map_rgba, "format,palette,r,g,b,a", "AR:palette?IIII", "I",
-    "SDL_MapRGBA(sdl.PixelFormatDetails? format, resource<palette>? palette, int r, int g, int b, int a) -> int")
+    "Map an RGBA quadruple to a pixel value for a given pixel format.\nformat: a pointer to sdl.PixelFormatDetails describing the pixel format.\npalette: an optional palette for indexed formats, may be nil.\nr: the red component of the pixel in the range 0-255.\ng: the green component of the pixel in the range 0-255.\nb: the blue component of the pixel in the range 0-255.\na: the alpha component of the pixel in the range 0-255.\nReturns a pixel value.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_MapRGBA")
 (VM &vm, RefObj * format, LResource * palette, iint r, iint g, iint b, iint a) {
     (void)vm;
     Arena arena;
@@ -6666,7 +6666,7 @@ BUILTIN(_map_rgba, "format,palette,r,g,b,a", "AR:palette?IIII", "I",
 }
 
 BUILTIN(map_surface_rgb, "surface,r,g,b", "R:surface?III", "I",
-    "SDL_MapSurfaceRGB(resource<surface>? surface, int r, int g, int b) -> int")
+    "Map an RGB triple to an opaque pixel value for a surface.\nsurface: the surface to use for the pixel format and palette.\nr: the red component of the pixel in the range 0-255.\ng: the green component of the pixel in the range 0-255.\nb: the blue component of the pixel in the range 0-255.\nReturns a pixel value.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_MapSurfaceRGB")
 (VM &vm, LResource * surface, iint r, iint g, iint b) {
     (void)vm;
     auto ret_ = SDL_MapSurfaceRGB((SDL_Surface *)HP(surface), (Uint8)r, (Uint8)g, (Uint8)b);
@@ -6674,7 +6674,7 @@ BUILTIN(map_surface_rgb, "surface,r,g,b", "R:surface?III", "I",
 }
 
 BUILTIN(map_surface_rgba, "surface,r,g,b,a", "R:surface?IIII", "I",
-    "SDL_MapSurfaceRGBA(resource<surface>? surface, int r, int g, int b, int a) -> int")
+    "Map an RGBA quadruple to a pixel value for a surface.\nsurface: the surface to use for the pixel format and palette.\nr: the red component of the pixel in the range 0-255.\ng: the green component of the pixel in the range 0-255.\nb: the blue component of the pixel in the range 0-255.\na: the alpha component of the pixel in the range 0-255.\nReturns a pixel value.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_MapSurfaceRGBA")
 (VM &vm, LResource * surface, iint r, iint g, iint b, iint a) {
     (void)vm;
     auto ret_ = SDL_MapSurfaceRGBA((SDL_Surface *)HP(surface), (Uint8)r, (Uint8)g, (Uint8)b, (Uint8)a);
@@ -6682,7 +6682,7 @@ BUILTIN(map_surface_rgba, "surface,r,g,b,a", "R:surface?IIII", "I",
 }
 
 BUILTIN(maximize_window, "window", "R:window?", "B",
-    "SDL_MaximizeWindow(resource<window>? window) -> bool")
+    "Request that the window be made as large as possible.\nwindow: the window to maximize.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_MaximizeWindow")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_MaximizeWindow((SDL_Window *)HP(window));
@@ -6690,7 +6690,7 @@ BUILTIN(maximize_window, "window", "R:window?", "B",
 }
 
 BUILTIN(minimize_window, "window", "R:window?", "B",
-    "SDL_MinimizeWindow(resource<window>? window) -> bool")
+    "Request that the window be minimized to an iconic representation.\nwindow: the window to minimize.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_MinimizeWindow")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_MinimizeWindow((SDL_Window *)HP(window));
@@ -6698,49 +6698,49 @@ BUILTIN(minimize_window, "window", "R:window?", "B",
 }
 
 BUILTIN(on_application_did_enter_background, "", "", "",
-    "SDL_OnApplicationDidEnterBackground()")
+    "Let iOS apps with external event handling report onApplicationDidEnterBackground.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OnApplicationDidEnterBackground")
 (VM &vm) {
     (void)vm;
     SDL_OnApplicationDidEnterBackground();
 }
 
 BUILTIN(on_application_did_enter_foreground, "", "", "",
-    "SDL_OnApplicationDidEnterForeground()")
+    "Let iOS apps with external event handling report onApplicationDidBecomeActive.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OnApplicationDidEnterForeground")
 (VM &vm) {
     (void)vm;
     SDL_OnApplicationDidEnterForeground();
 }
 
 BUILTIN(on_application_did_receive_memory_warning, "", "", "",
-    "SDL_OnApplicationDidReceiveMemoryWarning()")
+    "Let iOS apps with external event handling report onApplicationDidReceiveMemoryWarning.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OnApplicationDidReceiveMemoryWarning")
 (VM &vm) {
     (void)vm;
     SDL_OnApplicationDidReceiveMemoryWarning();
 }
 
 BUILTIN(on_application_will_enter_background, "", "", "",
-    "SDL_OnApplicationWillEnterBackground()")
+    "Let iOS apps with external event handling report onApplicationWillResignActive.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OnApplicationWillEnterBackground")
 (VM &vm) {
     (void)vm;
     SDL_OnApplicationWillEnterBackground();
 }
 
 BUILTIN(on_application_will_enter_foreground, "", "", "",
-    "SDL_OnApplicationWillEnterForeground()")
+    "Let iOS apps with external event handling report onApplicationWillEnterForeground.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OnApplicationWillEnterForeground")
 (VM &vm) {
     (void)vm;
     SDL_OnApplicationWillEnterForeground();
 }
 
 BUILTIN(on_application_will_terminate, "", "", "",
-    "SDL_OnApplicationWillTerminate()")
+    "Let iOS apps with external event handling report onApplicationWillTerminate.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OnApplicationWillTerminate")
 (VM &vm) {
     (void)vm;
     SDL_OnApplicationWillTerminate();
 }
 
 BUILTIN(_open_audio_device, "devid,spec", "IA", "I",
-    "SDL_OpenAudioDevice(int devid, sdl.AudioSpec? spec) -> int")
+    "Open a specific audio device.\ndevid: the device instance id to open, or sdl.AUDIO_DEVICE_DEFAULT_PLAYBACK or sdl.AUDIO_DEVICE_DEFAULT_RECORDING for the most reasonable default device.\nspec: the requested device configuration. Can be nil to use reasonable defaults.\nReturns the device ID on success or 0 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenAudioDevice")
 (VM &vm, iint devid, RefObj * spec) {
     (void)vm;
     Arena arena;
@@ -6752,7 +6752,7 @@ BUILTIN(_open_audio_device, "devid,spec", "IA", "I",
 }
 
 BUILTIN(_open_camera, "instance_id,spec", "IA", "R:camera?",
-    "SDL_OpenCamera(int instance_id, sdl.CameraSpec? spec) -> resource<camera>?")
+    "Open a video recording device (a \"camera\").\ninstance_id: the camera device instance ID.\nspec: the desired format for data the device will provide. Can be nil.\nReturns an sdl.Camera object or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenCamera")
 (VM &vm, iint instance_id, RefObj * spec) {
     (void)vm;
     Arena arena;
@@ -6764,7 +6764,7 @@ BUILTIN(_open_camera, "instance_id,spec", "IA", "R:camera?",
 }
 
 BUILTIN(open_file_storage, "path", "S?", "R:storage?",
-    "SDL_OpenFileStorage(string? path) -> resource<storage>?")
+    "Opens up a container for local filesystem storage.\npath: the base path prepended to all storage paths, or nil for no base path.\nReturns a filesystem storage container on success or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenFileStorage")
 (VM &vm, LString * path) {
     (void)vm;
     auto ret_ = SDL_OpenFileStorage((path ? path->data() : nullptr));
@@ -6772,7 +6772,7 @@ BUILTIN(open_file_storage, "path", "S?", "R:storage?",
 }
 
 BUILTIN(open_gamepad, "instance_id", "I", "R:gamepad?",
-    "SDL_OpenGamepad(int instance_id) -> resource<gamepad>?")
+    "Open a gamepad for use.\ninstance_id: the joystick instance ID.\nReturns a gamepad identifier or nil if an error occurred; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenGamepad")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_OpenGamepad((SDL_JoystickID)instance_id);
@@ -6780,7 +6780,7 @@ BUILTIN(open_gamepad, "instance_id", "I", "R:gamepad?",
 }
 
 BUILTIN(open_haptic, "instance_id", "I", "R:haptic?",
-    "SDL_OpenHaptic(int instance_id) -> resource<haptic>?")
+    "Open a haptic device for use.\ninstance_id: the haptic device instance ID.\nReturns the device identifier or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenHaptic")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_OpenHaptic((SDL_HapticID)instance_id);
@@ -6788,7 +6788,7 @@ BUILTIN(open_haptic, "instance_id", "I", "R:haptic?",
 }
 
 BUILTIN(open_haptic_from_joystick, "joystick", "R:joystick?", "R:haptic?",
-    "SDL_OpenHapticFromJoystick(resource<joystick>? joystick) -> resource<haptic>?")
+    "Open a haptic device for use from a joystick device.\njoystick: the sdl.Joystick to create a haptic device from.\nReturns a valid haptic device identifier on success or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenHapticFromJoystick")
 (VM &vm, LResource * joystick) {
     (void)vm;
     auto ret_ = SDL_OpenHapticFromJoystick((SDL_Joystick *)HP(joystick));
@@ -6796,7 +6796,7 @@ BUILTIN(open_haptic_from_joystick, "joystick", "R:joystick?", "R:haptic?",
 }
 
 BUILTIN(open_haptic_from_mouse, "", "", "R:haptic?",
-    "SDL_OpenHapticFromMouse() -> resource<haptic>?")
+    "Try to open a haptic device from the current mouse.\nReturns the haptic device identifier or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenHapticFromMouse")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_OpenHapticFromMouse();
@@ -6804,7 +6804,7 @@ BUILTIN(open_haptic_from_mouse, "", "", "R:haptic?",
 }
 
 BUILTIN(open_joystick, "instance_id", "I", "R:joystick?",
-    "SDL_OpenJoystick(int instance_id) -> resource<joystick>?")
+    "Open a joystick for use.\ninstance_id: the joystick instance ID.\nReturns a joystick identifier or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenJoystick")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_OpenJoystick((SDL_JoystickID)instance_id);
@@ -6812,7 +6812,7 @@ BUILTIN(open_joystick, "instance_id", "I", "R:joystick?",
 }
 
 BUILTIN(open_sensor, "instance_id", "I", "R:sensor?",
-    "SDL_OpenSensor(int instance_id) -> resource<sensor>?")
+    "Open a sensor for use.\ninstance_id: the sensor instance ID.\nReturns an sdl.Sensor object or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenSensor")
 (VM &vm, iint instance_id) {
     (void)vm;
     auto ret_ = SDL_OpenSensor((SDL_SensorID)instance_id);
@@ -6820,7 +6820,7 @@ BUILTIN(open_sensor, "instance_id", "I", "R:sensor?",
 }
 
 BUILTIN(open_title_storage, "override,props", "S?I", "R:storage?",
-    "SDL_OpenTitleStorage(string? override, int props) -> resource<storage>?")
+    "Opens up a read-only container for the application's filesystem.\noverride: a path to override the backend's default title root.\nprops: a property list that may contain backend-specific information.\nReturns a title storage container on success or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenTitleStorage")
 (VM &vm, LString * override, iint props) {
     (void)vm;
     auto ret_ = SDL_OpenTitleStorage((override ? override->data() : nullptr), (SDL_PropertiesID)props);
@@ -6828,7 +6828,7 @@ BUILTIN(open_title_storage, "override,props", "S?I", "R:storage?",
 }
 
 BUILTIN(open_url, "url", "S?", "B",
-    "SDL_OpenURL(string? url) -> bool")
+    "Open a URL/URI in the browser or other appropriate external application.\nurl: a valid URL/URI to open. Use `file:///full/path/to/file` for local files, if supported.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenURL")
 (VM &vm, LString * url) {
     (void)vm;
     auto ret_ = SDL_OpenURL((url ? url->data() : nullptr));
@@ -6836,7 +6836,7 @@ BUILTIN(open_url, "url", "S?", "B",
 }
 
 BUILTIN(open_user_storage, "org,app,props", "S?S?I", "R:storage?",
-    "SDL_OpenUserStorage(string? org, string? app, int props) -> resource<storage>?")
+    "Opens up a container for a user's unique read/write filesystem.\norg: the name of your organization.\napp: the name of your application.\nprops: a property list that may contain backend-specific information.\nReturns a user storage container on success or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_OpenUserStorage")
 (VM &vm, LString * org, LString * app, iint props) {
     (void)vm;
     auto ret_ = SDL_OpenUserStorage((org ? org->data() : nullptr), (app ? app->data() : nullptr), (SDL_PropertiesID)props);
@@ -6844,7 +6844,7 @@ BUILTIN(open_user_storage, "org,app,props", "S?S?I", "R:storage?",
 }
 
 BUILTIN(pause_audio_device, "devid", "I", "B",
-    "SDL_PauseAudioDevice(int devid) -> bool")
+    "Use this function to pause audio playback on a specified device.\ndevid: a device opened by sdl.open_audio_device().\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_PauseAudioDevice")
 (VM &vm, iint devid) {
     (void)vm;
     auto ret_ = SDL_PauseAudioDevice((SDL_AudioDeviceID)devid);
@@ -6852,7 +6852,7 @@ BUILTIN(pause_audio_device, "devid", "I", "B",
 }
 
 BUILTIN(pause_audio_stream_device, "stream", "R:audiostream?", "B",
-    "SDL_PauseAudioStreamDevice(resource<audiostream>? stream) -> bool")
+    "Use this function to pause audio playback on the audio device associated with an audio stream.\nstream: the audio stream associated with the audio device to pause.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_PauseAudioStreamDevice")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_PauseAudioStreamDevice((SDL_AudioStream *)HP(stream));
@@ -6860,7 +6860,7 @@ BUILTIN(pause_audio_stream_device, "stream", "R:audiostream?", "B",
 }
 
 BUILTIN(pause_haptic, "haptic", "R:haptic?", "B",
-    "SDL_PauseHaptic(resource<haptic>? haptic) -> bool")
+    "Pause a haptic device.\nhaptic: the sdl.Haptic device to pause.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_PauseHaptic")
 (VM &vm, LResource * haptic) {
     (void)vm;
     auto ret_ = SDL_PauseHaptic((SDL_Haptic *)HP(haptic));
@@ -6868,7 +6868,7 @@ BUILTIN(pause_haptic, "haptic", "R:haptic?", "B",
 }
 
 BUILTIN(play_haptic_rumble, "haptic,strength,length", "R:haptic?FI", "B",
-    "SDL_PlayHapticRumble(resource<haptic>? haptic, float strength, int length) -> bool")
+    "Run a simple rumble effect on a haptic device.\nhaptic: the haptic device to play the rumble effect on.\nstrength: strength of the rumble to play as a 0-1 float value.\nlength: length of the rumble to play in milliseconds.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_PlayHapticRumble")
 (VM &vm, LResource * haptic, double strength, iint length) {
     (void)vm;
     auto ret_ = SDL_PlayHapticRumble((SDL_Haptic *)HP(haptic), (float)strength, (Uint32)length);
@@ -6876,14 +6876,14 @@ BUILTIN(play_haptic_rumble, "haptic,strength,length", "R:haptic?FI", "B",
 }
 
 BUILTIN(pop_gpu_debug_group, "command_buffer", "R:gpucommandbuffer?", "",
-    "SDL_PopGPUDebugGroup(resource<gpucommandbuffer>? command_buffer)")
+    "Ends the most-recently pushed debug group.\ncommand_buffer: a command buffer.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_PopGPUDebugGroup")
 (VM &vm, LResource * command_buffer) {
     (void)vm;
     SDL_PopGPUDebugGroup((SDL_GPUCommandBuffer *)HP(command_buffer));
 }
 
 BUILTIN(premultiply_surface_alpha, "surface,linear", "R:surface?B", "B",
-    "SDL_PremultiplySurfaceAlpha(resource<surface>? surface, bool linear) -> bool")
+    "Premultiply the alpha in a surface.\nsurface: the surface to modify.\nlinear: true to convert from sRGB to linear space for the alpha multiplication, false to do multiplication in sRGB space.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_PremultiplySurfaceAlpha")
 (VM &vm, LResource * surface, iint linear) {
     (void)vm;
     auto ret_ = SDL_PremultiplySurfaceAlpha((SDL_Surface *)HP(surface), (bool)linear);
@@ -6891,42 +6891,42 @@ BUILTIN(premultiply_surface_alpha, "surface,linear", "R:surface?B", "B",
 }
 
 BUILTIN(pump_events, "", "", "",
-    "SDL_PumpEvents()")
+    "Pump the event loop, gathering events from the input devices.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_PumpEvents")
 (VM &vm) {
     (void)vm;
     SDL_PumpEvents();
 }
 
 BUILTIN(push_gpu_compute_uniform_data, "command_buffer,slot_index,data", "R:gpucommandbuffer?IS", "",
-    "SDL_PushGPUComputeUniformData(resource<gpucommandbuffer>? command_buffer, int slot_index, string data)")
+    "Pushes data to a uniform slot on the command buffer.\ncommand_buffer: a command buffer.\nslot_index: the uniform slot to push data to.\ndata: client data to write.\nReturns length: the length of the data to write.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_PushGPUComputeUniformData")
 (VM &vm, LResource * command_buffer, iint slot_index, LString * data) {
     (void)vm;
     SDL_PushGPUComputeUniformData((SDL_GPUCommandBuffer *)HP(command_buffer), (Uint32)slot_index, (const void *)data->data(), (Uint32)data->len);
 }
 
 BUILTIN(push_gpu_debug_group, "command_buffer,name", "R:gpucommandbuffer?S?", "",
-    "SDL_PushGPUDebugGroup(resource<gpucommandbuffer>? command_buffer, string? name)")
+    "Begins a debug group with an arbitrary name.\ncommand_buffer: a command buffer.\nname: a UTF-8 string constant that names the group.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_PushGPUDebugGroup")
 (VM &vm, LResource * command_buffer, LString * name) {
     (void)vm;
     SDL_PushGPUDebugGroup((SDL_GPUCommandBuffer *)HP(command_buffer), (name ? name->data() : nullptr));
 }
 
 BUILTIN(push_gpu_fragment_uniform_data, "command_buffer,slot_index,data", "R:gpucommandbuffer?IS", "",
-    "SDL_PushGPUFragmentUniformData(resource<gpucommandbuffer>? command_buffer, int slot_index, string data)")
+    "Pushes data to a fragment uniform slot on the command buffer.\ncommand_buffer: a command buffer.\nslot_index: the fragment uniform slot to push data to.\ndata: client data to write.\nReturns length: the length of the data to write.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_PushGPUFragmentUniformData")
 (VM &vm, LResource * command_buffer, iint slot_index, LString * data) {
     (void)vm;
     SDL_PushGPUFragmentUniformData((SDL_GPUCommandBuffer *)HP(command_buffer), (Uint32)slot_index, (const void *)data->data(), (Uint32)data->len);
 }
 
 BUILTIN(push_gpu_vertex_uniform_data, "command_buffer,slot_index,data", "R:gpucommandbuffer?IS", "",
-    "SDL_PushGPUVertexUniformData(resource<gpucommandbuffer>? command_buffer, int slot_index, string data)")
+    "Pushes data to a vertex uniform slot on the command buffer.\ncommand_buffer: a command buffer.\nslot_index: the vertex uniform slot to push data to.\ndata: client data to write.\nReturns length: the length of the data to write.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_PushGPUVertexUniformData")
 (VM &vm, LResource * command_buffer, iint slot_index, LString * data) {
     (void)vm;
     SDL_PushGPUVertexUniformData((SDL_GPUCommandBuffer *)HP(command_buffer), (Uint32)slot_index, (const void *)data->data(), (Uint32)data->len);
 }
 
 BUILTIN(put_audio_stream_data, "stream,buf", "R:audiostream?S", "B",
-    "SDL_PutAudioStreamData(resource<audiostream>? stream, string buf) -> bool")
+    "Add data to the stream.\nstream: the stream the audio data is being added to.\nbuf: a pointer to the audio data to add.\nReturns, in order:\n  len: the number of bytes to write to the stream.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_PutAudioStreamData")
 (VM &vm, LResource * stream, LString * buf) {
     (void)vm;
     auto ret_ = SDL_PutAudioStreamData((SDL_AudioStream *)HP(stream), (const void *)buf->data(), (int)buf->len);
@@ -6934,7 +6934,7 @@ BUILTIN(put_audio_stream_data, "stream,buf", "R:audiostream?S", "B",
 }
 
 BUILTIN(query_gpu_fence, "device,fence", "R:gpudevice?R:gpufence?", "B",
-    "SDL_QueryGPUFence(resource<gpudevice>? device, resource<gpufence>? fence) -> bool")
+    "Checks the status of a fence.\ndevice: a GPU context.\nfence: a fence.\nReturns true if the fence is signaled, false if it is not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_QueryGPUFence")
 (VM &vm, LResource * device, LResource * fence) {
     (void)vm;
     auto ret_ = SDL_QueryGPUFence((SDL_GPUDevice *)HP(device), (SDL_GPUFence *)HP(fence));
@@ -6942,21 +6942,21 @@ BUILTIN(query_gpu_fence, "device,fence", "R:gpudevice?R:gpufence?", "B",
 }
 
 BUILTIN(quit, "", "", "",
-    "SDL_Quit()")
+    "Clean up all initialized subsystems.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_Quit")
 (VM &vm) {
     (void)vm;
     SDL_Quit();
 }
 
 BUILTIN(quit_sub_system, "flags", "I", "",
-    "SDL_QuitSubSystem(int flags)")
+    "Shut down specific SDL subsystems.\nflags: any of the flags used by sdl.init(); see sdl.init for details.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_QuitSubSystem")
 (VM &vm, iint flags) {
     (void)vm;
     SDL_QuitSubSystem((SDL_InitFlags)flags);
 }
 
 BUILTIN(raise_window, "window", "R:window?", "B",
-    "SDL_RaiseWindow(resource<window>? window) -> bool")
+    "Request that a window be raised above other windows and gain the input focus.\nwindow: the window to raise.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RaiseWindow")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_RaiseWindow((SDL_Window *)HP(window));
@@ -6964,7 +6964,7 @@ BUILTIN(raise_window, "window", "R:window?", "B",
 }
 
 BUILTIN(read_s16_be, "src", "R:iostream?", "IB",
-    "SDL_ReadS16BE(resource<iostream>? src) -> int, bool")
+    "Use this function to read 16 bits of big-endian data from an sdl.IOStream and return in native format.\nsrc: the stream from which to read data.\nReturns, in order:\n  value: data read.\n  ok: true on successful read or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadS16BE")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     short value_o = (short)0;
@@ -6974,7 +6974,7 @@ BUILTIN(read_s16_be, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_s16_le, "src", "R:iostream?", "IB",
-    "SDL_ReadS16LE(resource<iostream>? src) -> int, bool")
+    "Use this function to read 16 bits of little-endian data from an sdl.IOStream and return in native format.\nsrc: the stream from which to read data.\nReturns, in order:\n  value: data read.\n  ok: true on successful read or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadS16LE")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     short value_o = (short)0;
@@ -6984,7 +6984,7 @@ BUILTIN(read_s16_le, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_s32_be, "src", "R:iostream?", "IB",
-    "SDL_ReadS32BE(resource<iostream>? src) -> int, bool")
+    "Use this function to read 32 bits of big-endian data from an sdl.IOStream and return in native format.\nsrc: the stream from which to read data.\nReturns, in order:\n  value: data read.\n  ok: true on successful read or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadS32BE")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     int value_o = (int)0;
@@ -6994,7 +6994,7 @@ BUILTIN(read_s32_be, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_s32_le, "src", "R:iostream?", "IB",
-    "SDL_ReadS32LE(resource<iostream>? src) -> int, bool")
+    "Use this function to read 32 bits of little-endian data from an sdl.IOStream and return in native format.\nsrc: the stream from which to read data.\nReturns, in order:\n  value: data read.\n  ok: true on successful read or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadS32LE")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     int value_o = (int)0;
@@ -7004,7 +7004,7 @@ BUILTIN(read_s32_le, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_s64_be, "src", "R:iostream?", "IB",
-    "SDL_ReadS64BE(resource<iostream>? src) -> int, bool")
+    "Use this function to read 64 bits of big-endian data from an sdl.IOStream and return in native format.\nsrc: the stream from which to read data.\nReturns, in order:\n  value: data read.\n  ok: true on successful read or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadS64BE")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     long long value_o = (long long)0;
@@ -7014,7 +7014,7 @@ BUILTIN(read_s64_be, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_s64_le, "src", "R:iostream?", "IB",
-    "SDL_ReadS64LE(resource<iostream>? src) -> int, bool")
+    "Use this function to read 64 bits of little-endian data from an sdl.IOStream and return in native format.\nsrc: the stream from which to read data.\nReturns, in order:\n  value: data read.\n  ok: true on successful read or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadS64LE")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     long long value_o = (long long)0;
@@ -7024,7 +7024,7 @@ BUILTIN(read_s64_le, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_s8, "src", "R:iostream?", "IB",
-    "SDL_ReadS8(resource<iostream>? src) -> int, bool")
+    "Use this function to read a signed byte from an sdl.IOStream.\nsrc: the sdl.IOStream to read from.\nReturns, in order:\n  value: data read.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadS8")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     signed char value_o = (signed char)0;
@@ -7034,7 +7034,7 @@ BUILTIN(read_s8, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_surface_pixel, "surface,x,y", "R:surface?II", "IIIIB",
-    "SDL_ReadSurfacePixel(resource<surface>? surface, int x, int y) -> int, int, int, int, bool")
+    "Retrieves a single pixel from a surface.\nsurface: the surface to read.\nx: the horizontal coordinate, 0 <= x < width.\ny: the vertical coordinate, 0 <= y < height.\nReturns, in order:\n  r: red channel, 0-255.\n  g: green channel, 0-255.\n  b: blue channel, 0-255.\n  a: alpha channel, 0-255.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadSurfacePixel")
 (VM &vm, iint *ret0, iint *ret1, iint *ret2, iint *ret3, LResource * surface, iint x, iint y) {
     (void)vm;
     unsigned char r_o = (unsigned char)0;
@@ -7050,7 +7050,7 @@ BUILTIN(read_surface_pixel, "surface,x,y", "R:surface?II", "IIIIB",
 }
 
 BUILTIN(read_surface_pixel_float, "surface,x,y", "R:surface?II", "FFFFB",
-    "SDL_ReadSurfacePixelFloat(resource<surface>? surface, int x, int y) -> float, float, float, float, bool")
+    "Retrieves a single pixel from a surface.\nsurface: the surface to read.\nx: the horizontal coordinate, 0 <= x < width.\ny: the vertical coordinate, 0 <= y < height.\nReturns, in order:\n  r: red channel, normally in the range 0-1.\n  g: green channel, normally in the range 0-1.\n  b: blue channel, normally in the range 0-1.\n  a: alpha channel, normally in the range 0-1.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadSurfacePixelFloat")
 (VM &vm, double *ret0, double *ret1, double *ret2, double *ret3, LResource * surface, iint x, iint y) {
     (void)vm;
     float r_o = (float)0;
@@ -7066,7 +7066,7 @@ BUILTIN(read_surface_pixel_float, "surface,x,y", "R:surface?II", "FFFFB",
 }
 
 BUILTIN(read_u16_be, "src", "R:iostream?", "IB",
-    "SDL_ReadU16BE(resource<iostream>? src) -> int, bool")
+    "Use this function to read 16 bits of big-endian data from an sdl.IOStream and return in native format.\nsrc: the stream from which to read data.\nReturns, in order:\n  value: data read.\n  ok: true on successful read or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadU16BE")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     unsigned short value_o = (unsigned short)0;
@@ -7076,7 +7076,7 @@ BUILTIN(read_u16_be, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_u16_le, "src", "R:iostream?", "IB",
-    "SDL_ReadU16LE(resource<iostream>? src) -> int, bool")
+    "Use this function to read 16 bits of little-endian data from an sdl.IOStream and return in native format.\nsrc: the stream from which to read data.\nReturns, in order:\n  value: data read.\n  ok: true on successful read or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadU16LE")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     unsigned short value_o = (unsigned short)0;
@@ -7086,7 +7086,7 @@ BUILTIN(read_u16_le, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_u32_be, "src", "R:iostream?", "IB",
-    "SDL_ReadU32BE(resource<iostream>? src) -> int, bool")
+    "Use this function to read 32 bits of big-endian data from an sdl.IOStream and return in native format.\nsrc: the stream from which to read data.\nReturns, in order:\n  value: data read.\n  ok: true on successful read or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadU32BE")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     unsigned int value_o = (unsigned int)0;
@@ -7096,7 +7096,7 @@ BUILTIN(read_u32_be, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_u32_le, "src", "R:iostream?", "IB",
-    "SDL_ReadU32LE(resource<iostream>? src) -> int, bool")
+    "Use this function to read 32 bits of little-endian data from an sdl.IOStream and return in native format.\nsrc: the stream from which to read data.\nReturns, in order:\n  value: data read.\n  ok: true on successful read or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadU32LE")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     unsigned int value_o = (unsigned int)0;
@@ -7106,7 +7106,7 @@ BUILTIN(read_u32_le, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_u64_be, "src", "R:iostream?", "IB",
-    "SDL_ReadU64BE(resource<iostream>? src) -> int, bool")
+    "Use this function to read 64 bits of big-endian data from an sdl.IOStream and return in native format.\nsrc: the stream from which to read data.\nReturns, in order:\n  value: data read.\n  ok: true on successful read or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadU64BE")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     unsigned long long value_o = (unsigned long long)0;
@@ -7116,7 +7116,7 @@ BUILTIN(read_u64_be, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_u64_le, "src", "R:iostream?", "IB",
-    "SDL_ReadU64LE(resource<iostream>? src) -> int, bool")
+    "Use this function to read 64 bits of little-endian data from an sdl.IOStream and return in native format.\nsrc: the stream from which to read data.\nReturns, in order:\n  value: data read.\n  ok: true on successful read or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadU64LE")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     unsigned long long value_o = (unsigned long long)0;
@@ -7126,7 +7126,7 @@ BUILTIN(read_u64_le, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(read_u8, "src", "R:iostream?", "IB",
-    "SDL_ReadU8(resource<iostream>? src) -> int, bool")
+    "Use this function to read a byte from an sdl.IOStream.\nsrc: the sdl.IOStream to read from.\nReturns, in order:\n  value: data read.\n  ok: true on success or false on failure or EOF; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReadU8")
 (VM &vm, iint *ret0, LResource * src) {
     (void)vm;
     unsigned char value_o = (unsigned char)0;
@@ -7136,7 +7136,7 @@ BUILTIN(read_u8, "src", "R:iostream?", "IB",
 }
 
 BUILTIN(register_events, "numevents", "I", "I",
-    "SDL_RegisterEvents(int numevents) -> int")
+    "Allocate a set of user-defined events, and return the beginning event number for that set of events.\nnumevents: the number of events to be allocated.\nReturns the beginning event number, or 0 if numevents is invalid or if there are not enough user-defined events left.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RegisterEvents")
 (VM &vm, iint numevents) {
     (void)vm;
     auto ret_ = SDL_RegisterEvents((int)numevents);
@@ -7144,14 +7144,14 @@ BUILTIN(register_events, "numevents", "I", "I",
 }
 
 BUILTIN(release_camera_frame, "camera,frame", "R:camera?R:surface?", "",
-    "SDL_ReleaseCameraFrame(resource<camera>? camera, resource<surface>? frame)")
+    "Release a frame of video acquired from a camera.\ncamera: opened camera device.\nframe: the video frame surface to release.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReleaseCameraFrame")
 (VM &vm, LResource * camera, LResource * frame) {
     (void)vm;
     SDL_ReleaseCameraFrame((SDL_Camera *)HP(camera), (SDL_Surface *)HP(frame));
 }
 
 BUILTIN(release_gpu_buffer, "device,buffer", "R:gpudevice?R:gpubuffer?", "",
-    "SDL_ReleaseGPUBuffer(resource<gpudevice>? device, resource<gpubuffer>? buffer)")
+    "Frees the given buffer as soon as it is safe to do so.\ndevice: a GPU context.\nbuffer: a buffer to be destroyed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReleaseGPUBuffer")
 (VM &vm, LResource * device, LResource * buffer) {
     (void)vm;
     SDL_ReleaseGPUBuffer((SDL_GPUDevice *)HP(device), (SDL_GPUBuffer *)HP(buffer));
@@ -7159,7 +7159,7 @@ BUILTIN(release_gpu_buffer, "device,buffer", "R:gpudevice?R:gpubuffer?", "",
 }
 
 BUILTIN(release_gpu_compute_pipeline, "device,compute_pipeline", "R:gpudevice?R:gpucomputepipeline?", "",
-    "SDL_ReleaseGPUComputePipeline(resource<gpudevice>? device, resource<gpucomputepipeline>? compute_pipeline)")
+    "Frees the given compute pipeline as soon as it is safe to do so.\ndevice: a GPU context.\ncompute_pipeline: a compute pipeline to be destroyed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReleaseGPUComputePipeline")
 (VM &vm, LResource * device, LResource * compute_pipeline) {
     (void)vm;
     SDL_ReleaseGPUComputePipeline((SDL_GPUDevice *)HP(device), (SDL_GPUComputePipeline *)HP(compute_pipeline));
@@ -7167,7 +7167,7 @@ BUILTIN(release_gpu_compute_pipeline, "device,compute_pipeline", "R:gpudevice?R:
 }
 
 BUILTIN(release_gpu_fence, "device,fence", "R:gpudevice?R:gpufence?", "",
-    "SDL_ReleaseGPUFence(resource<gpudevice>? device, resource<gpufence>? fence)")
+    "Releases a fence obtained from sdl.submit_gpu_command_buffer_and_acquire_fence.\ndevice: a GPU context.\nfence: a fence.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReleaseGPUFence")
 (VM &vm, LResource * device, LResource * fence) {
     (void)vm;
     SDL_ReleaseGPUFence((SDL_GPUDevice *)HP(device), (SDL_GPUFence *)HP(fence));
@@ -7175,7 +7175,7 @@ BUILTIN(release_gpu_fence, "device,fence", "R:gpudevice?R:gpufence?", "",
 }
 
 BUILTIN(release_gpu_graphics_pipeline, "device,graphics_pipeline", "R:gpudevice?R:gpugraphicspipeline?", "",
-    "SDL_ReleaseGPUGraphicsPipeline(resource<gpudevice>? device, resource<gpugraphicspipeline>? graphics_pipeline)")
+    "Frees the given graphics pipeline as soon as it is safe to do so.\ndevice: a GPU context.\ngraphics_pipeline: a graphics pipeline to be destroyed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReleaseGPUGraphicsPipeline")
 (VM &vm, LResource * device, LResource * graphics_pipeline) {
     (void)vm;
     SDL_ReleaseGPUGraphicsPipeline((SDL_GPUDevice *)HP(device), (SDL_GPUGraphicsPipeline *)HP(graphics_pipeline));
@@ -7183,7 +7183,7 @@ BUILTIN(release_gpu_graphics_pipeline, "device,graphics_pipeline", "R:gpudevice?
 }
 
 BUILTIN(release_gpu_sampler, "device,sampler", "R:gpudevice?R:gpusampler?", "",
-    "SDL_ReleaseGPUSampler(resource<gpudevice>? device, resource<gpusampler>? sampler)")
+    "Frees the given sampler as soon as it is safe to do so.\ndevice: a GPU context.\nsampler: a sampler to be destroyed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReleaseGPUSampler")
 (VM &vm, LResource * device, LResource * sampler) {
     (void)vm;
     SDL_ReleaseGPUSampler((SDL_GPUDevice *)HP(device), (SDL_GPUSampler *)HP(sampler));
@@ -7191,7 +7191,7 @@ BUILTIN(release_gpu_sampler, "device,sampler", "R:gpudevice?R:gpusampler?", "",
 }
 
 BUILTIN(release_gpu_shader, "device,shader", "R:gpudevice?R:gpushader?", "",
-    "SDL_ReleaseGPUShader(resource<gpudevice>? device, resource<gpushader>? shader)")
+    "Frees the given shader as soon as it is safe to do so.\ndevice: a GPU context.\nshader: a shader to be destroyed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReleaseGPUShader")
 (VM &vm, LResource * device, LResource * shader) {
     (void)vm;
     SDL_ReleaseGPUShader((SDL_GPUDevice *)HP(device), (SDL_GPUShader *)HP(shader));
@@ -7199,7 +7199,7 @@ BUILTIN(release_gpu_shader, "device,shader", "R:gpudevice?R:gpushader?", "",
 }
 
 BUILTIN(release_gpu_texture, "device,texture", "R:gpudevice?R:gputexture?", "",
-    "SDL_ReleaseGPUTexture(resource<gpudevice>? device, resource<gputexture>? texture)")
+    "Frees the given texture as soon as it is safe to do so.\ndevice: a GPU context.\ntexture: a texture to be destroyed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReleaseGPUTexture")
 (VM &vm, LResource * device, LResource * texture) {
     (void)vm;
     SDL_ReleaseGPUTexture((SDL_GPUDevice *)HP(device), (SDL_GPUTexture *)HP(texture));
@@ -7207,7 +7207,7 @@ BUILTIN(release_gpu_texture, "device,texture", "R:gpudevice?R:gputexture?", "",
 }
 
 BUILTIN(release_gpu_transfer_buffer, "device,transfer_buffer", "R:gpudevice?R:gputransferbuffer?", "",
-    "SDL_ReleaseGPUTransferBuffer(resource<gpudevice>? device, resource<gputransferbuffer>? transfer_buffer)")
+    "Frees the given transfer buffer as soon as it is safe to do so.\ndevice: a GPU context.\ntransfer_buffer: a transfer buffer to be destroyed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReleaseGPUTransferBuffer")
 (VM &vm, LResource * device, LResource * transfer_buffer) {
     (void)vm;
     SDL_ReleaseGPUTransferBuffer((SDL_GPUDevice *)HP(device), (SDL_GPUTransferBuffer *)HP(transfer_buffer));
@@ -7215,14 +7215,14 @@ BUILTIN(release_gpu_transfer_buffer, "device,transfer_buffer", "R:gpudevice?R:gp
 }
 
 BUILTIN(release_window_from_gpu_device, "device,window", "R:gpudevice?R:window?", "",
-    "SDL_ReleaseWindowFromGPUDevice(resource<gpudevice>? device, resource<window>? window)")
+    "Unclaims a window, destroying its swapchain structure.\ndevice: a GPU context.\nwindow: an sdl.Window that has been claimed.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReleaseWindowFromGPUDevice")
 (VM &vm, LResource * device, LResource * window) {
     (void)vm;
     SDL_ReleaseWindowFromGPUDevice((SDL_GPUDevice *)HP(device), (SDL_Window *)HP(window));
 }
 
 BUILTIN(reload_gamepad_mappings, "", "", "B",
-    "SDL_ReloadGamepadMappings() -> bool")
+    "Reinitialize the SDL mapping database to its initial state.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ReloadGamepadMappings")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_ReloadGamepadMappings();
@@ -7230,7 +7230,7 @@ BUILTIN(reload_gamepad_mappings, "", "", "B",
 }
 
 BUILTIN(remove_path, "path", "S?", "B",
-    "SDL_RemovePath(string? path) -> bool")
+    "Remove a file or an empty directory.\npath: the path to remove from the filesystem.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RemovePath")
 (VM &vm, LString * path) {
     (void)vm;
     auto ret_ = SDL_RemovePath((path ? path->data() : nullptr));
@@ -7238,7 +7238,7 @@ BUILTIN(remove_path, "path", "S?", "B",
 }
 
 BUILTIN(remove_storage_path, "storage,path", "R:storage?S?", "B",
-    "SDL_RemoveStoragePath(resource<storage>? storage, string? path) -> bool")
+    "Remove a file or an empty directory in a writable storage container.\nstorage: a storage container.\npath: the path to remove from the filesystem.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RemoveStoragePath")
 (VM &vm, LResource * storage, LString * path) {
     (void)vm;
     auto ret_ = SDL_RemoveStoragePath((SDL_Storage *)HP(storage), (path ? path->data() : nullptr));
@@ -7246,14 +7246,14 @@ BUILTIN(remove_storage_path, "storage,path", "R:storage?S?", "B",
 }
 
 BUILTIN(remove_surface_alternate_images, "surface", "R:surface?", "",
-    "SDL_RemoveSurfaceAlternateImages(resource<surface>? surface)")
+    "Remove all alternate versions of a surface.\nsurface: the sdl.Surface structure to update.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RemoveSurfaceAlternateImages")
 (VM &vm, LResource * surface) {
     (void)vm;
     SDL_RemoveSurfaceAlternateImages((SDL_Surface *)HP(surface));
 }
 
 BUILTIN(remove_timer, "id", "I", "B",
-    "SDL_RemoveTimer(int id) -> bool")
+    "Remove a timer created with sdl.add_timer().\nid: the ID of the timer to remove.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RemoveTimer")
 (VM &vm, iint id) {
     (void)vm;
     auto ret_ = SDL_RemoveTimer((SDL_TimerID)id);
@@ -7261,14 +7261,14 @@ BUILTIN(remove_timer, "id", "I", "B",
 }
 
 BUILTIN(remove_tray_entry, "entry", "R:trayentry?", "",
-    "SDL_RemoveTrayEntry(resource<trayentry>? entry)")
+    "Removes a tray entry.\nentry: The entry to be deleted.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RemoveTrayEntry")
 (VM &vm, LResource * entry) {
     (void)vm;
     SDL_RemoveTrayEntry((SDL_TrayEntry *)HP(entry));
 }
 
 BUILTIN(rename_path, "oldpath,newpath", "S?S?", "B",
-    "SDL_RenamePath(string? oldpath, string? newpath) -> bool")
+    "Rename a file or directory.\noldpath: the old path.\nnewpath: the new path.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenamePath")
 (VM &vm, LString * oldpath, LString * newpath) {
     (void)vm;
     auto ret_ = SDL_RenamePath((oldpath ? oldpath->data() : nullptr), (newpath ? newpath->data() : nullptr));
@@ -7276,7 +7276,7 @@ BUILTIN(rename_path, "oldpath,newpath", "S?S?", "B",
 }
 
 BUILTIN(rename_storage_path, "storage,oldpath,newpath", "R:storage?S?S?", "B",
-    "SDL_RenameStoragePath(resource<storage>? storage, string? oldpath, string? newpath) -> bool")
+    "Rename a file or directory in a writable storage container.\nstorage: a storage container.\noldpath: the old path.\nnewpath: the new path.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenameStoragePath")
 (VM &vm, LResource * storage, LString * oldpath, LString * newpath) {
     (void)vm;
     auto ret_ = SDL_RenameStoragePath((SDL_Storage *)HP(storage), (oldpath ? oldpath->data() : nullptr), (newpath ? newpath->data() : nullptr));
@@ -7284,7 +7284,7 @@ BUILTIN(rename_storage_path, "storage,oldpath,newpath", "R:storage?S?S?", "B",
 }
 
 BUILTIN(render_clear, "renderer", "R:renderer?", "B",
-    "SDL_RenderClear(resource<renderer>? renderer) -> bool")
+    "Clear the current rendering target with the drawing color.\nrenderer: the rendering context.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderClear")
 (VM &vm, LResource * renderer) {
     (void)vm;
     auto ret_ = SDL_RenderClear((SDL_Renderer *)HP(renderer));
@@ -7292,7 +7292,7 @@ BUILTIN(render_clear, "renderer", "R:renderer?", "B",
 }
 
 BUILTIN(render_clip_enabled, "renderer", "R:renderer?", "B",
-    "SDL_RenderClipEnabled(resource<renderer>? renderer) -> bool")
+    "Get whether clipping is enabled on the given render target.\nrenderer: the rendering context.\nReturns true if clipping is enabled or false if not; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderClipEnabled")
 (VM &vm, LResource * renderer) {
     (void)vm;
     auto ret_ = SDL_RenderClipEnabled((SDL_Renderer *)HP(renderer));
@@ -7300,7 +7300,7 @@ BUILTIN(render_clip_enabled, "renderer", "R:renderer?", "B",
 }
 
 BUILTIN(render_coordinates_from_window, "renderer,window_x,window_y", "R:renderer?FF", "FFB",
-    "SDL_RenderCoordinatesFromWindow(resource<renderer>? renderer, float window_x, float window_y) -> float, float, bool")
+    "Get a point in render coordinates when given a point in window coordinates.\nrenderer: the rendering context.\nwindow_x: the x coordinate in window coordinates.\nwindow_y: the y coordinate in window coordinates.\nReturns, in order:\n  x: x coordinate in render coordinates.\n  y: y coordinate in render coordinates.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderCoordinatesFromWindow")
 (VM &vm, double *ret0, double *ret1, LResource * renderer, double window_x, double window_y) {
     (void)vm;
     float x_o = (float)0;
@@ -7312,7 +7312,7 @@ BUILTIN(render_coordinates_from_window, "renderer,window_x,window_y", "R:rendere
 }
 
 BUILTIN(render_coordinates_to_window, "renderer,x,y", "R:renderer?FF", "FFB",
-    "SDL_RenderCoordinatesToWindow(resource<renderer>? renderer, float x, float y) -> float, float, bool")
+    "Get a point in window coordinates when given a point in render coordinates.\nrenderer: the rendering context.\nx: the x coordinate in render coordinates.\ny: the y coordinate in render coordinates.\nReturns, in order:\n  window_x: x coordinate in window coordinates.\n  window_y: y coordinate in window coordinates.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderCoordinatesToWindow")
 (VM &vm, double *ret0, double *ret1, LResource * renderer, double x, double y) {
     (void)vm;
     float window_x_o = (float)0;
@@ -7324,7 +7324,7 @@ BUILTIN(render_coordinates_to_window, "renderer,x,y", "R:renderer?FF", "FFB",
 }
 
 BUILTIN(render_debug_text, "renderer,x,y,str", "R:renderer?FFS?", "B",
-    "SDL_RenderDebugText(resource<renderer>? renderer, float x, float y, string? str) -> bool")
+    "Draw debug text to an sdl.Renderer.\nrenderer: the renderer which should draw a line of text.\nx: the x coordinate where the top-left corner of the text will draw.\ny: the y coordinate where the top-left corner of the text will draw.\nstr: the string to render.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderDebugText")
 (VM &vm, LResource * renderer, double x, double y, LString * str) {
     (void)vm;
     auto ret_ = SDL_RenderDebugText((SDL_Renderer *)HP(renderer), (float)x, (float)y, (str ? str->data() : nullptr));
@@ -7332,7 +7332,7 @@ BUILTIN(render_debug_text, "renderer,x,y,str", "R:renderer?FFS?", "B",
 }
 
 BUILTIN(_render_fill_rect, "renderer,rect", "R:renderer?A", "B",
-    "SDL_RenderFillRect(resource<renderer>? renderer, sdl.FRect? rect) -> bool")
+    "Fill a rectangle on the current rendering target with the drawing color at subpixel precision.\nrenderer: the renderer which should fill a rectangle.\nrect: a pointer to the destination rectangle, or nil for the entire rendering target.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderFillRect")
 (VM &vm, LResource * renderer, RefObj * rect) {
     (void)vm;
     Arena arena;
@@ -7344,7 +7344,7 @@ BUILTIN(_render_fill_rect, "renderer,rect", "R:renderer?A", "B",
 }
 
 BUILTIN(_render_fill_rects, "renderer,rects", "R:renderer?A", "B",
-    "SDL_RenderFillRects(resource<renderer>? renderer, [sdl.FRect] rects) -> bool")
+    "Fill some number of rectangles on the current rendering target with the drawing color at subpixel precision.\nrenderer: the renderer which should fill multiple rectangles.\nrects: a pointer to an array of destination rectangles.\nReturns, in order:\n  count: the number of rectangles.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderFillRects")
 (VM &vm, LResource * renderer, RefObj * rects) {
     (void)vm;
     Arena arena;
@@ -7357,7 +7357,7 @@ BUILTIN(_render_fill_rects, "renderer,rects", "R:renderer?A", "B",
 }
 
 BUILTIN(_render_geometry, "renderer,texture,vertices,indices", "R:renderer?R:texture?AI]", "B",
-    "SDL_RenderGeometry(resource<renderer>? renderer, resource<texture>? texture, [sdl.Vertex] vertices, [int] indices) -> bool")
+    "Render a list of triangles, optionally using a texture and indices into the vertex array Color and alpha modulation is done per vertex (sdl.set_texture_color_mod and sdl.set_texture_alpha_mod are ignored).\nrenderer: the rendering context.\ntexture: (optional) The SDL texture to use.\nvertices: vertices.\nindices: (optional) An array of integer indices into the 'vertices' array, if nil all vertices will be rendered in sequential order.\nReturns, in order:\n  num_vertices: number of vertices.\n  num_indices: number of indices.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderGeometry")
 (VM &vm, LResource * renderer, LResource * texture, RefObj * vertices, LVector * indices) {
     (void)vm;
     Arena arena;
@@ -7373,7 +7373,7 @@ BUILTIN(_render_geometry, "renderer,texture,vertices,indices", "R:renderer?R:tex
 }
 
 BUILTIN(render_line, "renderer,x1,y1,x2,y2", "R:renderer?FFFF", "B",
-    "SDL_RenderLine(resource<renderer>? renderer, float x1, float y1, float x2, float y2) -> bool")
+    "Draw a line on the current rendering target at subpixel precision.\nrenderer: the renderer which should draw a line.\nx1: the x coordinate of the start point.\ny1: the y coordinate of the start point.\nx2: the x coordinate of the end point.\ny2: the y coordinate of the end point.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderLine")
 (VM &vm, LResource * renderer, double x1, double y1, double x2, double y2) {
     (void)vm;
     auto ret_ = SDL_RenderLine((SDL_Renderer *)HP(renderer), (float)x1, (float)y1, (float)x2, (float)y2);
@@ -7381,7 +7381,7 @@ BUILTIN(render_line, "renderer,x1,y1,x2,y2", "R:renderer?FFFF", "B",
 }
 
 BUILTIN(_render_lines, "renderer,points", "R:renderer?A", "B",
-    "SDL_RenderLines(resource<renderer>? renderer, [sdl.FPoint] points) -> bool")
+    "Draw a series of connected lines on the current rendering target at subpixel precision.\nrenderer: the renderer which should draw multiple lines.\npoints: the points along the lines.\nReturns, in order:\n  count: the number of points, drawing count-1 lines.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderLines")
 (VM &vm, LResource * renderer, RefObj * points) {
     (void)vm;
     Arena arena;
@@ -7394,7 +7394,7 @@ BUILTIN(_render_lines, "renderer,points", "R:renderer?A", "B",
 }
 
 BUILTIN(render_point, "renderer,x,y", "R:renderer?FF", "B",
-    "SDL_RenderPoint(resource<renderer>? renderer, float x, float y) -> bool")
+    "Draw a point on the current rendering target at subpixel precision.\nrenderer: the renderer which should draw a point.\nx: the x coordinate of the point.\ny: the y coordinate of the point.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderPoint")
 (VM &vm, LResource * renderer, double x, double y) {
     (void)vm;
     auto ret_ = SDL_RenderPoint((SDL_Renderer *)HP(renderer), (float)x, (float)y);
@@ -7402,7 +7402,7 @@ BUILTIN(render_point, "renderer,x,y", "R:renderer?FF", "B",
 }
 
 BUILTIN(_render_points, "renderer,points", "R:renderer?A", "B",
-    "SDL_RenderPoints(resource<renderer>? renderer, [sdl.FPoint] points) -> bool")
+    "Draw multiple points on the current rendering target at subpixel precision.\nrenderer: the renderer which should draw multiple points.\npoints: the points to draw.\nReturns, in order:\n  count: the number of points to draw.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderPoints")
 (VM &vm, LResource * renderer, RefObj * points) {
     (void)vm;
     Arena arena;
@@ -7415,7 +7415,7 @@ BUILTIN(_render_points, "renderer,points", "R:renderer?A", "B",
 }
 
 BUILTIN(render_present, "renderer", "R:renderer?", "B",
-    "SDL_RenderPresent(resource<renderer>? renderer) -> bool")
+    "Update the screen with any rendering performed since the previous call.\nrenderer: the rendering context.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderPresent")
 (VM &vm, LResource * renderer) {
     (void)vm;
     auto ret_ = SDL_RenderPresent((SDL_Renderer *)HP(renderer));
@@ -7423,7 +7423,7 @@ BUILTIN(render_present, "renderer", "R:renderer?", "B",
 }
 
 BUILTIN(_render_read_pixels, "renderer,rect", "R:renderer?A", "R:surface?",
-    "SDL_RenderReadPixels(resource<renderer>? renderer, sdl.Rect? rect) -> resource<surface>?")
+    "Read pixels from the current rendering target.\nrenderer: the rendering context.\nrect: an sdl.Rect structure representing the area to read, which will be clipped to the current viewport, or nil for the entire viewport.\nReturns a new sdl.Surface on success or nil on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderReadPixels")
 (VM &vm, LResource * renderer, RefObj * rect) {
     (void)vm;
     Arena arena;
@@ -7435,7 +7435,7 @@ BUILTIN(_render_read_pixels, "renderer,rect", "R:renderer?A", "R:surface?",
 }
 
 BUILTIN(_render_rect, "renderer,rect", "R:renderer?A", "B",
-    "SDL_RenderRect(resource<renderer>? renderer, sdl.FRect? rect) -> bool")
+    "Draw a rectangle on the current rendering target at subpixel precision.\nrenderer: the renderer which should draw a rectangle.\nrect: a pointer to the destination rectangle, or nil to outline the entire rendering target.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderRect")
 (VM &vm, LResource * renderer, RefObj * rect) {
     (void)vm;
     Arena arena;
@@ -7447,7 +7447,7 @@ BUILTIN(_render_rect, "renderer,rect", "R:renderer?A", "B",
 }
 
 BUILTIN(_render_rects, "renderer,rects", "R:renderer?A", "B",
-    "SDL_RenderRects(resource<renderer>? renderer, [sdl.FRect] rects) -> bool")
+    "Draw some number of rectangles on the current rendering target at subpixel precision.\nrenderer: the renderer which should draw multiple rectangles.\nrects: a pointer to an array of destination rectangles.\nReturns, in order:\n  count: the number of rectangles.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderRects")
 (VM &vm, LResource * renderer, RefObj * rects) {
     (void)vm;
     Arena arena;
@@ -7460,7 +7460,7 @@ BUILTIN(_render_rects, "renderer,rects", "R:renderer?A", "B",
 }
 
 BUILTIN(_render_texture, "renderer,texture,srcrect,dstrect", "R:renderer?R:texture?AA", "B",
-    "SDL_RenderTexture(resource<renderer>? renderer, resource<texture>? texture, sdl.FRect? srcrect, sdl.FRect? dstrect) -> bool")
+    "Copy a portion of the texture to the current rendering target at subpixel precision.\nrenderer: the renderer which should copy parts of a texture.\ntexture: the source texture.\nsrcrect: a pointer to the source rectangle, or nil for the entire texture.\ndstrect: a pointer to the destination rectangle, or nil for the entire rendering target.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderTexture")
 (VM &vm, LResource * renderer, LResource * texture, RefObj * srcrect, RefObj * dstrect) {
     (void)vm;
     Arena arena;
@@ -7475,7 +7475,7 @@ BUILTIN(_render_texture, "renderer,texture,srcrect,dstrect", "R:renderer?R:textu
 }
 
 BUILTIN(_render_texture9_grid, "renderer,texture,srcrect,left_width,right_width,top_height,bottom_height,scale,dstrect", "R:renderer?R:texture?AFFFFFA", "B",
-    "SDL_RenderTexture9Grid(resource<renderer>? renderer, resource<texture>? texture, sdl.FRect? srcrect, float left_width, float right_width, float top_height, float bottom_height, float scale, sdl.FRect? dstrect) -> bool")
+    "Perform a scaled copy using the 9-grid algorithm to the current rendering target at subpixel precision.\nrenderer: the renderer which should copy parts of a texture.\ntexture: the source texture.\nsrcrect: the sdl.Rect structure representing the rectangle to be used for the 9-grid, or nil to use the entire texture.\nleft_width: the width, in pixels, of the left corners in `srcrect`.\nright_width: the width, in pixels, of the right corners in `srcrect`.\ntop_height: the height, in pixels, of the top corners in `srcrect`.\nbottom_height: the height, in pixels, of the bottom corners in `srcrect`.\nscale: the scale used to transform the corner of `srcrect` into the corner of `dstrect`, or 0.0f for an unscaled copy.\ndstrect: a pointer to the destination rectangle, or nil for the entire rendering target.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderTexture9Grid")
 (VM &vm, LResource * renderer, LResource * texture, RefObj * srcrect, double left_width, double right_width, double top_height, double bottom_height, double scale, RefObj * dstrect) {
     (void)vm;
     Arena arena;
@@ -7490,7 +7490,7 @@ BUILTIN(_render_texture9_grid, "renderer,texture,srcrect,left_width,right_width,
 }
 
 BUILTIN(_render_texture9_grid_tiled, "renderer,texture,srcrect,left_width,right_width,top_height,bottom_height,scale,dstrect,tileScale", "R:renderer?R:texture?AFFFFFAF", "B",
-    "SDL_RenderTexture9GridTiled(resource<renderer>? renderer, resource<texture>? texture, sdl.FRect? srcrect, float left_width, float right_width, float top_height, float bottom_height, float scale, sdl.FRect? dstrect, float tileScale) -> bool")
+    "Perform a scaled copy using the 9-grid algorithm to the current rendering target at subpixel precision.\nrenderer: the renderer which should copy parts of a texture.\ntexture: the source texture.\nsrcrect: the sdl.Rect structure representing the rectangle to be used for the 9-grid, or nil to use the entire texture.\nleft_width: the width, in pixels, of the left corners in `srcrect`.\nright_width: the width, in pixels, of the right corners in `srcrect`.\ntop_height: the height, in pixels, of the top corners in `srcrect`.\nbottom_height: the height, in pixels, of the bottom corners in `srcrect`.\nscale: the scale used to transform the corner of `srcrect` into the corner of `dstrect`, or 0.0f for an unscaled copy.\ndstrect: a pointer to the destination rectangle, or nil for the entire rendering target.\ntileScale: the scale used to transform the borders and center of `srcrect` into the borders and middle of `dstrect`, or 1.0f for an unscaled copy.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderTexture9GridTiled")
 (VM &vm, LResource * renderer, LResource * texture, RefObj * srcrect, double left_width, double right_width, double top_height, double bottom_height, double scale, RefObj * dstrect, double tileScale) {
     (void)vm;
     Arena arena;
@@ -7505,7 +7505,7 @@ BUILTIN(_render_texture9_grid_tiled, "renderer,texture,srcrect,left_width,right_
 }
 
 BUILTIN(_render_texture_affine, "renderer,texture,srcrect,origin,right,down", "R:renderer?R:texture?AAAA", "B",
-    "SDL_RenderTextureAffine(resource<renderer>? renderer, resource<texture>? texture, sdl.FRect? srcrect, sdl.FPoint? origin, sdl.FPoint? right, sdl.FPoint? down) -> bool")
+    "Copy a portion of the source texture to the current rendering target, with affine transform, at subpixel precision.\nrenderer: the renderer which should copy parts of a texture.\ntexture: the source texture.\nsrcrect: a pointer to the source rectangle, or nil for the entire texture.\norigin: a pointer to a point indicating where the top-left corner of srcrect should be mapped to, or nil for the rendering target's origin.\nright: a pointer to a point indicating where the top-right corner of srcrect should be mapped to, or nil for the rendering target's top-right corner.\ndown: a pointer to a point indicating where the bottom-left corner of srcrect should be mapped to, or nil for the rendering target's bottom-left corner.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderTextureAffine")
 (VM &vm, LResource * renderer, LResource * texture, RefObj * srcrect, RefObj * origin, RefObj * right, RefObj * down) {
     (void)vm;
     Arena arena;
@@ -7526,7 +7526,7 @@ BUILTIN(_render_texture_affine, "renderer,texture,srcrect,origin,right,down", "R
 }
 
 BUILTIN(_render_texture_rotated, "renderer,texture,srcrect,dstrect,angle,center,flip", "R:renderer?R:texture?AAFAI", "B",
-    "SDL_RenderTextureRotated(resource<renderer>? renderer, resource<texture>? texture, sdl.FRect? srcrect, sdl.FRect? dstrect, float angle, sdl.FPoint? center, int flip) -> bool")
+    "Copy a portion of the source texture to the current rendering target, with rotation and flipping, at subpixel precision.\nrenderer: the renderer which should copy parts of a texture.\ntexture: the source texture.\nsrcrect: a pointer to the source rectangle, or nil for the entire texture.\ndstrect: a pointer to the destination rectangle, or nil for the entire rendering target.\nangle: an angle in degrees that indicates the rotation that will be applied to dstrect, rotating it in a clockwise direction.\ncenter: a pointer to a point indicating the point around which dstrect will be rotated (if nil, rotation will be done around dstrect.w/2, dstrect.h/2).\nflip: an sdl.FlipMode value stating which flipping actions should be performed on the texture.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderTextureRotated")
 (VM &vm, LResource * renderer, LResource * texture, RefObj * srcrect, RefObj * dstrect, double angle, RefObj * center, iint flip) {
     (void)vm;
     Arena arena;
@@ -7544,7 +7544,7 @@ BUILTIN(_render_texture_rotated, "renderer,texture,srcrect,dstrect,angle,center,
 }
 
 BUILTIN(_render_texture_tiled, "renderer,texture,srcrect,scale,dstrect", "R:renderer?R:texture?AFA", "B",
-    "SDL_RenderTextureTiled(resource<renderer>? renderer, resource<texture>? texture, sdl.FRect? srcrect, float scale, sdl.FRect? dstrect) -> bool")
+    "Tile a portion of the texture to the current rendering target at subpixel precision.\nrenderer: the renderer which should copy parts of a texture.\ntexture: the source texture.\nsrcrect: a pointer to the source rectangle, or nil for the entire texture.\nscale: the scale used to transform srcrect into the destination rectangle, e.g. a 32x32 texture with a scale of 2 would fill 64x64 tiles.\ndstrect: a pointer to the destination rectangle, or nil for the entire rendering target.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderTextureTiled")
 (VM &vm, LResource * renderer, LResource * texture, RefObj * srcrect, double scale, RefObj * dstrect) {
     (void)vm;
     Arena arena;
@@ -7559,7 +7559,7 @@ BUILTIN(_render_texture_tiled, "renderer,texture,srcrect,scale,dstrect", "R:rend
 }
 
 BUILTIN(render_viewport_set, "renderer", "R:renderer?", "B",
-    "SDL_RenderViewportSet(resource<renderer>? renderer) -> bool")
+    "Return whether an explicit rectangle was set as the viewport.\nrenderer: the rendering context.\nReturns true if the viewport was set to a specific rectangle, or false if it was set to nil (the entire target).\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RenderViewportSet")
 (VM &vm, LResource * renderer) {
     (void)vm;
     auto ret_ = SDL_RenderViewportSet((SDL_Renderer *)HP(renderer));
@@ -7567,14 +7567,14 @@ BUILTIN(render_viewport_set, "renderer", "R:renderer?", "B",
 }
 
 BUILTIN(reset_assertion_report, "", "", "",
-    "SDL_ResetAssertionReport()")
+    "Clear the list of all assertion failures.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ResetAssertionReport")
 (VM &vm) {
     (void)vm;
     SDL_ResetAssertionReport();
 }
 
 BUILTIN(reset_hint, "name", "S?", "B",
-    "SDL_ResetHint(string? name) -> bool")
+    "Reset a hint to the default value.\nname: the hint to set.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ResetHint")
 (VM &vm, LString * name) {
     (void)vm;
     auto ret_ = SDL_ResetHint((name ? name->data() : nullptr));
@@ -7582,28 +7582,28 @@ BUILTIN(reset_hint, "name", "S?", "B",
 }
 
 BUILTIN(reset_hints, "", "", "",
-    "SDL_ResetHints()")
+    "Reset all hints to the default values.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ResetHints")
 (VM &vm) {
     (void)vm;
     SDL_ResetHints();
 }
 
 BUILTIN(reset_keyboard, "", "", "",
-    "SDL_ResetKeyboard()")
+    "Clear the state of the keyboard.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ResetKeyboard")
 (VM &vm) {
     (void)vm;
     SDL_ResetKeyboard();
 }
 
 BUILTIN(reset_log_priorities, "", "", "",
-    "SDL_ResetLogPriorities()")
+    "Reset all priorities to default.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ResetLogPriorities")
 (VM &vm) {
     (void)vm;
     SDL_ResetLogPriorities();
 }
 
 BUILTIN(restore_window, "window", "R:window?", "B",
-    "SDL_RestoreWindow(resource<window>? window) -> bool")
+    "Request that the size and position of a minimized or maximized window be restored.\nwindow: the window to restore.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RestoreWindow")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_RestoreWindow((SDL_Window *)HP(window));
@@ -7611,7 +7611,7 @@ BUILTIN(restore_window, "window", "R:window?", "B",
 }
 
 BUILTIN(resume_audio_device, "devid", "I", "B",
-    "SDL_ResumeAudioDevice(int devid) -> bool")
+    "Use this function to unpause audio playback on a specified device.\ndevid: a device opened by sdl.open_audio_device().\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ResumeAudioDevice")
 (VM &vm, iint devid) {
     (void)vm;
     auto ret_ = SDL_ResumeAudioDevice((SDL_AudioDeviceID)devid);
@@ -7619,7 +7619,7 @@ BUILTIN(resume_audio_device, "devid", "I", "B",
 }
 
 BUILTIN(resume_audio_stream_device, "stream", "R:audiostream?", "B",
-    "SDL_ResumeAudioStreamDevice(resource<audiostream>? stream) -> bool")
+    "Use this function to unpause audio playback on the audio device associated with an audio stream.\nstream: the audio stream associated with the audio device to resume.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ResumeAudioStreamDevice")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_ResumeAudioStreamDevice((SDL_AudioStream *)HP(stream));
@@ -7627,7 +7627,7 @@ BUILTIN(resume_audio_stream_device, "stream", "R:audiostream?", "B",
 }
 
 BUILTIN(resume_haptic, "haptic", "R:haptic?", "B",
-    "SDL_ResumeHaptic(resource<haptic>? haptic) -> bool")
+    "Resume a haptic device.\nhaptic: the sdl.Haptic device to unpause.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ResumeHaptic")
 (VM &vm, LResource * haptic) {
     (void)vm;
     auto ret_ = SDL_ResumeHaptic((SDL_Haptic *)HP(haptic));
@@ -7635,7 +7635,7 @@ BUILTIN(resume_haptic, "haptic", "R:haptic?", "B",
 }
 
 BUILTIN(rotate_surface, "surface,angle", "R:surface?F", "R:surface?",
-    "SDL_RotateSurface(resource<surface>? surface, float angle) -> resource<surface>?")
+    "Return a copy of a surface rotated clockwise a number of degrees.\nsurface: the surface to rotate.\nangle: the rotation angle, in degrees.\nReturns a rotated copy of the surface or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RotateSurface")
 (VM &vm, LResource * surface, double angle) {
     (void)vm;
     auto ret_ = SDL_RotateSurface((SDL_Surface *)HP(surface), (float)angle);
@@ -7643,7 +7643,7 @@ BUILTIN(rotate_surface, "surface,angle", "R:surface?F", "R:surface?",
 }
 
 BUILTIN(rumble_gamepad, "gamepad,low_frequency_rumble,high_frequency_rumble,duration_ms", "R:gamepad?III", "B",
-    "SDL_RumbleGamepad(resource<gamepad>? gamepad, int low_frequency_rumble, int high_frequency_rumble, int duration_ms) -> bool")
+    "Start a rumble effect on a gamepad.\ngamepad: the gamepad to vibrate.\nlow_frequency_rumble: the intensity of the low frequency (left) rumble motor, from 0 to 0xFFFF.\nhigh_frequency_rumble: the intensity of the high frequency (right) rumble motor, from 0 to 0xFFFF.\nduration_ms: the duration of the rumble effect, in milliseconds.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RumbleGamepad")
 (VM &vm, LResource * gamepad, iint low_frequency_rumble, iint high_frequency_rumble, iint duration_ms) {
     (void)vm;
     auto ret_ = SDL_RumbleGamepad((SDL_Gamepad *)HP(gamepad), (Uint16)low_frequency_rumble, (Uint16)high_frequency_rumble, (Uint32)duration_ms);
@@ -7651,7 +7651,7 @@ BUILTIN(rumble_gamepad, "gamepad,low_frequency_rumble,high_frequency_rumble,dura
 }
 
 BUILTIN(rumble_gamepad_triggers, "gamepad,left_rumble,right_rumble,duration_ms", "R:gamepad?III", "B",
-    "SDL_RumbleGamepadTriggers(resource<gamepad>? gamepad, int left_rumble, int right_rumble, int duration_ms) -> bool")
+    "Start a rumble effect in the gamepad's triggers.\ngamepad: the gamepad to vibrate.\nleft_rumble: the intensity of the left trigger rumble motor, from 0 to 0xFFFF.\nright_rumble: the intensity of the right trigger rumble motor, from 0 to 0xFFFF.\nduration_ms: the duration of the rumble effect, in milliseconds.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RumbleGamepadTriggers")
 (VM &vm, LResource * gamepad, iint left_rumble, iint right_rumble, iint duration_ms) {
     (void)vm;
     auto ret_ = SDL_RumbleGamepadTriggers((SDL_Gamepad *)HP(gamepad), (Uint16)left_rumble, (Uint16)right_rumble, (Uint32)duration_ms);
@@ -7659,7 +7659,7 @@ BUILTIN(rumble_gamepad_triggers, "gamepad,left_rumble,right_rumble,duration_ms",
 }
 
 BUILTIN(rumble_joystick, "joystick,low_frequency_rumble,high_frequency_rumble,duration_ms", "R:joystick?III", "B",
-    "SDL_RumbleJoystick(resource<joystick>? joystick, int low_frequency_rumble, int high_frequency_rumble, int duration_ms) -> bool")
+    "Start a rumble effect.\njoystick: the joystick to vibrate.\nlow_frequency_rumble: the intensity of the low frequency (left) rumble motor, from 0 to 0xFFFF.\nhigh_frequency_rumble: the intensity of the high frequency (right) rumble motor, from 0 to 0xFFFF.\nduration_ms: the duration of the rumble effect, in milliseconds.\nReturns true, or false if rumble isn't supported on this joystick.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RumbleJoystick")
 (VM &vm, LResource * joystick, iint low_frequency_rumble, iint high_frequency_rumble, iint duration_ms) {
     (void)vm;
     auto ret_ = SDL_RumbleJoystick((SDL_Joystick *)HP(joystick), (Uint16)low_frequency_rumble, (Uint16)high_frequency_rumble, (Uint32)duration_ms);
@@ -7667,7 +7667,7 @@ BUILTIN(rumble_joystick, "joystick,low_frequency_rumble,high_frequency_rumble,du
 }
 
 BUILTIN(rumble_joystick_triggers, "joystick,left_rumble,right_rumble,duration_ms", "R:joystick?III", "B",
-    "SDL_RumbleJoystickTriggers(resource<joystick>? joystick, int left_rumble, int right_rumble, int duration_ms) -> bool")
+    "Start a rumble effect in the joystick's triggers.\njoystick: the joystick to vibrate.\nleft_rumble: the intensity of the left trigger rumble motor, from 0 to 0xFFFF.\nright_rumble: the intensity of the right trigger rumble motor, from 0 to 0xFFFF.\nduration_ms: the duration of the rumble effect, in milliseconds.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RumbleJoystickTriggers")
 (VM &vm, LResource * joystick, iint left_rumble, iint right_rumble, iint duration_ms) {
     (void)vm;
     auto ret_ = SDL_RumbleJoystickTriggers((SDL_Joystick *)HP(joystick), (Uint16)left_rumble, (Uint16)right_rumble, (Uint32)duration_ms);
@@ -7675,7 +7675,7 @@ BUILTIN(rumble_joystick_triggers, "joystick,left_rumble,right_rumble,duration_ms
 }
 
 BUILTIN(run_haptic_effect, "haptic,effect,iterations", "R:haptic?II", "B",
-    "SDL_RunHapticEffect(resource<haptic>? haptic, int effect, int iterations) -> bool")
+    "Run the haptic effect on its associated haptic device.\nhaptic: the sdl.Haptic device to run the effect on.\neffect: the ID of the haptic effect to run.\niterations: the number of iterations to run the effect; use `sdl.HAPTIC_INFINITY` to repeat forever.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_RunHapticEffect")
 (VM &vm, LResource * haptic, iint effect, iint iterations) {
     (void)vm;
     auto ret_ = SDL_RunHapticEffect((SDL_Haptic *)HP(haptic), (SDL_HapticEffectID)effect, (Uint32)iterations);
@@ -7683,7 +7683,7 @@ BUILTIN(run_haptic_effect, "haptic,effect,iterations", "R:haptic?II", "B",
 }
 
 BUILTIN(save_bmp, "surface,file", "R:surface?S?", "B",
-    "SDL_SaveBMP(resource<surface>? surface, string? file) -> bool")
+    "Save a surface to a file in BMP format.\nsurface: the sdl.Surface structure containing the image to be saved.\nfile: a file to save to.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SaveBMP")
 (VM &vm, LResource * surface, LString * file) {
     (void)vm;
     auto ret_ = SDL_SaveBMP((SDL_Surface *)HP(surface), (file ? file->data() : nullptr));
@@ -7691,7 +7691,7 @@ BUILTIN(save_bmp, "surface,file", "R:surface?S?", "B",
 }
 
 BUILTIN(save_bmp_io, "surface,dst,closeio", "R:surface?R:iostream?B", "B",
-    "SDL_SaveBMP_IO(resource<surface>? surface, resource<iostream>? dst, bool closeio) -> bool")
+    "Save a surface to a seekable SDL data stream in BMP format.\nsurface: the sdl.Surface structure containing the image to be saved.\ndst: a data stream to save to.\ncloseio: if true, calls sdl.close_io() on `dst` before returning, even in the case of an error.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SaveBMP_IO")
 (VM &vm, LResource * surface, LResource * dst, iint closeio) {
     (void)vm;
     auto ret_ = SDL_SaveBMP_IO((SDL_Surface *)HP(surface), (SDL_IOStream *)HP(dst), (bool)closeio);
@@ -7699,7 +7699,7 @@ BUILTIN(save_bmp_io, "surface,dst,closeio", "R:surface?R:iostream?B", "B",
 }
 
 BUILTIN(save_png, "surface,file", "R:surface?S?", "B",
-    "SDL_SavePNG(resource<surface>? surface, string? file) -> bool")
+    "Save a surface to a file in PNG format.\nsurface: the sdl.Surface structure containing the image to be saved.\nfile: a file to save to.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SavePNG")
 (VM &vm, LResource * surface, LString * file) {
     (void)vm;
     auto ret_ = SDL_SavePNG((SDL_Surface *)HP(surface), (file ? file->data() : nullptr));
@@ -7707,7 +7707,7 @@ BUILTIN(save_png, "surface,file", "R:surface?S?", "B",
 }
 
 BUILTIN(save_png_io, "surface,dst,closeio", "R:surface?R:iostream?B", "B",
-    "SDL_SavePNG_IO(resource<surface>? surface, resource<iostream>? dst, bool closeio) -> bool")
+    "Save a surface to a seekable SDL data stream in PNG format.\nsurface: the sdl.Surface structure containing the image to be saved.\ndst: a data stream to save to.\ncloseio: if true, calls sdl.close_io() on `dst` before returning, even in the case of an error.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SavePNG_IO")
 (VM &vm, LResource * surface, LResource * dst, iint closeio) {
     (void)vm;
     auto ret_ = SDL_SavePNG_IO((SDL_Surface *)HP(surface), (SDL_IOStream *)HP(dst), (bool)closeio);
@@ -7715,7 +7715,7 @@ BUILTIN(save_png_io, "surface,dst,closeio", "R:surface?R:iostream?B", "B",
 }
 
 BUILTIN(scale_surface, "surface,width,height,scaleMode", "R:surface?III", "R:surface?",
-    "SDL_ScaleSurface(resource<surface>? surface, int width, int height, int scaleMode) -> resource<surface>?")
+    "Creates a new surface identical to the existing surface, scaled to the desired size.\nsurface: the surface to duplicate and scale.\nwidth: the width of the new surface.\nheight: the height of the new surface.\nscaleMode: the sdl.ScaleMode to be used.\nReturns a copy of the surface or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ScaleSurface")
 (VM &vm, LResource * surface, iint width, iint height, iint scaleMode) {
     (void)vm;
     auto ret_ = SDL_ScaleSurface((SDL_Surface *)HP(surface), (int)width, (int)height, (SDL_ScaleMode)scaleMode);
@@ -7723,7 +7723,7 @@ BUILTIN(scale_surface, "surface,width,height,scaleMode", "R:surface?III", "R:sur
 }
 
 BUILTIN(screen_keyboard_shown, "window", "R:window?", "B",
-    "SDL_ScreenKeyboardShown(resource<window>? window) -> bool")
+    "Check whether the screen keyboard is shown for given window.\nwindow: the window for which screen keyboard should be queried.\nReturns true if screen keyboard is shown or false if not.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ScreenKeyboardShown")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_ScreenKeyboardShown((SDL_Window *)HP(window));
@@ -7731,7 +7731,7 @@ BUILTIN(screen_keyboard_shown, "window", "R:window?", "B",
 }
 
 BUILTIN(screen_saver_enabled, "", "", "B",
-    "SDL_ScreenSaverEnabled() -> bool")
+    "Check whether the screensaver is currently enabled.\nReturns true if the screensaver is enabled, false if it is disabled.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ScreenSaverEnabled")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_ScreenSaverEnabled();
@@ -7739,7 +7739,7 @@ BUILTIN(screen_saver_enabled, "", "", "B",
 }
 
 BUILTIN(seek_io, "context,offset,whence", "R:iostream?II", "I",
-    "SDL_SeekIO(resource<iostream>? context, int offset, int whence) -> int")
+    "Seek within an sdl.IOStream data stream.\ncontext: a pointer to an sdl.IOStream structure.\noffset: an offset in bytes, relative to `whence` location; can be negative.\nwhence: any of `sdl.IO_SEEK_SET`, `sdl.IO_SEEK_CUR`, `sdl.IO_SEEK_END`.\nReturns the final offset in the data stream after the seek or -1 on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SeekIO")
 (VM &vm, LResource * context, iint offset, iint whence) {
     (void)vm;
     auto ret_ = SDL_SeekIO((SDL_IOStream *)HP(context), (Sint64)offset, (SDL_IOWhence)whence);
@@ -7747,7 +7747,7 @@ BUILTIN(seek_io, "context,offset,whence", "R:iostream?II", "I",
 }
 
 BUILTIN(send_gamepad_effect, "gamepad,data", "R:gamepad?S", "B",
-    "SDL_SendGamepadEffect(resource<gamepad>? gamepad, string data) -> bool")
+    "Send a gamepad specific effect packet.\ngamepad: the gamepad to affect.\ndata: the data to send to the gamepad.\nReturns, in order:\n  size: the size of the data to send to the gamepad.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SendGamepadEffect")
 (VM &vm, LResource * gamepad, LString * data) {
     (void)vm;
     auto ret_ = SDL_SendGamepadEffect((SDL_Gamepad *)HP(gamepad), (const void *)data->data(), (int)data->len);
@@ -7755,7 +7755,7 @@ BUILTIN(send_gamepad_effect, "gamepad,data", "R:gamepad?S", "B",
 }
 
 BUILTIN(send_joystick_effect, "joystick,data", "R:joystick?S", "B",
-    "SDL_SendJoystickEffect(resource<joystick>? joystick, string data) -> bool")
+    "Send a joystick specific effect packet.\njoystick: the joystick to affect.\ndata: the data to send to the joystick.\nReturns, in order:\n  size: the size of the data to send to the joystick.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SendJoystickEffect")
 (VM &vm, LResource * joystick, LString * data) {
     (void)vm;
     auto ret_ = SDL_SendJoystickEffect((SDL_Joystick *)HP(joystick), (const void *)data->data(), (int)data->len);
@@ -7763,7 +7763,7 @@ BUILTIN(send_joystick_effect, "joystick,data", "R:joystick?S", "B",
 }
 
 BUILTIN(send_joystick_virtual_sensor_data, "joystick,type,sensor_timestamp,data", "R:joystick?IIF]", "B",
-    "SDL_SendJoystickVirtualSensorData(resource<joystick>? joystick, int type, int sensor_timestamp, [float] data) -> bool")
+    "Send a sensor update for an opened virtual joystick.\njoystick: the virtual joystick on which to set state.\ntype: the type of the sensor on the virtual joystick to update.\nsensor_timestamp: a 64-bit timestamp in nanoseconds associated with the sensor reading.\ndata: the data associated with the sensor reading.\nReturns, in order:\n  num_values: the number of values pointed to by `data`.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SendJoystickVirtualSensorData")
 (VM &vm, LResource * joystick, iint type, iint sensor_timestamp, LVector * data) {
     (void)vm;
     Arena arena;
@@ -7775,7 +7775,7 @@ BUILTIN(send_joystick_virtual_sensor_data, "joystick,type,sensor_timestamp,data"
 }
 
 BUILTIN(set_app_metadata, "appname,appversion,appidentifier", "S?S?S?", "B",
-    "SDL_SetAppMetadata(string? appname, string? appversion, string? appidentifier) -> bool")
+    "Specify basic metadata about your app.\nappname: The name of the application (\"My Game 2: Bad Guy's Revenge!\").\nappversion: The version of the application (\"1.0.0beta5\" or a git hash, or whatever makes sense).\nappidentifier: A unique string in reverse-domain format that identifies this app (\"com.example.mygame2\").\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetAppMetadata")
 (VM &vm, LString * appname, LString * appversion, LString * appidentifier) {
     (void)vm;
     auto ret_ = SDL_SetAppMetadata((appname ? appname->data() : nullptr), (appversion ? appversion->data() : nullptr), (appidentifier ? appidentifier->data() : nullptr));
@@ -7783,7 +7783,7 @@ BUILTIN(set_app_metadata, "appname,appversion,appidentifier", "S?S?S?", "B",
 }
 
 BUILTIN(set_app_metadata_property, "name,value", "S?S?", "B",
-    "SDL_SetAppMetadataProperty(string? name, string? value) -> bool")
+    "Specify metadata about your app through a set of properties.\nname: the name of the metadata property to set.\nvalue: the value of the property, or nil to remove that property.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetAppMetadataProperty")
 (VM &vm, LString * name, LString * value) {
     (void)vm;
     auto ret_ = SDL_SetAppMetadataProperty((name ? name->data() : nullptr), (value ? value->data() : nullptr));
@@ -7791,7 +7791,7 @@ BUILTIN(set_app_metadata_property, "name,value", "S?S?", "B",
 }
 
 BUILTIN(set_audio_device_gain, "devid,gain", "IF", "B",
-    "SDL_SetAudioDeviceGain(int devid, float gain) -> bool")
+    "Change the gain of an audio device.\ndevid: the audio device on which to change gain.\ngain: the gain. 1.0f is no change, 0.0f is silence.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetAudioDeviceGain")
 (VM &vm, iint devid, double gain) {
     (void)vm;
     auto ret_ = SDL_SetAudioDeviceGain((SDL_AudioDeviceID)devid, (float)gain);
@@ -7799,7 +7799,7 @@ BUILTIN(set_audio_device_gain, "devid,gain", "IF", "B",
 }
 
 BUILTIN(_set_audio_stream_format, "stream,src_spec,dst_spec", "R:audiostream?AA", "B",
-    "SDL_SetAudioStreamFormat(resource<audiostream>? stream, sdl.AudioSpec? src_spec, sdl.AudioSpec? dst_spec) -> bool")
+    "Change the input and output formats of an audio stream.\nstream: the stream the format is being changed.\nsrc_spec: the new format of the audio input; if nil, it is not changed.\ndst_spec: the new format of the audio output; if nil, it is not changed.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetAudioStreamFormat")
 (VM &vm, LResource * stream, RefObj * src_spec, RefObj * dst_spec) {
     (void)vm;
     Arena arena;
@@ -7814,7 +7814,7 @@ BUILTIN(_set_audio_stream_format, "stream,src_spec,dst_spec", "R:audiostream?AA"
 }
 
 BUILTIN(set_audio_stream_frequency_ratio, "stream,ratio", "R:audiostream?F", "B",
-    "SDL_SetAudioStreamFrequencyRatio(resource<audiostream>? stream, float ratio) -> bool")
+    "Change the frequency ratio of an audio stream.\nstream: the stream on which the frequency ratio is being changed.\nratio: the frequency ratio. 1.0 is normal speed. Must be between 0.01 and 100.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetAudioStreamFrequencyRatio")
 (VM &vm, LResource * stream, double ratio) {
     (void)vm;
     auto ret_ = SDL_SetAudioStreamFrequencyRatio((SDL_AudioStream *)HP(stream), (float)ratio);
@@ -7822,7 +7822,7 @@ BUILTIN(set_audio_stream_frequency_ratio, "stream,ratio", "R:audiostream?F", "B"
 }
 
 BUILTIN(set_audio_stream_gain, "stream,gain", "R:audiostream?F", "B",
-    "SDL_SetAudioStreamGain(resource<audiostream>? stream, float gain) -> bool")
+    "Change the gain of an audio stream.\nstream: the stream on which the gain is being changed.\ngain: the gain. 1.0f is no change, 0.0f is silence.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetAudioStreamGain")
 (VM &vm, LResource * stream, double gain) {
     (void)vm;
     auto ret_ = SDL_SetAudioStreamGain((SDL_AudioStream *)HP(stream), (float)gain);
@@ -7830,7 +7830,7 @@ BUILTIN(set_audio_stream_gain, "stream,gain", "R:audiostream?F", "B",
 }
 
 BUILTIN(set_audio_stream_input_channel_map, "stream,chmap", "R:audiostream?I]", "B",
-    "SDL_SetAudioStreamInputChannelMap(resource<audiostream>? stream, [int] chmap) -> bool")
+    "Set the current input channel map of an audio stream.\nstream: the sdl.AudioStream to change.\nchmap: the new channel map, nil to reset to default.\nReturns, in order:\n  count: The number of channels in the map.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetAudioStreamInputChannelMap")
 (VM &vm, LResource * stream, LVector * chmap) {
     (void)vm;
     Arena arena;
@@ -7842,7 +7842,7 @@ BUILTIN(set_audio_stream_input_channel_map, "stream,chmap", "R:audiostream?I]", 
 }
 
 BUILTIN(set_audio_stream_output_channel_map, "stream,chmap", "R:audiostream?I]", "B",
-    "SDL_SetAudioStreamOutputChannelMap(resource<audiostream>? stream, [int] chmap) -> bool")
+    "Set the current output channel map of an audio stream.\nstream: the sdl.AudioStream to change.\nchmap: the new channel map, nil to reset to default.\nReturns, in order:\n  count: The number of channels in the map.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetAudioStreamOutputChannelMap")
 (VM &vm, LResource * stream, LVector * chmap) {
     (void)vm;
     Arena arena;
@@ -7854,7 +7854,7 @@ BUILTIN(set_audio_stream_output_channel_map, "stream,chmap", "R:audiostream?I]",
 }
 
 BUILTIN(set_boolean_property, "props,name,value", "IS?B", "B",
-    "SDL_SetBooleanProperty(int props, string? name, bool value) -> bool")
+    "Set a boolean property in a group of properties.\nprops: the properties to modify.\nname: the name of the property to modify.\nvalue: the new value of the property.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetBooleanProperty")
 (VM &vm, iint props, LString * name, iint value) {
     (void)vm;
     auto ret_ = SDL_SetBooleanProperty((SDL_PropertiesID)props, (name ? name->data() : nullptr), (bool)value);
@@ -7862,7 +7862,7 @@ BUILTIN(set_boolean_property, "props,name,value", "IS?B", "B",
 }
 
 BUILTIN(set_clipboard_text, "text", "S?", "B",
-    "SDL_SetClipboardText(string? text) -> bool")
+    "Put UTF-8 text into the clipboard.\ntext: the text to store in the clipboard.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetClipboardText")
 (VM &vm, LString * text) {
     (void)vm;
     auto ret_ = SDL_SetClipboardText((text ? text->data() : nullptr));
@@ -7870,7 +7870,7 @@ BUILTIN(set_clipboard_text, "text", "S?", "B",
 }
 
 BUILTIN(set_cursor, "cursor", "R:cursor?", "B",
-    "SDL_SetCursor(resource<cursor>? cursor) -> bool")
+    "Set the active cursor.\ncursor: a cursor to make active.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetCursor")
 (VM &vm, LResource * cursor) {
     (void)vm;
     auto ret_ = SDL_SetCursor((SDL_Cursor *)HP(cursor));
@@ -7878,7 +7878,7 @@ BUILTIN(set_cursor, "cursor", "R:cursor?", "B",
 }
 
 BUILTIN(set_default_texture_scale_mode, "renderer,scale_mode", "R:renderer?I", "B",
-    "SDL_SetDefaultTextureScaleMode(resource<renderer>? renderer, int scale_mode) -> bool")
+    "Set default scale mode for new textures for given renderer.\nrenderer: the renderer to update.\nscale_mode: the scale mode to change to for new textures.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetDefaultTextureScaleMode")
 (VM &vm, LResource * renderer, iint scale_mode) {
     (void)vm;
     auto ret_ = SDL_SetDefaultTextureScaleMode((SDL_Renderer *)HP(renderer), (SDL_ScaleMode)scale_mode);
@@ -7886,7 +7886,7 @@ BUILTIN(set_default_texture_scale_mode, "renderer,scale_mode", "R:renderer?I", "
 }
 
 BUILTIN(set_environment_variable, "env,name,value,overwrite", "R:environment?S?S?B", "B",
-    "SDL_SetEnvironmentVariable(resource<environment>? env, string? name, string? value, bool overwrite) -> bool")
+    "Set the value of a variable in the environment.\nenv: the environment to modify.\nname: the name of the variable to set.\nvalue: the value of the variable to set.\noverwrite: true to overwrite the variable if it exists, false to return success without setting the variable if it already exists.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetEnvironmentVariable")
 (VM &vm, LResource * env, LString * name, LString * value, iint overwrite) {
     (void)vm;
     auto ret_ = SDL_SetEnvironmentVariable((SDL_Environment *)HP(env), (name ? name->data() : nullptr), (value ? value->data() : nullptr), (bool)overwrite);
@@ -7894,14 +7894,14 @@ BUILTIN(set_environment_variable, "env,name,value,overwrite", "R:environment?S?S
 }
 
 BUILTIN(set_event_enabled, "type,enabled", "IB", "",
-    "SDL_SetEventEnabled(int type, bool enabled)")
+    "Set the state of processing events by type.\ntype: the type of event; see sdl.EventType for details.\nenabled: whether to process the event or not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetEventEnabled")
 (VM &vm, iint type, iint enabled) {
     (void)vm;
     SDL_SetEventEnabled((Uint32)type, (bool)enabled);
 }
 
 BUILTIN(set_float_property, "props,name,value", "IS?F", "B",
-    "SDL_SetFloatProperty(int props, string? name, float value) -> bool")
+    "Set a floating point property in a group of properties.\nprops: the properties to modify.\nname: the name of the property to modify.\nvalue: the new value of the property.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetFloatProperty")
 (VM &vm, iint props, LString * name, double value) {
     (void)vm;
     auto ret_ = SDL_SetFloatProperty((SDL_PropertiesID)props, (name ? name->data() : nullptr), (float)value);
@@ -7909,7 +7909,7 @@ BUILTIN(set_float_property, "props,name,value", "IS?F", "B",
 }
 
 BUILTIN(set_gpu_allowed_frames_in_flight, "device,allowed_frames_in_flight", "R:gpudevice?I", "B",
-    "SDL_SetGPUAllowedFramesInFlight(resource<gpudevice>? device, int allowed_frames_in_flight) -> bool")
+    "Configures the maximum allowed number of frames in flight.\ndevice: a GPU context.\nallowed_frames_in_flight: the maximum number of frames that can be pending on the GPU.\nReturns true if successful, false on error; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPUAllowedFramesInFlight")
 (VM &vm, LResource * device, iint allowed_frames_in_flight) {
     (void)vm;
     auto ret_ = SDL_SetGPUAllowedFramesInFlight((SDL_GPUDevice *)HP(device), (Uint32)allowed_frames_in_flight);
@@ -7917,7 +7917,7 @@ BUILTIN(set_gpu_allowed_frames_in_flight, "device,allowed_frames_in_flight", "R:
 }
 
 BUILTIN(_set_gpu_blend_constants, "render_pass,blend_constants", "R:gpurenderpass?A", "",
-    "SDL_SetGPUBlendConstants(resource<gpurenderpass>? render_pass, sdl.FColor blend_constants)")
+    "Sets the current blend constants on a command buffer.\nrender_pass: a render pass handle.\nblend_constants: the blend constant color.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPUBlendConstants")
 (VM &vm, LResource * render_pass, RefObj * blend_constants) {
     (void)vm;
     Arena arena;
@@ -7927,14 +7927,14 @@ BUILTIN(_set_gpu_blend_constants, "render_pass,blend_constants", "R:gpurenderpas
 }
 
 BUILTIN(set_gpu_buffer_name, "device,buffer,text", "R:gpudevice?R:gpubuffer?S?", "",
-    "SDL_SetGPUBufferName(resource<gpudevice>? device, resource<gpubuffer>? buffer, string? text)")
+    "Sets an arbitrary string constant to label a buffer.\ndevice: a GPU Context.\nbuffer: a buffer to attach the name to.\ntext: a UTF-8 string constant to mark as the name of the buffer.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPUBufferName")
 (VM &vm, LResource * device, LResource * buffer, LString * text) {
     (void)vm;
     SDL_SetGPUBufferName((SDL_GPUDevice *)HP(device), (SDL_GPUBuffer *)HP(buffer), (text ? text->data() : nullptr));
 }
 
 BUILTIN(set_gpu_render_state, "renderer,state", "R:renderer?R:gpurenderstate?", "B",
-    "SDL_SetGPURenderState(resource<renderer>? renderer, resource<gpurenderstate>? state) -> bool")
+    "Set custom GPU render state.\nrenderer: the renderer to use.\nstate: the state to to use, or nil to clear custom GPU render state.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPURenderState")
 (VM &vm, LResource * renderer, LResource * state) {
     (void)vm;
     auto ret_ = SDL_SetGPURenderState((SDL_Renderer *)HP(renderer), (SDL_GPURenderState *)HP(state));
@@ -7942,7 +7942,7 @@ BUILTIN(set_gpu_render_state, "renderer,state", "R:renderer?R:gpurenderstate?", 
 }
 
 BUILTIN(set_gpu_render_state_fragment_uniforms, "state,slot_index,data", "R:gpurenderstate?IS", "B",
-    "SDL_SetGPURenderStateFragmentUniforms(resource<gpurenderstate>? state, int slot_index, string data) -> bool")
+    "Set fragment shader uniform variables in a custom GPU render state.\nstate: the state to modify.\nslot_index: the fragment uniform slot to push data to.\ndata: client data to write.\nReturns, in order:\n  length: the length of the data to write.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPURenderStateFragmentUniforms")
 (VM &vm, LResource * state, iint slot_index, LString * data) {
     (void)vm;
     auto ret_ = SDL_SetGPURenderStateFragmentUniforms((SDL_GPURenderState *)HP(state), (Uint32)slot_index, (const void *)data->data(), (Uint32)data->len);
@@ -7950,7 +7950,7 @@ BUILTIN(set_gpu_render_state_fragment_uniforms, "state,slot_index,data", "R:gpur
 }
 
 BUILTIN(_set_gpu_scissor, "render_pass,scissor", "R:gpurenderpass?A", "",
-    "SDL_SetGPUScissor(resource<gpurenderpass>? render_pass, sdl.Rect? scissor)")
+    "Sets the current scissor state on a command buffer.\nrender_pass: a render pass handle.\nscissor: the scissor area to set.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPUScissor")
 (VM &vm, LResource * render_pass, RefObj * scissor) {
     (void)vm;
     Arena arena;
@@ -7961,14 +7961,14 @@ BUILTIN(_set_gpu_scissor, "render_pass,scissor", "R:gpurenderpass?A", "",
 }
 
 BUILTIN(set_gpu_stencil_reference, "render_pass,reference", "R:gpurenderpass?I", "",
-    "SDL_SetGPUStencilReference(resource<gpurenderpass>? render_pass, int reference)")
+    "Sets the current stencil reference value on a command buffer.\nrender_pass: a render pass handle.\nreference: the stencil reference value to set.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPUStencilReference")
 (VM &vm, LResource * render_pass, iint reference) {
     (void)vm;
     SDL_SetGPUStencilReference((SDL_GPURenderPass *)HP(render_pass), (Uint8)reference);
 }
 
 BUILTIN(set_gpu_swapchain_parameters, "device,window,swapchain_composition,present_mode", "R:gpudevice?R:window?II", "B",
-    "SDL_SetGPUSwapchainParameters(resource<gpudevice>? device, resource<window>? window, int swapchain_composition, int present_mode) -> bool")
+    "Changes the swapchain parameters for the given claimed window.\ndevice: a GPU context.\nwindow: an sdl.Window that has been claimed.\nswapchain_composition: the desired composition of the swapchain.\npresent_mode: the desired present mode for the swapchain.\nReturns true if successful, false on error; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPUSwapchainParameters")
 (VM &vm, LResource * device, LResource * window, iint swapchain_composition, iint present_mode) {
     (void)vm;
     auto ret_ = SDL_SetGPUSwapchainParameters((SDL_GPUDevice *)HP(device), (SDL_Window *)HP(window), (SDL_GPUSwapchainComposition)swapchain_composition, (SDL_GPUPresentMode)present_mode);
@@ -7976,14 +7976,14 @@ BUILTIN(set_gpu_swapchain_parameters, "device,window,swapchain_composition,prese
 }
 
 BUILTIN(set_gpu_texture_name, "device,texture,text", "R:gpudevice?R:gputexture?S?", "",
-    "SDL_SetGPUTextureName(resource<gpudevice>? device, resource<gputexture>? texture, string? text)")
+    "Sets an arbitrary string constant to label a texture.\ndevice: a GPU Context.\ntexture: a texture to attach the name to.\ntext: a UTF-8 string constant to mark as the name of the texture.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPUTextureName")
 (VM &vm, LResource * device, LResource * texture, LString * text) {
     (void)vm;
     SDL_SetGPUTextureName((SDL_GPUDevice *)HP(device), (SDL_GPUTexture *)HP(texture), (text ? text->data() : nullptr));
 }
 
 BUILTIN(_set_gpu_viewport, "render_pass,viewport", "R:gpurenderpass?A", "",
-    "SDL_SetGPUViewport(resource<gpurenderpass>? render_pass, sdl.GPUViewport? viewport)")
+    "Sets the current viewport state on a command buffer.\nrender_pass: a render pass handle.\nviewport: the viewport to set.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGPUViewport")
 (VM &vm, LResource * render_pass, RefObj * viewport) {
     (void)vm;
     Arena arena;
@@ -7994,14 +7994,14 @@ BUILTIN(_set_gpu_viewport, "render_pass,viewport", "R:gpurenderpass?A", "",
 }
 
 BUILTIN(set_gamepad_events_enabled, "enabled", "B", "",
-    "SDL_SetGamepadEventsEnabled(bool enabled)")
+    "Set the state of gamepad event processing.\nenabled: whether to process gamepad events or not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGamepadEventsEnabled")
 (VM &vm, iint enabled) {
     (void)vm;
     SDL_SetGamepadEventsEnabled((bool)enabled);
 }
 
 BUILTIN(set_gamepad_led, "gamepad,red,green,blue", "R:gamepad?III", "B",
-    "SDL_SetGamepadLED(resource<gamepad>? gamepad, int red, int green, int blue) -> bool")
+    "Update a gamepad's LED color.\ngamepad: the gamepad to update.\nred: the intensity of the red LED.\ngreen: the intensity of the green LED.\nblue: the intensity of the blue LED.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGamepadLED")
 (VM &vm, LResource * gamepad, iint red, iint green, iint blue) {
     (void)vm;
     auto ret_ = SDL_SetGamepadLED((SDL_Gamepad *)HP(gamepad), (Uint8)red, (Uint8)green, (Uint8)blue);
@@ -8009,7 +8009,7 @@ BUILTIN(set_gamepad_led, "gamepad,red,green,blue", "R:gamepad?III", "B",
 }
 
 BUILTIN(set_gamepad_mapping, "instance_id,mapping", "IS?", "B",
-    "SDL_SetGamepadMapping(int instance_id, string? mapping) -> bool")
+    "Set the current mapping of a joystick or gamepad.\ninstance_id: the joystick instance ID.\nmapping: the mapping to use for this device, or nil to clear the mapping.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGamepadMapping")
 (VM &vm, iint instance_id, LString * mapping) {
     (void)vm;
     auto ret_ = SDL_SetGamepadMapping((SDL_JoystickID)instance_id, (mapping ? mapping->data() : nullptr));
@@ -8017,7 +8017,7 @@ BUILTIN(set_gamepad_mapping, "instance_id,mapping", "IS?", "B",
 }
 
 BUILTIN(set_gamepad_player_index, "gamepad,player_index", "R:gamepad?I", "B",
-    "SDL_SetGamepadPlayerIndex(resource<gamepad>? gamepad, int player_index) -> bool")
+    "Set the player index of an opened gamepad.\ngamepad: the gamepad object to adjust.\nplayer_index: player index to assign to this gamepad, or -1 to clear the player index and turn off player LEDs.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGamepadPlayerIndex")
 (VM &vm, LResource * gamepad, iint player_index) {
     (void)vm;
     auto ret_ = SDL_SetGamepadPlayerIndex((SDL_Gamepad *)HP(gamepad), (int)player_index);
@@ -8025,7 +8025,7 @@ BUILTIN(set_gamepad_player_index, "gamepad,player_index", "R:gamepad?I", "B",
 }
 
 BUILTIN(set_gamepad_sensor_enabled, "gamepad,type,enabled", "R:gamepad?IB", "B",
-    "SDL_SetGamepadSensorEnabled(resource<gamepad>? gamepad, int type, bool enabled) -> bool")
+    "Set whether data reporting for a gamepad sensor is enabled.\ngamepad: the gamepad to update.\ntype: the type of sensor to enable/disable.\nenabled: whether data reporting should be enabled.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetGamepadSensorEnabled")
 (VM &vm, LResource * gamepad, iint type, iint enabled) {
     (void)vm;
     auto ret_ = SDL_SetGamepadSensorEnabled((SDL_Gamepad *)HP(gamepad), (SDL_SensorType)type, (bool)enabled);
@@ -8033,7 +8033,7 @@ BUILTIN(set_gamepad_sensor_enabled, "gamepad,type,enabled", "R:gamepad?IB", "B",
 }
 
 BUILTIN(set_haptic_autocenter, "haptic,autocenter", "R:haptic?I", "B",
-    "SDL_SetHapticAutocenter(resource<haptic>? haptic, int autocenter) -> bool")
+    "Set the global autocenter of the device.\nhaptic: the sdl.Haptic device to set autocentering on.\nautocenter: value to set autocenter to (0-100).\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetHapticAutocenter")
 (VM &vm, LResource * haptic, iint autocenter) {
     (void)vm;
     auto ret_ = SDL_SetHapticAutocenter((SDL_Haptic *)HP(haptic), (int)autocenter);
@@ -8041,7 +8041,7 @@ BUILTIN(set_haptic_autocenter, "haptic,autocenter", "R:haptic?I", "B",
 }
 
 BUILTIN(set_haptic_gain, "haptic,gain", "R:haptic?I", "B",
-    "SDL_SetHapticGain(resource<haptic>? haptic, int gain) -> bool")
+    "Set the global gain of the specified haptic device.\nhaptic: the sdl.Haptic device to set the gain on.\ngain: value to set the gain to, should be between 0 and 100 (0 - 100).\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetHapticGain")
 (VM &vm, LResource * haptic, iint gain) {
     (void)vm;
     auto ret_ = SDL_SetHapticGain((SDL_Haptic *)HP(haptic), (int)gain);
@@ -8049,7 +8049,7 @@ BUILTIN(set_haptic_gain, "haptic,gain", "R:haptic?I", "B",
 }
 
 BUILTIN(set_hint, "name,value", "S?S?", "B",
-    "SDL_SetHint(string? name, string? value) -> bool")
+    "Set a hint with normal priority.\nname: the hint to set.\nvalue: the value of the hint variable.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetHint")
 (VM &vm, LString * name, LString * value) {
     (void)vm;
     auto ret_ = SDL_SetHint((name ? name->data() : nullptr), (value ? value->data() : nullptr));
@@ -8057,7 +8057,7 @@ BUILTIN(set_hint, "name,value", "S?S?", "B",
 }
 
 BUILTIN(set_hint_with_priority, "name,value,priority", "S?S?I", "B",
-    "SDL_SetHintWithPriority(string? name, string? value, int priority) -> bool")
+    "Set a hint with a specific priority.\nname: the hint to set.\nvalue: the value of the hint variable.\npriority: the sdl.HintPriority level for the hint.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetHintWithPriority")
 (VM &vm, LString * name, LString * value, iint priority) {
     (void)vm;
     auto ret_ = SDL_SetHintWithPriority((name ? name->data() : nullptr), (value ? value->data() : nullptr), (SDL_HintPriority)priority);
@@ -8065,14 +8065,14 @@ BUILTIN(set_hint_with_priority, "name,value,priority", "S?S?I", "B",
 }
 
 BUILTIN(set_joystick_events_enabled, "enabled", "B", "",
-    "SDL_SetJoystickEventsEnabled(bool enabled)")
+    "Set the state of joystick event processing.\nenabled: whether to process joystick events or not.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetJoystickEventsEnabled")
 (VM &vm, iint enabled) {
     (void)vm;
     SDL_SetJoystickEventsEnabled((bool)enabled);
 }
 
 BUILTIN(set_joystick_led, "joystick,red,green,blue", "R:joystick?III", "B",
-    "SDL_SetJoystickLED(resource<joystick>? joystick, int red, int green, int blue) -> bool")
+    "Update a joystick's LED color.\njoystick: the joystick to update.\nred: the intensity of the red LED.\ngreen: the intensity of the green LED.\nblue: the intensity of the blue LED.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetJoystickLED")
 (VM &vm, LResource * joystick, iint red, iint green, iint blue) {
     (void)vm;
     auto ret_ = SDL_SetJoystickLED((SDL_Joystick *)HP(joystick), (Uint8)red, (Uint8)green, (Uint8)blue);
@@ -8080,7 +8080,7 @@ BUILTIN(set_joystick_led, "joystick,red,green,blue", "R:joystick?III", "B",
 }
 
 BUILTIN(set_joystick_player_index, "joystick,player_index", "R:joystick?I", "B",
-    "SDL_SetJoystickPlayerIndex(resource<joystick>? joystick, int player_index) -> bool")
+    "Set the player index of an opened joystick.\njoystick: the sdl.Joystick obtained from sdl.open_joystick().\nplayer_index: player index to assign to this joystick, or -1 to clear the player index and turn off player LEDs.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetJoystickPlayerIndex")
 (VM &vm, LResource * joystick, iint player_index) {
     (void)vm;
     auto ret_ = SDL_SetJoystickPlayerIndex((SDL_Joystick *)HP(joystick), (int)player_index);
@@ -8088,7 +8088,7 @@ BUILTIN(set_joystick_player_index, "joystick,player_index", "R:joystick?I", "B",
 }
 
 BUILTIN(set_joystick_virtual_axis, "joystick,axis,value", "R:joystick?II", "B",
-    "SDL_SetJoystickVirtualAxis(resource<joystick>? joystick, int axis, int value) -> bool")
+    "Set the state of an axis on an opened virtual joystick.\njoystick: the virtual joystick on which to set state.\naxis: the index of the axis on the virtual joystick to update.\nvalue: the new value for the specified axis.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetJoystickVirtualAxis")
 (VM &vm, LResource * joystick, iint axis, iint value) {
     (void)vm;
     auto ret_ = SDL_SetJoystickVirtualAxis((SDL_Joystick *)HP(joystick), (int)axis, (Sint16)value);
@@ -8096,7 +8096,7 @@ BUILTIN(set_joystick_virtual_axis, "joystick,axis,value", "R:joystick?II", "B",
 }
 
 BUILTIN(set_joystick_virtual_ball, "joystick,ball,xrel,yrel", "R:joystick?III", "B",
-    "SDL_SetJoystickVirtualBall(resource<joystick>? joystick, int ball, int xrel, int yrel) -> bool")
+    "Generate ball motion on an opened virtual joystick.\njoystick: the virtual joystick on which to set state.\nball: the index of the ball on the virtual joystick to update.\nxrel: the relative motion on the X axis.\nyrel: the relative motion on the Y axis.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetJoystickVirtualBall")
 (VM &vm, LResource * joystick, iint ball, iint xrel, iint yrel) {
     (void)vm;
     auto ret_ = SDL_SetJoystickVirtualBall((SDL_Joystick *)HP(joystick), (int)ball, (Sint16)xrel, (Sint16)yrel);
@@ -8104,7 +8104,7 @@ BUILTIN(set_joystick_virtual_ball, "joystick,ball,xrel,yrel", "R:joystick?III", 
 }
 
 BUILTIN(set_joystick_virtual_button, "joystick,button,down", "R:joystick?IB", "B",
-    "SDL_SetJoystickVirtualButton(resource<joystick>? joystick, int button, bool down) -> bool")
+    "Set the state of a button on an opened virtual joystick.\njoystick: the virtual joystick on which to set state.\nbutton: the index of the button on the virtual joystick to update.\ndown: true if the button is pressed, false otherwise.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetJoystickVirtualButton")
 (VM &vm, LResource * joystick, iint button, iint down) {
     (void)vm;
     auto ret_ = SDL_SetJoystickVirtualButton((SDL_Joystick *)HP(joystick), (int)button, (bool)down);
@@ -8112,7 +8112,7 @@ BUILTIN(set_joystick_virtual_button, "joystick,button,down", "R:joystick?IB", "B
 }
 
 BUILTIN(set_joystick_virtual_hat, "joystick,hat,value", "R:joystick?II", "B",
-    "SDL_SetJoystickVirtualHat(resource<joystick>? joystick, int hat, int value) -> bool")
+    "Set the state of a hat on an opened virtual joystick.\njoystick: the virtual joystick on which to set state.\nhat: the index of the hat on the virtual joystick to update.\nvalue: the new value for the specified hat.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetJoystickVirtualHat")
 (VM &vm, LResource * joystick, iint hat, iint value) {
     (void)vm;
     auto ret_ = SDL_SetJoystickVirtualHat((SDL_Joystick *)HP(joystick), (int)hat, (Uint8)value);
@@ -8120,7 +8120,7 @@ BUILTIN(set_joystick_virtual_hat, "joystick,hat,value", "R:joystick?II", "B",
 }
 
 BUILTIN(set_joystick_virtual_touchpad, "joystick,touchpad,finger,down,x,y,pressure", "R:joystick?IIBFFF", "B",
-    "SDL_SetJoystickVirtualTouchpad(resource<joystick>? joystick, int touchpad, int finger, bool down, float x, float y, float pressure) -> bool")
+    "Set touchpad finger state on an opened virtual joystick.\njoystick: the virtual joystick on which to set state.\ntouchpad: the index of the touchpad on the virtual joystick to update.\nfinger: the index of the finger on the touchpad to set.\ndown: true if the finger is pressed, false if the finger is released.\nx: the x coordinate of the finger on the touchpad, normalized 0 to 1, with the origin in the upper left.\ny: the y coordinate of the finger on the touchpad, normalized 0 to 1, with the origin in the upper left.\npressure: the pressure of the finger.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetJoystickVirtualTouchpad")
 (VM &vm, LResource * joystick, iint touchpad, iint finger, iint down, double x, double y, double pressure) {
     (void)vm;
     auto ret_ = SDL_SetJoystickVirtualTouchpad((SDL_Joystick *)HP(joystick), (int)touchpad, (int)finger, (bool)down, (float)x, (float)y, (float)pressure);
@@ -8128,21 +8128,21 @@ BUILTIN(set_joystick_virtual_touchpad, "joystick,touchpad,finger,down,x,y,pressu
 }
 
 BUILTIN(set_log_priorities, "priority", "I", "",
-    "SDL_SetLogPriorities(int priority)")
+    "Set the priority of all log categories.\npriority: the sdl.LogPriority to assign.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetLogPriorities")
 (VM &vm, iint priority) {
     (void)vm;
     SDL_SetLogPriorities((SDL_LogPriority)priority);
 }
 
 BUILTIN(set_log_priority, "category,priority", "II", "",
-    "SDL_SetLogPriority(int category, int priority)")
+    "Set the priority of a particular log category.\ncategory: the category to assign a priority to.\npriority: the sdl.LogPriority to assign.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetLogPriority")
 (VM &vm, iint category, iint priority) {
     (void)vm;
     SDL_SetLogPriority((int)category, (SDL_LogPriority)priority);
 }
 
 BUILTIN(set_log_priority_prefix, "priority,prefix", "IS?", "B",
-    "SDL_SetLogPriorityPrefix(int priority, string? prefix) -> bool")
+    "Set the text prepended to log messages of a given priority.\npriority: the sdl.LogPriority to modify.\nprefix: the prefix to use for that log priority, or nil to use no prefix.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetLogPriorityPrefix")
 (VM &vm, iint priority, LString * prefix) {
     (void)vm;
     auto ret_ = SDL_SetLogPriorityPrefix((SDL_LogPriority)priority, (prefix ? prefix->data() : nullptr));
@@ -8150,14 +8150,14 @@ BUILTIN(set_log_priority_prefix, "priority,prefix", "IS?", "B",
 }
 
 BUILTIN(set_mod_state, "modstate", "I", "",
-    "SDL_SetModState(int modstate)")
+    "Set the current key modifier state for the keyboard.\nmodstate: the desired sdl.Keymod for the keyboard.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetModState")
 (VM &vm, iint modstate) {
     (void)vm;
     SDL_SetModState((SDL_Keymod)modstate);
 }
 
 BUILTIN(set_number_property, "props,name,value", "IS?I", "B",
-    "SDL_SetNumberProperty(int props, string? name, int value) -> bool")
+    "Set an integer property in a group of properties.\nprops: the properties to modify.\nname: the name of the property to modify.\nvalue: the new value of the property.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetNumberProperty")
 (VM &vm, iint props, LString * name, iint value) {
     (void)vm;
     auto ret_ = SDL_SetNumberProperty((SDL_PropertiesID)props, (name ? name->data() : nullptr), (Sint64)value);
@@ -8165,7 +8165,7 @@ BUILTIN(set_number_property, "props,name,value", "IS?I", "B",
 }
 
 BUILTIN(_set_palette_colors, "palette,colors,firstcolor,ncolors", "R:palette?AII", "B",
-    "SDL_SetPaletteColors(resource<palette>? palette, sdl.Color? colors, int firstcolor, int ncolors) -> bool")
+    "Set a range of colors in a palette.\npalette: the sdl.Palette structure to modify.\ncolors: an array of sdl.Color structures to copy into the palette.\nfirstcolor: the index of the first palette entry to modify.\nncolors: the number of entries to modify.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetPaletteColors")
 (VM &vm, LResource * palette, RefObj * colors, iint firstcolor, iint ncolors) {
     (void)vm;
     Arena arena;
@@ -8177,7 +8177,7 @@ BUILTIN(_set_palette_colors, "palette,colors,firstcolor,ncolors", "R:palette?AII
 }
 
 BUILTIN(set_primary_selection_text, "text", "S?", "B",
-    "SDL_SetPrimarySelectionText(string? text) -> bool")
+    "Put UTF-8 text into the primary selection.\ntext: the text to store in the primary selection.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetPrimarySelectionText")
 (VM &vm, LString * text) {
     (void)vm;
     auto ret_ = SDL_SetPrimarySelectionText((text ? text->data() : nullptr));
@@ -8185,7 +8185,7 @@ BUILTIN(set_primary_selection_text, "text", "S?", "B",
 }
 
 BUILTIN(_set_render_clip_rect, "renderer,rect", "R:renderer?A", "B",
-    "SDL_SetRenderClipRect(resource<renderer>? renderer, sdl.Rect? rect) -> bool")
+    "Set the clip rectangle for rendering on the specified target.\nrenderer: the rendering context.\nrect: an sdl.Rect structure representing the clip area, relative to the viewport, or nil to disable clipping.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderClipRect")
 (VM &vm, LResource * renderer, RefObj * rect) {
     (void)vm;
     Arena arena;
@@ -8197,7 +8197,7 @@ BUILTIN(_set_render_clip_rect, "renderer,rect", "R:renderer?A", "B",
 }
 
 BUILTIN(set_render_color_scale, "renderer,scale", "R:renderer?F", "B",
-    "SDL_SetRenderColorScale(resource<renderer>? renderer, float scale) -> bool")
+    "Set the color scale used for render operations.\nrenderer: the rendering context.\nscale: the color scale value.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderColorScale")
 (VM &vm, LResource * renderer, double scale) {
     (void)vm;
     auto ret_ = SDL_SetRenderColorScale((SDL_Renderer *)HP(renderer), (float)scale);
@@ -8205,7 +8205,7 @@ BUILTIN(set_render_color_scale, "renderer,scale", "R:renderer?F", "B",
 }
 
 BUILTIN(set_render_draw_blend_mode, "renderer,blendMode", "R:renderer?I", "B",
-    "SDL_SetRenderDrawBlendMode(resource<renderer>? renderer, int blendMode) -> bool")
+    "Set the blend mode used for drawing operations.\nrenderer: the rendering context.\nblendMode: the sdl.BlendMode to use for blending.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderDrawBlendMode")
 (VM &vm, LResource * renderer, iint blendMode) {
     (void)vm;
     auto ret_ = SDL_SetRenderDrawBlendMode((SDL_Renderer *)HP(renderer), (SDL_BlendMode)blendMode);
@@ -8213,7 +8213,7 @@ BUILTIN(set_render_draw_blend_mode, "renderer,blendMode", "R:renderer?I", "B",
 }
 
 BUILTIN(set_render_draw_color, "renderer,r,g,b,a", "R:renderer?IIII", "B",
-    "SDL_SetRenderDrawColor(resource<renderer>? renderer, int r, int g, int b, int a) -> bool")
+    "Set the color used for drawing operations.\nrenderer: the rendering context.\nr: the red value used to draw on the rendering target.\ng: the green value used to draw on the rendering target.\nb: the blue value used to draw on the rendering target.\na: the alpha value used to draw on the rendering target; usually `sdl.ALPHA_OPAQUE` (255). Use sdl.set_render_draw_blend_mode to specify how the alpha channel is used.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderDrawColor")
 (VM &vm, LResource * renderer, iint r, iint g, iint b, iint a) {
     (void)vm;
     auto ret_ = SDL_SetRenderDrawColor((SDL_Renderer *)HP(renderer), (Uint8)r, (Uint8)g, (Uint8)b, (Uint8)a);
@@ -8221,7 +8221,7 @@ BUILTIN(set_render_draw_color, "renderer,r,g,b,a", "R:renderer?IIII", "B",
 }
 
 BUILTIN(set_render_draw_color_float, "renderer,r,g,b,a", "R:renderer?FFFF", "B",
-    "SDL_SetRenderDrawColorFloat(resource<renderer>? renderer, float r, float g, float b, float a) -> bool")
+    "Set the color used for drawing operations (Rect, Line and Clear).\nrenderer: the rendering context.\nr: the red value used to draw on the rendering target.\ng: the green value used to draw on the rendering target.\nb: the blue value used to draw on the rendering target.\na: the alpha value used to draw on the rendering target. Use sdl.set_render_draw_blend_mode to specify how the alpha channel is used.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderDrawColorFloat")
 (VM &vm, LResource * renderer, double r, double g, double b, double a) {
     (void)vm;
     auto ret_ = SDL_SetRenderDrawColorFloat((SDL_Renderer *)HP(renderer), (float)r, (float)g, (float)b, (float)a);
@@ -8229,7 +8229,7 @@ BUILTIN(set_render_draw_color_float, "renderer,r,g,b,a", "R:renderer?FFFF", "B",
 }
 
 BUILTIN(set_render_logical_presentation, "renderer,w,h,mode", "R:renderer?III", "B",
-    "SDL_SetRenderLogicalPresentation(resource<renderer>? renderer, int w, int h, int mode) -> bool")
+    "Set a device-independent resolution and presentation mode for rendering.\nrenderer: the rendering context.\nw: the width of the logical resolution.\nh: the height of the logical resolution.\nmode: the presentation mode used.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderLogicalPresentation")
 (VM &vm, LResource * renderer, iint w, iint h, iint mode) {
     (void)vm;
     auto ret_ = SDL_SetRenderLogicalPresentation((SDL_Renderer *)HP(renderer), (int)w, (int)h, (SDL_RendererLogicalPresentation)mode);
@@ -8237,7 +8237,7 @@ BUILTIN(set_render_logical_presentation, "renderer,w,h,mode", "R:renderer?III", 
 }
 
 BUILTIN(set_render_scale, "renderer,scaleX,scaleY", "R:renderer?FF", "B",
-    "SDL_SetRenderScale(resource<renderer>? renderer, float scaleX, float scaleY) -> bool")
+    "Set the drawing scale for rendering on the current target.\nrenderer: the rendering context.\nscaleX: the horizontal scaling factor.\nscaleY: the vertical scaling factor.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderScale")
 (VM &vm, LResource * renderer, double scaleX, double scaleY) {
     (void)vm;
     auto ret_ = SDL_SetRenderScale((SDL_Renderer *)HP(renderer), (float)scaleX, (float)scaleY);
@@ -8245,7 +8245,7 @@ BUILTIN(set_render_scale, "renderer,scaleX,scaleY", "R:renderer?FF", "B",
 }
 
 BUILTIN(set_render_target, "renderer,texture", "R:renderer?R:texture?", "B",
-    "SDL_SetRenderTarget(resource<renderer>? renderer, resource<texture>? texture) -> bool")
+    "Set a texture as the current rendering target.\nrenderer: the rendering context.\ntexture: the targeted texture, which must be created with the `sdl.TEXTUREACCESS_TARGET` flag, or nil to render to the window instead of a texture.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderTarget")
 (VM &vm, LResource * renderer, LResource * texture) {
     (void)vm;
     auto ret_ = SDL_SetRenderTarget((SDL_Renderer *)HP(renderer), (SDL_Texture *)HP(texture));
@@ -8253,7 +8253,7 @@ BUILTIN(set_render_target, "renderer,texture", "R:renderer?R:texture?", "B",
 }
 
 BUILTIN(set_render_texture_address_mode, "renderer,u_mode,v_mode", "R:renderer?II", "B",
-    "SDL_SetRenderTextureAddressMode(resource<renderer>? renderer, int u_mode, int v_mode) -> bool")
+    "Set the texture addressing mode used in sdl.render_geometry().\nrenderer: the rendering context.\nu_mode: the sdl.TextureAddressMode to use for horizontal texture coordinates in sdl.render_geometry().\nv_mode: the sdl.TextureAddressMode to use for vertical texture coordinates in sdl.render_geometry().\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderTextureAddressMode")
 (VM &vm, LResource * renderer, iint u_mode, iint v_mode) {
     (void)vm;
     auto ret_ = SDL_SetRenderTextureAddressMode((SDL_Renderer *)HP(renderer), (SDL_TextureAddressMode)u_mode, (SDL_TextureAddressMode)v_mode);
@@ -8261,7 +8261,7 @@ BUILTIN(set_render_texture_address_mode, "renderer,u_mode,v_mode", "R:renderer?I
 }
 
 BUILTIN(set_render_v_sync, "renderer,vsync", "R:renderer?I", "B",
-    "SDL_SetRenderVSync(resource<renderer>? renderer, int vsync) -> bool")
+    "Toggle VSync of the given renderer.\nrenderer: the renderer to toggle.\nvsync: the vertical refresh sync interval.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderVSync")
 (VM &vm, LResource * renderer, iint vsync) {
     (void)vm;
     auto ret_ = SDL_SetRenderVSync((SDL_Renderer *)HP(renderer), (int)vsync);
@@ -8269,7 +8269,7 @@ BUILTIN(set_render_v_sync, "renderer,vsync", "R:renderer?I", "B",
 }
 
 BUILTIN(_set_render_viewport, "renderer,rect", "R:renderer?A", "B",
-    "SDL_SetRenderViewport(resource<renderer>? renderer, sdl.Rect? rect) -> bool")
+    "Set the drawing area for rendering on the current target.\nrenderer: the rendering context.\nrect: the sdl.Rect structure representing the drawing area, or nil to set the viewport to the entire target.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetRenderViewport")
 (VM &vm, LResource * renderer, RefObj * rect) {
     (void)vm;
     Arena arena;
@@ -8281,7 +8281,7 @@ BUILTIN(_set_render_viewport, "renderer,rect", "R:renderer?A", "B",
 }
 
 BUILTIN(set_scancode_name, "scancode,name", "IS?", "B",
-    "SDL_SetScancodeName(int scancode, string? name) -> bool")
+    "Set a human-readable name for a scancode.\nscancode: the desired sdl.Scancode.\nname: the name to use for the scancode, encoded as UTF-8. The string is not copied, so the pointer given to this function must stay valid while SDL is being used.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetScancodeName")
 (VM &vm, iint scancode, LString * name) {
     (void)vm;
     auto ret_ = SDL_SetScancodeName((SDL_Scancode)scancode, (name ? name->data() : nullptr));
@@ -8289,7 +8289,7 @@ BUILTIN(set_scancode_name, "scancode,name", "IS?", "B",
 }
 
 BUILTIN(set_string_property, "props,name,value", "IS?S?", "B",
-    "SDL_SetStringProperty(int props, string? name, string? value) -> bool")
+    "Set a string property in a group of properties.\nprops: the properties to modify.\nname: the name of the property to modify.\nvalue: the new value of the property, or nil to delete the property.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetStringProperty")
 (VM &vm, iint props, LString * name, LString * value) {
     (void)vm;
     auto ret_ = SDL_SetStringProperty((SDL_PropertiesID)props, (name ? name->data() : nullptr), (value ? value->data() : nullptr));
@@ -8297,7 +8297,7 @@ BUILTIN(set_string_property, "props,name,value", "IS?S?", "B",
 }
 
 BUILTIN(set_surface_alpha_mod, "surface,alpha", "R:surface?I", "B",
-    "SDL_SetSurfaceAlphaMod(resource<surface>? surface, int alpha) -> bool")
+    "Set an additional alpha value used in blit operations.\nsurface: the sdl.Surface structure to update.\nalpha: the alpha value multiplied into blit operations.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetSurfaceAlphaMod")
 (VM &vm, LResource * surface, iint alpha) {
     (void)vm;
     auto ret_ = SDL_SetSurfaceAlphaMod((SDL_Surface *)HP(surface), (Uint8)alpha);
@@ -8305,7 +8305,7 @@ BUILTIN(set_surface_alpha_mod, "surface,alpha", "R:surface?I", "B",
 }
 
 BUILTIN(set_surface_blend_mode, "surface,blendMode", "R:surface?I", "B",
-    "SDL_SetSurfaceBlendMode(resource<surface>? surface, int blendMode) -> bool")
+    "Set the blend mode used for blit operations.\nsurface: the sdl.Surface structure to update.\nblendMode: the sdl.BlendMode to use for blit blending.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetSurfaceBlendMode")
 (VM &vm, LResource * surface, iint blendMode) {
     (void)vm;
     auto ret_ = SDL_SetSurfaceBlendMode((SDL_Surface *)HP(surface), (SDL_BlendMode)blendMode);
@@ -8313,7 +8313,7 @@ BUILTIN(set_surface_blend_mode, "surface,blendMode", "R:surface?I", "B",
 }
 
 BUILTIN(_set_surface_clip_rect, "surface,rect", "R:surface?A", "B",
-    "SDL_SetSurfaceClipRect(resource<surface>? surface, sdl.Rect? rect) -> bool")
+    "Set the clipping rectangle for a surface.\nsurface: the sdl.Surface structure to be clipped.\nrect: the sdl.Rect structure representing the clipping rectangle, or nil to disable clipping.\nReturns true if the rectangle intersects the surface, otherwise false and blits will be completely clipped.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetSurfaceClipRect")
 (VM &vm, LResource * surface, RefObj * rect) {
     (void)vm;
     Arena arena;
@@ -8325,7 +8325,7 @@ BUILTIN(_set_surface_clip_rect, "surface,rect", "R:surface?A", "B",
 }
 
 BUILTIN(set_surface_color_key, "surface,enabled,key", "R:surface?BI", "B",
-    "SDL_SetSurfaceColorKey(resource<surface>? surface, bool enabled, int key) -> bool")
+    "Set the color key (transparent pixel) in a surface.\nsurface: the sdl.Surface structure to update.\nenabled: true to enable color key, false to disable color key.\nkey: the transparent pixel.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetSurfaceColorKey")
 (VM &vm, LResource * surface, iint enabled, iint key) {
     (void)vm;
     auto ret_ = SDL_SetSurfaceColorKey((SDL_Surface *)HP(surface), (bool)enabled, (Uint32)key);
@@ -8333,7 +8333,7 @@ BUILTIN(set_surface_color_key, "surface,enabled,key", "R:surface?BI", "B",
 }
 
 BUILTIN(set_surface_color_mod, "surface,r,g,b", "R:surface?III", "B",
-    "SDL_SetSurfaceColorMod(resource<surface>? surface, int r, int g, int b) -> bool")
+    "Set an additional color value multiplied into blit operations.\nsurface: the sdl.Surface structure to update.\nr: the red color value multiplied into blit operations.\ng: the green color value multiplied into blit operations.\nb: the blue color value multiplied into blit operations.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetSurfaceColorMod")
 (VM &vm, LResource * surface, iint r, iint g, iint b) {
     (void)vm;
     auto ret_ = SDL_SetSurfaceColorMod((SDL_Surface *)HP(surface), (Uint8)r, (Uint8)g, (Uint8)b);
@@ -8341,7 +8341,7 @@ BUILTIN(set_surface_color_mod, "surface,r,g,b", "R:surface?III", "B",
 }
 
 BUILTIN(set_surface_colorspace, "surface,colorspace", "R:surface?I", "B",
-    "SDL_SetSurfaceColorspace(resource<surface>? surface, int colorspace) -> bool")
+    "Set the colorspace used by a surface.\nsurface: the sdl.Surface structure to update.\ncolorspace: an sdl.Colorspace value describing the surface colorspace.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetSurfaceColorspace")
 (VM &vm, LResource * surface, iint colorspace) {
     (void)vm;
     auto ret_ = SDL_SetSurfaceColorspace((SDL_Surface *)HP(surface), (SDL_Colorspace)colorspace);
@@ -8349,7 +8349,7 @@ BUILTIN(set_surface_colorspace, "surface,colorspace", "R:surface?I", "B",
 }
 
 BUILTIN(set_surface_palette, "surface,palette", "R:surface?R:palette?", "B",
-    "SDL_SetSurfacePalette(resource<surface>? surface, resource<palette>? palette) -> bool")
+    "Set the palette used by a surface.\nsurface: the sdl.Surface structure to update.\npalette: the sdl.Palette structure to use.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetSurfacePalette")
 (VM &vm, LResource * surface, LResource * palette) {
     (void)vm;
     auto ret_ = SDL_SetSurfacePalette((SDL_Surface *)HP(surface), (SDL_Palette *)HP(palette));
@@ -8357,7 +8357,7 @@ BUILTIN(set_surface_palette, "surface,palette", "R:surface?R:palette?", "B",
 }
 
 BUILTIN(set_surface_rle, "surface,enabled", "R:surface?B", "B",
-    "SDL_SetSurfaceRLE(resource<surface>? surface, bool enabled) -> bool")
+    "Set the RLE acceleration hint for a surface.\nsurface: the sdl.Surface structure to optimize.\nenabled: true to enable RLE acceleration, false to disable it.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetSurfaceRLE")
 (VM &vm, LResource * surface, iint enabled) {
     (void)vm;
     auto ret_ = SDL_SetSurfaceRLE((SDL_Surface *)HP(surface), (bool)enabled);
@@ -8365,7 +8365,7 @@ BUILTIN(set_surface_rle, "surface,enabled", "R:surface?B", "B",
 }
 
 BUILTIN(_set_text_input_area, "window,rect,cursor", "R:window?AI", "B",
-    "SDL_SetTextInputArea(resource<window>? window, sdl.Rect? rect, int cursor) -> bool")
+    "Set the area used to type Unicode text input.\nwindow: the window for which to set the text input area.\nrect: the sdl.Rect representing the text input area, in window coordinates, or nil to clear it.\ncursor: the offset of the current cursor location relative to `rect->x`, in window coordinates.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTextInputArea")
 (VM &vm, LResource * window, RefObj * rect, iint cursor) {
     (void)vm;
     Arena arena;
@@ -8377,7 +8377,7 @@ BUILTIN(_set_text_input_area, "window,rect,cursor", "R:window?AI", "B",
 }
 
 BUILTIN(set_texture_alpha_mod, "texture,alpha", "R:texture?I", "B",
-    "SDL_SetTextureAlphaMod(resource<texture>? texture, int alpha) -> bool")
+    "Set an additional alpha value multiplied into render copy operations.\ntexture: the texture to update.\nalpha: the source alpha value multiplied into copy operations.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTextureAlphaMod")
 (VM &vm, LResource * texture, iint alpha) {
     (void)vm;
     auto ret_ = SDL_SetTextureAlphaMod((SDL_Texture *)HP(texture), (Uint8)alpha);
@@ -8385,7 +8385,7 @@ BUILTIN(set_texture_alpha_mod, "texture,alpha", "R:texture?I", "B",
 }
 
 BUILTIN(set_texture_alpha_mod_float, "texture,alpha", "R:texture?F", "B",
-    "SDL_SetTextureAlphaModFloat(resource<texture>? texture, float alpha) -> bool")
+    "Set an additional alpha value multiplied into render copy operations.\ntexture: the texture to update.\nalpha: the source alpha value multiplied into copy operations.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTextureAlphaModFloat")
 (VM &vm, LResource * texture, double alpha) {
     (void)vm;
     auto ret_ = SDL_SetTextureAlphaModFloat((SDL_Texture *)HP(texture), (float)alpha);
@@ -8393,7 +8393,7 @@ BUILTIN(set_texture_alpha_mod_float, "texture,alpha", "R:texture?F", "B",
 }
 
 BUILTIN(set_texture_blend_mode, "texture,blendMode", "R:texture?I", "B",
-    "SDL_SetTextureBlendMode(resource<texture>? texture, int blendMode) -> bool")
+    "Set the blend mode for a texture, used by sdl.render_texture().\ntexture: the texture to update.\nblendMode: the sdl.BlendMode to use for texture blending.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTextureBlendMode")
 (VM &vm, LResource * texture, iint blendMode) {
     (void)vm;
     auto ret_ = SDL_SetTextureBlendMode((SDL_Texture *)HP(texture), (SDL_BlendMode)blendMode);
@@ -8401,7 +8401,7 @@ BUILTIN(set_texture_blend_mode, "texture,blendMode", "R:texture?I", "B",
 }
 
 BUILTIN(set_texture_color_mod, "texture,r,g,b", "R:texture?III", "B",
-    "SDL_SetTextureColorMod(resource<texture>? texture, int r, int g, int b) -> bool")
+    "Set an additional color value multiplied into render copy operations.\ntexture: the texture to update.\nr: the red color value multiplied into copy operations.\ng: the green color value multiplied into copy operations.\nb: the blue color value multiplied into copy operations.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTextureColorMod")
 (VM &vm, LResource * texture, iint r, iint g, iint b) {
     (void)vm;
     auto ret_ = SDL_SetTextureColorMod((SDL_Texture *)HP(texture), (Uint8)r, (Uint8)g, (Uint8)b);
@@ -8409,7 +8409,7 @@ BUILTIN(set_texture_color_mod, "texture,r,g,b", "R:texture?III", "B",
 }
 
 BUILTIN(set_texture_color_mod_float, "texture,r,g,b", "R:texture?FFF", "B",
-    "SDL_SetTextureColorModFloat(resource<texture>? texture, float r, float g, float b) -> bool")
+    "Set an additional color value multiplied into render copy operations.\ntexture: the texture to update.\nr: the red color value multiplied into copy operations.\ng: the green color value multiplied into copy operations.\nb: the blue color value multiplied into copy operations.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTextureColorModFloat")
 (VM &vm, LResource * texture, double r, double g, double b) {
     (void)vm;
     auto ret_ = SDL_SetTextureColorModFloat((SDL_Texture *)HP(texture), (float)r, (float)g, (float)b);
@@ -8417,7 +8417,7 @@ BUILTIN(set_texture_color_mod_float, "texture,r,g,b", "R:texture?FFF", "B",
 }
 
 BUILTIN(set_texture_palette, "texture,palette", "R:texture?R:palette?", "B",
-    "SDL_SetTexturePalette(resource<texture>? texture, resource<palette>? palette) -> bool")
+    "Set the palette used by a texture.\ntexture: the texture to update.\npalette: the sdl.Palette structure to use.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTexturePalette")
 (VM &vm, LResource * texture, LResource * palette) {
     (void)vm;
     auto ret_ = SDL_SetTexturePalette((SDL_Texture *)HP(texture), (SDL_Palette *)HP(palette));
@@ -8425,7 +8425,7 @@ BUILTIN(set_texture_palette, "texture,palette", "R:texture?R:palette?", "B",
 }
 
 BUILTIN(set_texture_scale_mode, "texture,scaleMode", "R:texture?I", "B",
-    "SDL_SetTextureScaleMode(resource<texture>? texture, int scaleMode) -> bool")
+    "Set the scale mode used for texture scale operations.\ntexture: the texture to update.\nscaleMode: the sdl.ScaleMode to use for texture scaling.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTextureScaleMode")
 (VM &vm, LResource * texture, iint scaleMode) {
     (void)vm;
     auto ret_ = SDL_SetTextureScaleMode((SDL_Texture *)HP(texture), (SDL_ScaleMode)scaleMode);
@@ -8433,42 +8433,42 @@ BUILTIN(set_texture_scale_mode, "texture,scaleMode", "R:texture?I", "B",
 }
 
 BUILTIN(set_tray_entry_checked, "entry,checked", "R:trayentry?B", "",
-    "SDL_SetTrayEntryChecked(resource<trayentry>? entry, bool checked)")
+    "Sets whether or not an entry is checked.\nentry: the entry to be updated.\nchecked: true if the entry should be checked; false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTrayEntryChecked")
 (VM &vm, LResource * entry, iint checked) {
     (void)vm;
     SDL_SetTrayEntryChecked((SDL_TrayEntry *)HP(entry), (bool)checked);
 }
 
 BUILTIN(set_tray_entry_enabled, "entry,enabled", "R:trayentry?B", "",
-    "SDL_SetTrayEntryEnabled(resource<trayentry>? entry, bool enabled)")
+    "Sets whether or not an entry is enabled.\nentry: the entry to be updated.\nenabled: true if the entry should be enabled; false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTrayEntryEnabled")
 (VM &vm, LResource * entry, iint enabled) {
     (void)vm;
     SDL_SetTrayEntryEnabled((SDL_TrayEntry *)HP(entry), (bool)enabled);
 }
 
 BUILTIN(set_tray_entry_label, "entry,label", "R:trayentry?S?", "",
-    "SDL_SetTrayEntryLabel(resource<trayentry>? entry, string? label)")
+    "Sets the label of an entry.\nentry: the entry to be updated.\nlabel: the new label for the entry in UTF-8 encoding.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTrayEntryLabel")
 (VM &vm, LResource * entry, LString * label) {
     (void)vm;
     SDL_SetTrayEntryLabel((SDL_TrayEntry *)HP(entry), (label ? label->data() : nullptr));
 }
 
 BUILTIN(set_tray_icon, "tray,icon", "R:tray?R:surface?", "",
-    "SDL_SetTrayIcon(resource<tray>? tray, resource<surface>? icon)")
+    "Updates the system tray icon's icon.\ntray: the tray icon to be updated.\nicon: the new icon. May be nil.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTrayIcon")
 (VM &vm, LResource * tray, LResource * icon) {
     (void)vm;
     SDL_SetTrayIcon((SDL_Tray *)HP(tray), (SDL_Surface *)HP(icon));
 }
 
 BUILTIN(set_tray_tooltip, "tray,tooltip", "R:tray?S?", "",
-    "SDL_SetTrayTooltip(resource<tray>? tray, string? tooltip)")
+    "Updates the system tray icon's tooltip.\ntray: the tray icon to be updated.\ntooltip: the new tooltip in UTF-8 encoding. May be nil.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetTrayTooltip")
 (VM &vm, LResource * tray, LString * tooltip) {
     (void)vm;
     SDL_SetTrayTooltip((SDL_Tray *)HP(tray), (tooltip ? tooltip->data() : nullptr));
 }
 
 BUILTIN(set_window_always_on_top, "window,on_top", "R:window?B", "B",
-    "SDL_SetWindowAlwaysOnTop(resource<window>? window, bool on_top) -> bool")
+    "Set the window to always be above the others.\nwindow: the window of which to change the always on top state.\non_top: true to set the window always on top, false to disable.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowAlwaysOnTop")
 (VM &vm, LResource * window, iint on_top) {
     (void)vm;
     auto ret_ = SDL_SetWindowAlwaysOnTop((SDL_Window *)HP(window), (bool)on_top);
@@ -8476,7 +8476,7 @@ BUILTIN(set_window_always_on_top, "window,on_top", "R:window?B", "B",
 }
 
 BUILTIN(set_window_aspect_ratio, "window,min_aspect,max_aspect", "R:window?FF", "B",
-    "SDL_SetWindowAspectRatio(resource<window>? window, float min_aspect, float max_aspect) -> bool")
+    "Request that the aspect ratio of a window's client area be set.\nwindow: the window to change.\nmin_aspect: the minimum aspect ratio of the window, or 0.0f for no limit.\nmax_aspect: the maximum aspect ratio of the window, or 0.0f for no limit.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowAspectRatio")
 (VM &vm, LResource * window, double min_aspect, double max_aspect) {
     (void)vm;
     auto ret_ = SDL_SetWindowAspectRatio((SDL_Window *)HP(window), (float)min_aspect, (float)max_aspect);
@@ -8484,7 +8484,7 @@ BUILTIN(set_window_aspect_ratio, "window,min_aspect,max_aspect", "R:window?FF", 
 }
 
 BUILTIN(set_window_bordered, "window,bordered", "R:window?B", "B",
-    "SDL_SetWindowBordered(resource<window>? window, bool bordered) -> bool")
+    "Set the border state of a window.\nwindow: the window of which to change the border state.\nbordered: false to remove border, true to add border.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowBordered")
 (VM &vm, LResource * window, iint bordered) {
     (void)vm;
     auto ret_ = SDL_SetWindowBordered((SDL_Window *)HP(window), (bool)bordered);
@@ -8492,7 +8492,7 @@ BUILTIN(set_window_bordered, "window,bordered", "R:window?B", "B",
 }
 
 BUILTIN(set_window_fill_document, "window,fill", "R:window?B", "B",
-    "SDL_SetWindowFillDocument(resource<window>? window, bool fill) -> bool")
+    "Set the window to fill the current document space (Emscripten only).\nwindow: the window of which to change the fill-document state.\nfill: true to set the window to fill the document, false to disable.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowFillDocument")
 (VM &vm, LResource * window, iint fill) {
     (void)vm;
     auto ret_ = SDL_SetWindowFillDocument((SDL_Window *)HP(window), (bool)fill);
@@ -8500,7 +8500,7 @@ BUILTIN(set_window_fill_document, "window,fill", "R:window?B", "B",
 }
 
 BUILTIN(set_window_focusable, "window,focusable", "R:window?B", "B",
-    "SDL_SetWindowFocusable(resource<window>? window, bool focusable) -> bool")
+    "Set whether the window may have input focus.\nwindow: the window to set focusable state.\nfocusable: true to allow input focus, false to not allow input focus.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowFocusable")
 (VM &vm, LResource * window, iint focusable) {
     (void)vm;
     auto ret_ = SDL_SetWindowFocusable((SDL_Window *)HP(window), (bool)focusable);
@@ -8508,7 +8508,7 @@ BUILTIN(set_window_focusable, "window,focusable", "R:window?B", "B",
 }
 
 BUILTIN(set_window_fullscreen, "window,fullscreen", "R:window?B", "B",
-    "SDL_SetWindowFullscreen(resource<window>? window, bool fullscreen) -> bool")
+    "Request that the window's fullscreen state be changed.\nwindow: the window to change.\nfullscreen: true for fullscreen mode, false for windowed mode.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowFullscreen")
 (VM &vm, LResource * window, iint fullscreen) {
     (void)vm;
     auto ret_ = SDL_SetWindowFullscreen((SDL_Window *)HP(window), (bool)fullscreen);
@@ -8516,7 +8516,7 @@ BUILTIN(set_window_fullscreen, "window,fullscreen", "R:window?B", "B",
 }
 
 BUILTIN(_set_window_fullscreen_mode, "window,mode", "R:window?A", "B",
-    "SDL_SetWindowFullscreenMode(resource<window>? window, sdl.DisplayMode? mode) -> bool")
+    "Set the display mode to use when a window is visible and fullscreen.\nwindow: the window to affect.\nmode: a pointer to the display mode to use, which can be nil for borderless fullscreen desktop mode, or one of the fullscreen modes returned by sdl.get_fullscreen_display_modes() to set an exclusive fullscreen mode.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowFullscreenMode")
 (VM &vm, LResource * window, RefObj * mode) {
     (void)vm;
     Arena arena;
@@ -8528,7 +8528,7 @@ BUILTIN(_set_window_fullscreen_mode, "window,mode", "R:window?A", "B",
 }
 
 BUILTIN(set_window_icon, "window,icon", "R:window?R:surface?", "B",
-    "SDL_SetWindowIcon(resource<window>? window, resource<surface>? icon) -> bool")
+    "Set the icon for a window.\nwindow: the window to change.\nicon: an sdl.Surface structure containing the icon for the window.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowIcon")
 (VM &vm, LResource * window, LResource * icon) {
     (void)vm;
     auto ret_ = SDL_SetWindowIcon((SDL_Window *)HP(window), (SDL_Surface *)HP(icon));
@@ -8536,7 +8536,7 @@ BUILTIN(set_window_icon, "window,icon", "R:window?R:surface?", "B",
 }
 
 BUILTIN(set_window_keyboard_grab, "window,grabbed", "R:window?B", "B",
-    "SDL_SetWindowKeyboardGrab(resource<window>? window, bool grabbed) -> bool")
+    "Set a window's keyboard grab mode.\nwindow: the window for which the keyboard grab mode should be set.\ngrabbed: this is true to grab keyboard, and false to release.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowKeyboardGrab")
 (VM &vm, LResource * window, iint grabbed) {
     (void)vm;
     auto ret_ = SDL_SetWindowKeyboardGrab((SDL_Window *)HP(window), (bool)grabbed);
@@ -8544,7 +8544,7 @@ BUILTIN(set_window_keyboard_grab, "window,grabbed", "R:window?B", "B",
 }
 
 BUILTIN(set_window_maximum_size, "window,max_w,max_h", "R:window?II", "B",
-    "SDL_SetWindowMaximumSize(resource<window>? window, int max_w, int max_h) -> bool")
+    "Set the maximum size of a window's client area.\nwindow: the window to change.\nmax_w: the maximum width of the window, or 0 for no limit.\nmax_h: the maximum height of the window, or 0 for no limit.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowMaximumSize")
 (VM &vm, LResource * window, iint max_w, iint max_h) {
     (void)vm;
     auto ret_ = SDL_SetWindowMaximumSize((SDL_Window *)HP(window), (int)max_w, (int)max_h);
@@ -8552,7 +8552,7 @@ BUILTIN(set_window_maximum_size, "window,max_w,max_h", "R:window?II", "B",
 }
 
 BUILTIN(set_window_minimum_size, "window,min_w,min_h", "R:window?II", "B",
-    "SDL_SetWindowMinimumSize(resource<window>? window, int min_w, int min_h) -> bool")
+    "Set the minimum size of a window's client area.\nwindow: the window to change.\nmin_w: the minimum width of the window, or 0 for no limit.\nmin_h: the minimum height of the window, or 0 for no limit.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowMinimumSize")
 (VM &vm, LResource * window, iint min_w, iint min_h) {
     (void)vm;
     auto ret_ = SDL_SetWindowMinimumSize((SDL_Window *)HP(window), (int)min_w, (int)min_h);
@@ -8560,7 +8560,7 @@ BUILTIN(set_window_minimum_size, "window,min_w,min_h", "R:window?II", "B",
 }
 
 BUILTIN(set_window_modal, "window,modal", "R:window?B", "B",
-    "SDL_SetWindowModal(resource<window>? window, bool modal) -> bool")
+    "Toggle the state of the window as modal.\nwindow: the window on which to set the modal state.\nmodal: true to toggle modal status on, false to toggle it off.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowModal")
 (VM &vm, LResource * window, iint modal) {
     (void)vm;
     auto ret_ = SDL_SetWindowModal((SDL_Window *)HP(window), (bool)modal);
@@ -8568,7 +8568,7 @@ BUILTIN(set_window_modal, "window,modal", "R:window?B", "B",
 }
 
 BUILTIN(set_window_mouse_grab, "window,grabbed", "R:window?B", "B",
-    "SDL_SetWindowMouseGrab(resource<window>? window, bool grabbed) -> bool")
+    "Set a window's mouse grab mode.\nwindow: the window for which the mouse grab mode should be set.\ngrabbed: this is true to grab mouse, and false to release.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowMouseGrab")
 (VM &vm, LResource * window, iint grabbed) {
     (void)vm;
     auto ret_ = SDL_SetWindowMouseGrab((SDL_Window *)HP(window), (bool)grabbed);
@@ -8576,7 +8576,7 @@ BUILTIN(set_window_mouse_grab, "window,grabbed", "R:window?B", "B",
 }
 
 BUILTIN(_set_window_mouse_rect, "window,rect", "R:window?A", "B",
-    "SDL_SetWindowMouseRect(resource<window>? window, sdl.Rect? rect) -> bool")
+    "Confines the cursor to the specified area of a window.\nwindow: the window that will be associated with the barrier.\nrect: a rectangle area in window-relative coordinates. If nil the barrier for the specified window will be destroyed.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowMouseRect")
 (VM &vm, LResource * window, RefObj * rect) {
     (void)vm;
     Arena arena;
@@ -8588,7 +8588,7 @@ BUILTIN(_set_window_mouse_rect, "window,rect", "R:window?A", "B",
 }
 
 BUILTIN(set_window_opacity, "window,opacity", "R:window?F", "B",
-    "SDL_SetWindowOpacity(resource<window>? window, float opacity) -> bool")
+    "Set the opacity for a window.\nwindow: the window which will be made transparent or opaque.\nopacity: the opacity value (0.0f - transparent, 1.0f - opaque).\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowOpacity")
 (VM &vm, LResource * window, double opacity) {
     (void)vm;
     auto ret_ = SDL_SetWindowOpacity((SDL_Window *)HP(window), (float)opacity);
@@ -8596,7 +8596,7 @@ BUILTIN(set_window_opacity, "window,opacity", "R:window?F", "B",
 }
 
 BUILTIN(set_window_parent, "window,parent", "R:window?R:window?", "B",
-    "SDL_SetWindowParent(resource<window>? window, resource<window>? parent) -> bool")
+    "Set the window as a child of a parent window.\nwindow: the window that should become the child of a parent.\nparent: the new parent window for the child window.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowParent")
 (VM &vm, LResource * window, LResource * parent) {
     (void)vm;
     auto ret_ = SDL_SetWindowParent((SDL_Window *)HP(window), (SDL_Window *)HP(parent));
@@ -8604,7 +8604,7 @@ BUILTIN(set_window_parent, "window,parent", "R:window?R:window?", "B",
 }
 
 BUILTIN(set_window_position, "window,x,y", "R:window?II", "B",
-    "SDL_SetWindowPosition(resource<window>? window, int x, int y) -> bool")
+    "Request that the window's position be set.\nwindow: the window to reposition.\nx: the x coordinate of the window, or `sdl.WINDOWPOS_CENTERED` or `sdl.WINDOWPOS_UNDEFINED`.\ny: the y coordinate of the window, or `sdl.WINDOWPOS_CENTERED` or `sdl.WINDOWPOS_UNDEFINED`.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowPosition")
 (VM &vm, LResource * window, iint x, iint y) {
     (void)vm;
     auto ret_ = SDL_SetWindowPosition((SDL_Window *)HP(window), (int)x, (int)y);
@@ -8612,7 +8612,7 @@ BUILTIN(set_window_position, "window,x,y", "R:window?II", "B",
 }
 
 BUILTIN(set_window_progress_state, "window,state", "R:window?I", "B",
-    "SDL_SetWindowProgressState(resource<window>? window, int state) -> bool")
+    "Sets the state of the progress bar for the given window’s taskbar icon.\nwindow: the window whose progress state is to be modified.\nstate: the progress state. `sdl.PROGRESS_STATE_NONE` stops displaying the progress bar.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowProgressState")
 (VM &vm, LResource * window, iint state) {
     (void)vm;
     auto ret_ = SDL_SetWindowProgressState((SDL_Window *)HP(window), (SDL_ProgressState)state);
@@ -8620,7 +8620,7 @@ BUILTIN(set_window_progress_state, "window,state", "R:window?I", "B",
 }
 
 BUILTIN(set_window_progress_value, "window,value", "R:window?F", "B",
-    "SDL_SetWindowProgressValue(resource<window>? window, float value) -> bool")
+    "Sets the value of the progress bar for the given window’s taskbar icon.\nwindow: the window whose progress value is to be modified.\nvalue: the progress value in the range of [0.0f - 1.0f]. If the value is outside the valid range, it gets clamped.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowProgressValue")
 (VM &vm, LResource * window, double value) {
     (void)vm;
     auto ret_ = SDL_SetWindowProgressValue((SDL_Window *)HP(window), (float)value);
@@ -8628,7 +8628,7 @@ BUILTIN(set_window_progress_value, "window,value", "R:window?F", "B",
 }
 
 BUILTIN(set_window_relative_mouse_mode, "window,enabled", "R:window?B", "B",
-    "SDL_SetWindowRelativeMouseMode(resource<window>? window, bool enabled) -> bool")
+    "Set relative mouse mode for a window.\nwindow: the window to change.\nenabled: true to enable relative mode, false to disable.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowRelativeMouseMode")
 (VM &vm, LResource * window, iint enabled) {
     (void)vm;
     auto ret_ = SDL_SetWindowRelativeMouseMode((SDL_Window *)HP(window), (bool)enabled);
@@ -8636,7 +8636,7 @@ BUILTIN(set_window_relative_mouse_mode, "window,enabled", "R:window?B", "B",
 }
 
 BUILTIN(set_window_resizable, "window,resizable", "R:window?B", "B",
-    "SDL_SetWindowResizable(resource<window>? window, bool resizable) -> bool")
+    "Set the user-resizable state of a window.\nwindow: the window of which to change the resizable state.\nresizable: true to allow resizing, false to disallow.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowResizable")
 (VM &vm, LResource * window, iint resizable) {
     (void)vm;
     auto ret_ = SDL_SetWindowResizable((SDL_Window *)HP(window), (bool)resizable);
@@ -8644,7 +8644,7 @@ BUILTIN(set_window_resizable, "window,resizable", "R:window?B", "B",
 }
 
 BUILTIN(set_window_shape, "window,shape", "R:window?R:surface?", "B",
-    "SDL_SetWindowShape(resource<window>? window, resource<surface>? shape) -> bool")
+    "Set the shape of a transparent window.\nwindow: the window.\nshape: the surface representing the shape of the window, or nil to remove any current shape.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowShape")
 (VM &vm, LResource * window, LResource * shape) {
     (void)vm;
     auto ret_ = SDL_SetWindowShape((SDL_Window *)HP(window), (SDL_Surface *)HP(shape));
@@ -8652,7 +8652,7 @@ BUILTIN(set_window_shape, "window,shape", "R:window?R:surface?", "B",
 }
 
 BUILTIN(set_window_size, "window,w,h", "R:window?II", "B",
-    "SDL_SetWindowSize(resource<window>? window, int w, int h) -> bool")
+    "Request that the size of a window's client area be set.\nwindow: the window to change.\nw: the width of the window, must be > 0.\nh: the height of the window, must be > 0.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowSize")
 (VM &vm, LResource * window, iint w, iint h) {
     (void)vm;
     auto ret_ = SDL_SetWindowSize((SDL_Window *)HP(window), (int)w, (int)h);
@@ -8660,7 +8660,7 @@ BUILTIN(set_window_size, "window,w,h", "R:window?II", "B",
 }
 
 BUILTIN(set_window_surface_v_sync, "window,vsync", "R:window?I", "B",
-    "SDL_SetWindowSurfaceVSync(resource<window>? window, int vsync) -> bool")
+    "Toggle VSync for the window surface.\nwindow: the window.\nvsync: the vertical refresh sync interval.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowSurfaceVSync")
 (VM &vm, LResource * window, iint vsync) {
     (void)vm;
     auto ret_ = SDL_SetWindowSurfaceVSync((SDL_Window *)HP(window), (int)vsync);
@@ -8668,7 +8668,7 @@ BUILTIN(set_window_surface_v_sync, "window,vsync", "R:window?I", "B",
 }
 
 BUILTIN(set_window_title, "window,title", "R:window?S?", "B",
-    "SDL_SetWindowTitle(resource<window>? window, string? title) -> bool")
+    "Set the title of a window.\nwindow: the window to change.\ntitle: the desired window title in UTF-8 format.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SetWindowTitle")
 (VM &vm, LResource * window, LString * title) {
     (void)vm;
     auto ret_ = SDL_SetWindowTitle((SDL_Window *)HP(window), (title ? title->data() : nullptr));
@@ -8676,7 +8676,7 @@ BUILTIN(set_window_title, "window,title", "R:window?S?", "B",
 }
 
 BUILTIN(show_cursor, "", "", "B",
-    "SDL_ShowCursor() -> bool")
+    "Show the cursor.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ShowCursor")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_ShowCursor();
@@ -8684,7 +8684,7 @@ BUILTIN(show_cursor, "", "", "B",
 }
 
 BUILTIN(show_simple_message_box, "flags,title,message,window", "IS?S?R:window?", "B",
-    "SDL_ShowSimpleMessageBox(int flags, string? title, string? message, resource<window>? window) -> bool")
+    "Display a simple modal message box.\nflags: an sdl.MessageBoxFlags value.\ntitle: UTF-8 title text.\nmessage: UTF-8 message text.\nwindow: the parent window, or nil for no parent.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ShowSimpleMessageBox")
 (VM &vm, iint flags, LString * title, LString * message, LResource * window) {
     (void)vm;
     auto ret_ = SDL_ShowSimpleMessageBox((SDL_MessageBoxFlags)flags, (title ? title->data() : nullptr), (message ? message->data() : nullptr), (SDL_Window *)HP(window));
@@ -8692,7 +8692,7 @@ BUILTIN(show_simple_message_box, "flags,title,message,window", "IS?S?R:window?",
 }
 
 BUILTIN(show_window, "window", "R:window?", "B",
-    "SDL_ShowWindow(resource<window>? window) -> bool")
+    "Show a window.\nwindow: the window to show.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ShowWindow")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_ShowWindow((SDL_Window *)HP(window));
@@ -8700,7 +8700,7 @@ BUILTIN(show_window, "window", "R:window?", "B",
 }
 
 BUILTIN(show_window_system_menu, "window,x,y", "R:window?II", "B",
-    "SDL_ShowWindowSystemMenu(resource<window>? window, int x, int y) -> bool")
+    "Display the system-level window menu.\nwindow: the window for which the menu will be displayed.\nx: the x coordinate of the menu, relative to the origin (top-left) of the client area.\ny: the y coordinate of the menu, relative to the origin (top-left) of the client area.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ShowWindowSystemMenu")
 (VM &vm, LResource * window, iint x, iint y) {
     (void)vm;
     auto ret_ = SDL_ShowWindowSystemMenu((SDL_Window *)HP(window), (int)x, (int)y);
@@ -8708,28 +8708,28 @@ BUILTIN(show_window_system_menu, "window,x,y", "R:window?II", "B",
 }
 
 BUILTIN(signal_async_io_queue, "queue", "R:asyncioqueue?", "",
-    "SDL_SignalAsyncIOQueue(resource<asyncioqueue>? queue)")
+    "Wake up any threads that are blocking in sdl.wait_async_io_result().\nqueue: the async I/O task queue to signal.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SignalAsyncIOQueue")
 (VM &vm, LResource * queue) {
     (void)vm;
     SDL_SignalAsyncIOQueue((SDL_AsyncIOQueue *)HP(queue));
 }
 
 BUILTIN(signal_condition, "cond", "R:condition?", "",
-    "SDL_SignalCondition(resource<condition>? cond)")
+    "Restart one of the threads that are waiting on the condition variable.\ncond: the condition variable to signal.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SignalCondition")
 (VM &vm, LResource * cond) {
     (void)vm;
     SDL_SignalCondition((SDL_Condition *)HP(cond));
 }
 
 BUILTIN(signal_semaphore, "sem", "R:semaphore?", "",
-    "SDL_SignalSemaphore(resource<semaphore>? sem)")
+    "Atomically increment a semaphore's value and wake waiting threads.\nsem: the semaphore to increment.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SignalSemaphore")
 (VM &vm, LResource * sem) {
     (void)vm;
     SDL_SignalSemaphore((SDL_Semaphore *)HP(sem));
 }
 
 BUILTIN(start_text_input, "window", "R:window?", "B",
-    "SDL_StartTextInput(resource<window>? window) -> bool")
+    "Start accepting Unicode text input events in a window.\nwindow: the window to enable text input.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_StartTextInput")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_StartTextInput((SDL_Window *)HP(window));
@@ -8737,7 +8737,7 @@ BUILTIN(start_text_input, "window", "R:window?", "B",
 }
 
 BUILTIN(start_text_input_with_properties, "window,props", "R:window?I", "B",
-    "SDL_StartTextInputWithProperties(resource<window>? window, int props) -> bool")
+    "Start accepting Unicode text input events in a window, with properties describing the input.\nwindow: the window to enable text input.\nprops: the properties to use.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_StartTextInputWithProperties")
 (VM &vm, LResource * window, iint props) {
     (void)vm;
     auto ret_ = SDL_StartTextInputWithProperties((SDL_Window *)HP(window), (SDL_PropertiesID)props);
@@ -8745,7 +8745,7 @@ BUILTIN(start_text_input_with_properties, "window,props", "R:window?I", "B",
 }
 
 BUILTIN(stop_haptic_effect, "haptic,effect", "R:haptic?I", "B",
-    "SDL_StopHapticEffect(resource<haptic>? haptic, int effect) -> bool")
+    "Stop the haptic effect on its associated haptic device.\nhaptic: the sdl.Haptic device to stop the effect on.\neffect: the ID of the haptic effect to stop.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_StopHapticEffect")
 (VM &vm, LResource * haptic, iint effect) {
     (void)vm;
     auto ret_ = SDL_StopHapticEffect((SDL_Haptic *)HP(haptic), (SDL_HapticEffectID)effect);
@@ -8753,7 +8753,7 @@ BUILTIN(stop_haptic_effect, "haptic,effect", "R:haptic?I", "B",
 }
 
 BUILTIN(stop_haptic_effects, "haptic", "R:haptic?", "B",
-    "SDL_StopHapticEffects(resource<haptic>? haptic) -> bool")
+    "Stop all the currently playing effects on a haptic device.\nhaptic: the sdl.Haptic device to stop.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_StopHapticEffects")
 (VM &vm, LResource * haptic) {
     (void)vm;
     auto ret_ = SDL_StopHapticEffects((SDL_Haptic *)HP(haptic));
@@ -8761,7 +8761,7 @@ BUILTIN(stop_haptic_effects, "haptic", "R:haptic?", "B",
 }
 
 BUILTIN(stop_haptic_rumble, "haptic", "R:haptic?", "B",
-    "SDL_StopHapticRumble(resource<haptic>? haptic) -> bool")
+    "Stop the simple rumble on a haptic device.\nhaptic: the haptic device to stop the rumble effect on.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_StopHapticRumble")
 (VM &vm, LResource * haptic) {
     (void)vm;
     auto ret_ = SDL_StopHapticRumble((SDL_Haptic *)HP(haptic));
@@ -8769,7 +8769,7 @@ BUILTIN(stop_haptic_rumble, "haptic", "R:haptic?", "B",
 }
 
 BUILTIN(stop_text_input, "window", "R:window?", "B",
-    "SDL_StopTextInput(resource<window>? window) -> bool")
+    "Stop receiving any text input events in a window.\nwindow: the window to disable text input.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_StopTextInput")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_StopTextInput((SDL_Window *)HP(window));
@@ -8777,7 +8777,7 @@ BUILTIN(stop_text_input, "window", "R:window?", "B",
 }
 
 BUILTIN(storage_ready, "storage", "R:storage?", "B",
-    "SDL_StorageReady(resource<storage>? storage) -> bool")
+    "Checks if the storage container is ready to use.\nstorage: a storage container to query.\nReturns true if the container is ready, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_StorageReady")
 (VM &vm, LResource * storage) {
     (void)vm;
     auto ret_ = SDL_StorageReady((SDL_Storage *)HP(storage));
@@ -8785,7 +8785,7 @@ BUILTIN(storage_ready, "storage", "R:storage?", "B",
 }
 
 BUILTIN(_stretch_surface, "src,srcrect,dst,dstrect,scaleMode", "R:surface?AR:surface?AI", "B",
-    "SDL_StretchSurface(resource<surface>? src, sdl.Rect? srcrect, resource<surface>? dst, sdl.Rect? dstrect, int scaleMode) -> bool")
+    "Perform a stretched pixel copy from one surface to another.\nsrc: the sdl.Surface structure to be copied from.\nsrcrect: the sdl.Rect structure representing the rectangle to be copied, or nil to copy the entire surface.\ndst: the sdl.Surface structure that is the blit target.\ndstrect: the sdl.Rect structure representing the target rectangle in the destination surface, or nil to fill the entire destination surface.\nscaleMode: the sdl.ScaleMode to be used.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_StretchSurface")
 (VM &vm, LResource * src, RefObj * srcrect, LResource * dst, RefObj * dstrect, iint scaleMode) {
     (void)vm;
     Arena arena;
@@ -8800,7 +8800,7 @@ BUILTIN(_stretch_surface, "src,srcrect,dst,dstrect,scaleMode", "R:surface?AR:sur
 }
 
 BUILTIN(_string_to_guid, "t0,pchGUID", "TS?", "A1",
-    "SDL_StringToGUID(string? pchGUID) -> sdl.GUID")
+    "Convert a GUID string into a sdl.GUID structure.\npchGUID: string containing an ASCII representation of a GUID.\nReturns a sdl.GUID structure.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_StringToGUID")
 (VM &vm, iint t0, LString * pchGUID) {
     (void)vm;
     (void)t0;
@@ -8809,7 +8809,7 @@ BUILTIN(_string_to_guid, "t0,pchGUID", "TS?", "A1",
 }
 
 BUILTIN(submit_gpu_command_buffer, "command_buffer", "R:gpucommandbuffer?", "B",
-    "SDL_SubmitGPUCommandBuffer(resource<gpucommandbuffer>? command_buffer) -> bool")
+    "Submits a command buffer so its commands can be processed on the GPU.\ncommand_buffer: a command buffer.\nReturns true on success, false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SubmitGPUCommandBuffer")
 (VM &vm, LResource * command_buffer) {
     (void)vm;
     auto ret_ = SDL_SubmitGPUCommandBuffer((SDL_GPUCommandBuffer *)HP(command_buffer));
@@ -8817,7 +8817,7 @@ BUILTIN(submit_gpu_command_buffer, "command_buffer", "R:gpucommandbuffer?", "B",
 }
 
 BUILTIN(submit_gpu_command_buffer_and_acquire_fence, "command_buffer", "R:gpucommandbuffer?", "R:gpufence?",
-    "SDL_SubmitGPUCommandBufferAndAcquireFence(resource<gpucommandbuffer>? command_buffer) -> resource<gpufence>?")
+    "Submits a command buffer so its commands can be processed on the GPU, and acquires a fence associated with the command buffer.\ncommand_buffer: a command buffer.\nReturns a fence associated with the command buffer, or nil on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SubmitGPUCommandBufferAndAcquireFence")
 (VM &vm, LResource * command_buffer) {
     (void)vm;
     auto ret_ = SDL_SubmitGPUCommandBufferAndAcquireFence((SDL_GPUCommandBuffer *)HP(command_buffer));
@@ -8825,7 +8825,7 @@ BUILTIN(submit_gpu_command_buffer_and_acquire_fence, "command_buffer", "R:gpucom
 }
 
 BUILTIN(surface_has_alternate_images, "surface", "R:surface?", "B",
-    "SDL_SurfaceHasAlternateImages(resource<surface>? surface) -> bool")
+    "Return whether a surface has alternate versions available.\nsurface: the sdl.Surface structure to query.\nReturns true if alternate versions are available or false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SurfaceHasAlternateImages")
 (VM &vm, LResource * surface) {
     (void)vm;
     auto ret_ = SDL_SurfaceHasAlternateImages((SDL_Surface *)HP(surface));
@@ -8833,7 +8833,7 @@ BUILTIN(surface_has_alternate_images, "surface", "R:surface?", "B",
 }
 
 BUILTIN(surface_has_color_key, "surface", "R:surface?", "B",
-    "SDL_SurfaceHasColorKey(resource<surface>? surface) -> bool")
+    "Returns whether the surface has a color key.\nsurface: the sdl.Surface structure to query.\nReturns true if the surface has a color key, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SurfaceHasColorKey")
 (VM &vm, LResource * surface) {
     (void)vm;
     auto ret_ = SDL_SurfaceHasColorKey((SDL_Surface *)HP(surface));
@@ -8841,7 +8841,7 @@ BUILTIN(surface_has_color_key, "surface", "R:surface?", "B",
 }
 
 BUILTIN(surface_has_rle, "surface", "R:surface?", "B",
-    "SDL_SurfaceHasRLE(resource<surface>? surface) -> bool")
+    "Returns whether the surface is RLE enabled.\nsurface: the sdl.Surface structure to query.\nReturns true if the surface is RLE enabled, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SurfaceHasRLE")
 (VM &vm, LResource * surface) {
     (void)vm;
     auto ret_ = SDL_SurfaceHasRLE((SDL_Surface *)HP(surface));
@@ -8849,7 +8849,7 @@ BUILTIN(surface_has_rle, "surface", "R:surface?", "B",
 }
 
 BUILTIN(sync_window, "window", "R:window?", "B",
-    "SDL_SyncWindow(resource<window>? window) -> bool")
+    "Block until any pending window state is finalized.\nwindow: the window for which to wait for the pending state to be applied.\nReturns true on success or false if the operation timed out before the window was in the requested state.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_SyncWindow")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_SyncWindow((SDL_Window *)HP(window));
@@ -8857,7 +8857,7 @@ BUILTIN(sync_window, "window", "R:window?", "B",
 }
 
 BUILTIN(tell_io, "context", "R:iostream?", "I",
-    "SDL_TellIO(resource<iostream>? context) -> int")
+    "Determine the current read/write offset in an sdl.IOStream data stream.\ncontext: an sdl.IOStream data stream object from which to get the current offset.\nReturns the current offset in the stream, or -1 if the information can not be determined.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_TellIO")
 (VM &vm, LResource * context) {
     (void)vm;
     auto ret_ = SDL_TellIO((SDL_IOStream *)HP(context));
@@ -8865,7 +8865,7 @@ BUILTIN(tell_io, "context", "R:iostream?", "I",
 }
 
 BUILTIN(text_input_active, "window", "R:window?", "B",
-    "SDL_TextInputActive(resource<window>? window) -> bool")
+    "Check whether or not Unicode text input events are enabled for a window.\nwindow: the window to check.\nReturns true if text input events are enabled else false.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_TextInputActive")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_TextInputActive((SDL_Window *)HP(window));
@@ -8873,7 +8873,7 @@ BUILTIN(text_input_active, "window", "R:window?", "B",
 }
 
 BUILTIN(time_from_windows, "dwLowDateTime,dwHighDateTime", "II", "I",
-    "SDL_TimeFromWindows(int dwLowDateTime, int dwHighDateTime) -> int")
+    "Converts a Windows FILETIME (100-nanosecond intervals since January 1, 1601) to an SDL time.\ndwLowDateTime: the low portion of the Windows FILETIME value.\ndwHighDateTime: the high portion of the Windows FILETIME value.\nReturns the converted SDL time.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_TimeFromWindows")
 (VM &vm, iint dwLowDateTime, iint dwHighDateTime) {
     (void)vm;
     auto ret_ = SDL_TimeFromWindows((Uint32)dwLowDateTime, (Uint32)dwHighDateTime);
@@ -8881,7 +8881,7 @@ BUILTIN(time_from_windows, "dwLowDateTime,dwHighDateTime", "II", "I",
 }
 
 BUILTIN(_time_to_date_time, "t0,ticks,localTime", "TIB", "A1B",
-    "SDL_TimeToDateTime(int ticks, bool localTime) -> sdl.DateTime, bool")
+    "Converts an sdl.Time in nanoseconds since the epoch to a calendar time in the sdl.DateTime format.\nticks: the sdl.Time to be converted.\nlocalTime: the resulting sdl.DateTime will be expressed in local time if true, otherwise it will be in Universal Coordinated Time (UTC).\nReturns, in order:\n  dt: the resulting sdl.DateTime.\n  ok: true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_TimeToDateTime")
 (VM &vm, Value *ret0, iint t0, iint ticks, iint localTime) {
     (void)vm;
     (void)t0;
@@ -8892,7 +8892,7 @@ BUILTIN(_time_to_date_time, "t0,ticks,localTime", "TIB", "A1B",
 }
 
 BUILTIN(time_to_windows, "ticks", "I", "II",
-    "SDL_TimeToWindows(int ticks) -> int, int")
+    "Converts an SDL time into a Windows FILETIME (100-nanosecond intervals since January 1, 1601).\nticks: the time to convert.\nReturns, in order:\n  dwLowDateTime: low portion of the Windows FILETIME value.\n  dwHighDateTime: high portion of the Windows FILETIME value.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_TimeToWindows")
 (VM &vm, iint *ret0, iint ticks) {
     (void)vm;
     unsigned int dwLowDateTime_o = (unsigned int)0;
@@ -8903,7 +8903,7 @@ BUILTIN(time_to_windows, "ticks", "I", "II",
 }
 
 BUILTIN(try_lock_mutex, "mutex", "R:mutex?", "B",
-    "SDL_TryLockMutex(resource<mutex>? mutex) -> bool")
+    "Try to lock a mutex without blocking.\nmutex: the mutex to try to lock.\nReturns true on success, false if the mutex would block.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_TryLockMutex")
 (VM &vm, LResource * mutex) {
     (void)vm;
     auto ret_ = SDL_TryLockMutex((SDL_Mutex *)HP(mutex));
@@ -8911,7 +8911,7 @@ BUILTIN(try_lock_mutex, "mutex", "R:mutex?", "B",
 }
 
 BUILTIN(try_lock_rw_lock_for_reading, "rwlock", "R:rwlock?", "B",
-    "SDL_TryLockRWLockForReading(resource<rwlock>? rwlock) -> bool")
+    "Try to lock a read/write lock _for reading_ without blocking.\nrwlock: the rwlock to try to lock.\nReturns true on success, false if the lock would block.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_TryLockRWLockForReading")
 (VM &vm, LResource * rwlock) {
     (void)vm;
     auto ret_ = SDL_TryLockRWLockForReading((SDL_RWLock *)HP(rwlock));
@@ -8919,7 +8919,7 @@ BUILTIN(try_lock_rw_lock_for_reading, "rwlock", "R:rwlock?", "B",
 }
 
 BUILTIN(try_lock_rw_lock_for_writing, "rwlock", "R:rwlock?", "B",
-    "SDL_TryLockRWLockForWriting(resource<rwlock>? rwlock) -> bool")
+    "Try to lock a read/write lock _for writing_ without blocking.\nrwlock: the rwlock to try to lock.\nReturns true on success, false if the lock would block.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_TryLockRWLockForWriting")
 (VM &vm, LResource * rwlock) {
     (void)vm;
     auto ret_ = SDL_TryLockRWLockForWriting((SDL_RWLock *)HP(rwlock));
@@ -8927,7 +8927,7 @@ BUILTIN(try_lock_rw_lock_for_writing, "rwlock", "R:rwlock?", "B",
 }
 
 BUILTIN(try_wait_semaphore, "sem", "R:semaphore?", "B",
-    "SDL_TryWaitSemaphore(resource<semaphore>? sem) -> bool")
+    "See if a semaphore has a positive value and decrement it if it does.\nsem: the semaphore to wait on.\nReturns true if the wait succeeds, false if the wait would block.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_TryWaitSemaphore")
 (VM &vm, LResource * sem) {
     (void)vm;
     auto ret_ = SDL_TryWaitSemaphore((SDL_Semaphore *)HP(sem));
@@ -8935,14 +8935,14 @@ BUILTIN(try_wait_semaphore, "sem", "R:semaphore?", "B",
 }
 
 BUILTIN(unbind_audio_stream, "stream", "R:audiostream?", "",
-    "SDL_UnbindAudioStream(resource<audiostream>? stream)")
+    "Unbind a single audio stream from its audio device.\nstream: an audio stream to unbind from a device. Can be nil.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UnbindAudioStream")
 (VM &vm, LResource * stream) {
     (void)vm;
     SDL_UnbindAudioStream((SDL_AudioStream *)HP(stream));
 }
 
 BUILTIN(unbind_audio_streams, "streams", "R:audiostream]", "",
-    "SDL_UnbindAudioStreams([resource<audiostream>] streams)")
+    "Unbind a list of audio streams from their audio devices.\nstreams: an array of audio streams to unbind. Can be nil or contain nil.\nReturns num_streams: number streams listed in the `streams` array.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UnbindAudioStreams")
 (VM &vm, LVector * streams) {
     (void)vm;
     Arena arena;
@@ -8953,7 +8953,7 @@ BUILTIN(unbind_audio_streams, "streams", "R:audiostream]", "",
 }
 
 BUILTIN(unlock_audio_stream, "stream", "R:audiostream?", "B",
-    "SDL_UnlockAudioStream(resource<audiostream>? stream) -> bool")
+    "Unlock an audio stream for serialized access.\nstream: the audio stream to unlock.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UnlockAudioStream")
 (VM &vm, LResource * stream) {
     (void)vm;
     auto ret_ = SDL_UnlockAudioStream((SDL_AudioStream *)HP(stream));
@@ -8961,49 +8961,49 @@ BUILTIN(unlock_audio_stream, "stream", "R:audiostream?", "B",
 }
 
 BUILTIN(unlock_joysticks, "", "", "",
-    "SDL_UnlockJoysticks()")
+    "Unlocking for atomic access to the joystick API.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UnlockJoysticks")
 (VM &vm) {
     (void)vm;
     SDL_UnlockJoysticks();
 }
 
 BUILTIN(unlock_mutex, "mutex", "R:mutex?", "",
-    "SDL_UnlockMutex(resource<mutex>? mutex)")
+    "Unlock the mutex.\nmutex: the mutex to unlock.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UnlockMutex")
 (VM &vm, LResource * mutex) {
     (void)vm;
     SDL_UnlockMutex((SDL_Mutex *)HP(mutex));
 }
 
 BUILTIN(unlock_properties, "props", "I", "",
-    "SDL_UnlockProperties(int props)")
+    "Unlock a group of properties.\nprops: the properties to unlock.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UnlockProperties")
 (VM &vm, iint props) {
     (void)vm;
     SDL_UnlockProperties((SDL_PropertiesID)props);
 }
 
 BUILTIN(unlock_rw_lock, "rwlock", "R:rwlock?", "",
-    "SDL_UnlockRWLock(resource<rwlock>? rwlock)")
+    "Unlock the read/write lock.\nrwlock: the rwlock to unlock.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UnlockRWLock")
 (VM &vm, LResource * rwlock) {
     (void)vm;
     SDL_UnlockRWLock((SDL_RWLock *)HP(rwlock));
 }
 
 BUILTIN(unlock_surface, "surface", "R:surface?", "",
-    "SDL_UnlockSurface(resource<surface>? surface)")
+    "Release a surface after directly accessing the pixels.\nsurface: the sdl.Surface structure to be unlocked.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UnlockSurface")
 (VM &vm, LResource * surface) {
     (void)vm;
     SDL_UnlockSurface((SDL_Surface *)HP(surface));
 }
 
 BUILTIN(unlock_texture, "texture", "R:texture?", "",
-    "SDL_UnlockTexture(resource<texture>? texture)")
+    "Unlock a texture, uploading the changes to video memory, if needed.\ntexture: a texture locked by sdl.lock_texture().\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UnlockTexture")
 (VM &vm, LResource * texture) {
     (void)vm;
     SDL_UnlockTexture((SDL_Texture *)HP(texture));
 }
 
 BUILTIN(unset_environment_variable, "env,name", "R:environment?S?", "B",
-    "SDL_UnsetEnvironmentVariable(resource<environment>? env, string? name) -> bool")
+    "Clear a variable from the environment.\nenv: the environment to modify.\nname: the name of the variable to unset.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UnsetEnvironmentVariable")
 (VM &vm, LResource * env, LString * name) {
     (void)vm;
     auto ret_ = SDL_UnsetEnvironmentVariable((SDL_Environment *)HP(env), (name ? name->data() : nullptr));
@@ -9011,35 +9011,35 @@ BUILTIN(unset_environment_variable, "env,name", "R:environment?S?", "B",
 }
 
 BUILTIN(update_gamepads, "", "", "",
-    "SDL_UpdateGamepads()")
+    "Manually pump gamepad updates if not using the loop.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UpdateGamepads")
 (VM &vm) {
     (void)vm;
     SDL_UpdateGamepads();
 }
 
 BUILTIN(update_joysticks, "", "", "",
-    "SDL_UpdateJoysticks()")
+    "Update the current state of the open joysticks.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UpdateJoysticks")
 (VM &vm) {
     (void)vm;
     SDL_UpdateJoysticks();
 }
 
 BUILTIN(update_sensors, "", "", "",
-    "SDL_UpdateSensors()")
+    "Update the current state of the open sensors.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UpdateSensors")
 (VM &vm) {
     (void)vm;
     SDL_UpdateSensors();
 }
 
 BUILTIN(update_trays, "", "", "",
-    "SDL_UpdateTrays()")
+    "Update the trays.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UpdateTrays")
 (VM &vm) {
     (void)vm;
     SDL_UpdateTrays();
 }
 
 BUILTIN(update_window_surface, "window", "R:window?", "B",
-    "SDL_UpdateWindowSurface(resource<window>? window) -> bool")
+    "Copy the window surface to the screen.\nwindow: the window to update.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UpdateWindowSurface")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_UpdateWindowSurface((SDL_Window *)HP(window));
@@ -9047,7 +9047,7 @@ BUILTIN(update_window_surface, "window", "R:window?", "B",
 }
 
 BUILTIN(_update_window_surface_rects, "window,rects,numrects", "R:window?AI", "B",
-    "SDL_UpdateWindowSurfaceRects(resource<window>? window, sdl.Rect? rects, int numrects) -> bool")
+    "Copy areas of the window surface to the screen.\nwindow: the window to update.\nrects: an array of sdl.Rect structures representing areas of the surface to copy, in pixels.\nnumrects: the number of rectangles.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UpdateWindowSurfaceRects")
 (VM &vm, LResource * window, RefObj * rects, iint numrects) {
     (void)vm;
     Arena arena;
@@ -9059,7 +9059,7 @@ BUILTIN(_update_window_surface_rects, "window,rects,numrects", "R:window?AI", "B
 }
 
 BUILTIN(_upload_to_gpu_buffer, "copy_pass,source,destination,cycle", "R:gpucopypass?AAB", "",
-    "SDL_UploadToGPUBuffer(resource<gpucopypass>? copy_pass, sdl.GPUTransferBufferLocation? source, sdl.GPUBufferRegion? destination, bool cycle)")
+    "Uploads data from a transfer buffer to a buffer.\ncopy_pass: a copy pass handle.\nsource: the source transfer buffer with offset.\ndestination: the destination buffer with offset and size.\ncycle: if true, cycles the buffer if it is already bound, otherwise overwrites the data.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UploadToGPUBuffer")
 (VM &vm, LResource * copy_pass, RefObj * source, RefObj * destination, iint cycle) {
     (void)vm;
     Arena arena;
@@ -9073,7 +9073,7 @@ BUILTIN(_upload_to_gpu_buffer, "copy_pass,source,destination,cycle", "R:gpucopyp
 }
 
 BUILTIN(_upload_to_gpu_texture, "copy_pass,source,destination,cycle", "R:gpucopypass?AAB", "",
-    "SDL_UploadToGPUTexture(resource<gpucopypass>? copy_pass, sdl.GPUTextureTransferInfo? source, sdl.GPUTextureRegion? destination, bool cycle)")
+    "Uploads data from a transfer buffer to a texture.\ncopy_pass: a copy pass handle.\nsource: the source transfer buffer with image layout information.\ndestination: the destination texture region.\ncycle: if true, cycles the texture if the texture is bound, otherwise overwrites the data.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_UploadToGPUTexture")
 (VM &vm, LResource * copy_pass, RefObj * source, RefObj * destination, iint cycle) {
     (void)vm;
     Arena arena;
@@ -9087,7 +9087,7 @@ BUILTIN(_upload_to_gpu_texture, "copy_pass,source,destination,cycle", "R:gpucopy
 }
 
 BUILTIN(wait_and_acquire_gpu_swapchain_texture, "command_buffer,window", "R:gpucommandbuffer?R:window?", "R:gputexture?IIB",
-    "SDL_WaitAndAcquireGPUSwapchainTexture(resource<gpucommandbuffer>? command_buffer, resource<window>? window) -> resource<gputexture>?, int, int, bool")
+    "Blocks the thread until a swapchain texture is available to be acquired, and then acquires it.\ncommand_buffer: a command buffer.\nwindow: a window that has been claimed.\nReturns, in order:\n  swapchain_texture: swapchain texture handle.\n  swapchain_texture_width: swapchain texture width, may be nil.\n  swapchain_texture_height: swapchain texture height, may be nil.\n  ok: true on success, false on error; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WaitAndAcquireGPUSwapchainTexture")
 (VM &vm, LResource * *ret0, iint *ret1, iint *ret2, LResource * command_buffer, LResource * window) {
     (void)vm;
     SDL_GPUTexture *swapchain_texture_o = nullptr;
@@ -9101,14 +9101,14 @@ BUILTIN(wait_and_acquire_gpu_swapchain_texture, "command_buffer,window", "R:gpuc
 }
 
 BUILTIN(wait_condition, "cond,mutex", "R:condition?R:mutex?", "",
-    "SDL_WaitCondition(resource<condition>? cond, resource<mutex>? mutex)")
+    "Wait until a condition variable is signaled.\ncond: the condition variable to wait on.\nmutex: the mutex used to coordinate thread access.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WaitCondition")
 (VM &vm, LResource * cond, LResource * mutex) {
     (void)vm;
     SDL_WaitCondition((SDL_Condition *)HP(cond), (SDL_Mutex *)HP(mutex));
 }
 
 BUILTIN(wait_condition_timeout, "cond,mutex,timeoutMS", "R:condition?R:mutex?I", "B",
-    "SDL_WaitConditionTimeout(resource<condition>? cond, resource<mutex>? mutex, int timeoutMS) -> bool")
+    "Wait until a condition variable is signaled or a certain time has passed.\ncond: the condition variable to wait on.\nmutex: the mutex used to coordinate thread access.\ntimeoutMS: the maximum time to wait, in milliseconds, or -1 to wait indefinitely.\nReturns true if the condition variable is signaled, false if the condition is not signaled in the allotted time.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WaitConditionTimeout")
 (VM &vm, LResource * cond, LResource * mutex, iint timeoutMS) {
     (void)vm;
     auto ret_ = SDL_WaitConditionTimeout((SDL_Condition *)HP(cond), (SDL_Mutex *)HP(mutex), (Sint32)timeoutMS);
@@ -9116,7 +9116,7 @@ BUILTIN(wait_condition_timeout, "cond,mutex,timeoutMS", "R:condition?R:mutex?I",
 }
 
 BUILTIN(wait_for_gpu_fences, "device,wait_all,fences", "R:gpudevice?BR:gpufence]", "B",
-    "SDL_WaitForGPUFences(resource<gpudevice>? device, bool wait_all, [resource<gpufence>] fences) -> bool")
+    "Blocks the thread until the given fences are signaled.\ndevice: a GPU context.\nwait_all: if 0, wait for any fence to be signaled, if 1, wait for all fences to be signaled.\nfences: an array of fences to wait on.\nReturns, in order:\n  num_fences: the number of fences in the fences array.\n  ok: true on success, false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WaitForGPUFences")
 (VM &vm, LResource * device, iint wait_all, LVector * fences) {
     (void)vm;
     Arena arena;
@@ -9128,7 +9128,7 @@ BUILTIN(wait_for_gpu_fences, "device,wait_all,fences", "R:gpudevice?BR:gpufence]
 }
 
 BUILTIN(wait_for_gpu_idle, "device", "R:gpudevice?", "B",
-    "SDL_WaitForGPUIdle(resource<gpudevice>? device) -> bool")
+    "Blocks the thread until the GPU is completely idle.\ndevice: a GPU context.\nReturns true on success, false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WaitForGPUIdle")
 (VM &vm, LResource * device) {
     (void)vm;
     auto ret_ = SDL_WaitForGPUIdle((SDL_GPUDevice *)HP(device));
@@ -9136,7 +9136,7 @@ BUILTIN(wait_for_gpu_idle, "device", "R:gpudevice?", "B",
 }
 
 BUILTIN(wait_for_gpu_swapchain, "device,window", "R:gpudevice?R:window?", "B",
-    "SDL_WaitForGPUSwapchain(resource<gpudevice>? device, resource<window>? window) -> bool")
+    "Blocks the thread until a swapchain texture is available to be acquired.\ndevice: a GPU context.\nwindow: a window that has been claimed.\nReturns true on success, false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WaitForGPUSwapchain")
 (VM &vm, LResource * device, LResource * window) {
     (void)vm;
     auto ret_ = SDL_WaitForGPUSwapchain((SDL_GPUDevice *)HP(device), (SDL_Window *)HP(window));
@@ -9144,7 +9144,7 @@ BUILTIN(wait_for_gpu_swapchain, "device,window", "R:gpudevice?R:window?", "B",
 }
 
 BUILTIN(wait_process, "process,block", "R:process?B", "IB",
-    "SDL_WaitProcess(resource<process>? process, bool block) -> int, bool")
+    "Wait for a process to finish.\nprocess: The process to wait for.\nblock: If true, block until the process finishes; otherwise, report on the process' status.\nReturns, in order:\n  exitcode: process exit code if the process has exited, may be nil.\n  ok: true if the process exited, false otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WaitProcess")
 (VM &vm, iint *ret0, LResource * process, iint block) {
     (void)vm;
     int exitcode_o = (int)0;
@@ -9154,14 +9154,14 @@ BUILTIN(wait_process, "process,block", "R:process?B", "IB",
 }
 
 BUILTIN(wait_semaphore, "sem", "R:semaphore?", "",
-    "SDL_WaitSemaphore(resource<semaphore>? sem)")
+    "Wait until a semaphore has a positive value and then decrements it.\nsem: the semaphore wait on.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WaitSemaphore")
 (VM &vm, LResource * sem) {
     (void)vm;
     SDL_WaitSemaphore((SDL_Semaphore *)HP(sem));
 }
 
 BUILTIN(wait_semaphore_timeout, "sem,timeoutMS", "R:semaphore?I", "B",
-    "SDL_WaitSemaphoreTimeout(resource<semaphore>? sem, int timeoutMS) -> bool")
+    "Wait until a semaphore has a positive value and then decrements it.\nsem: the semaphore to wait on.\ntimeoutMS: the length of the timeout, in milliseconds, or -1 to wait indefinitely.\nReturns true if the wait succeeds or false if the wait times out.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WaitSemaphoreTimeout")
 (VM &vm, LResource * sem, iint timeoutMS) {
     (void)vm;
     auto ret_ = SDL_WaitSemaphoreTimeout((SDL_Semaphore *)HP(sem), (Sint32)timeoutMS);
@@ -9169,7 +9169,7 @@ BUILTIN(wait_semaphore_timeout, "sem,timeoutMS", "R:semaphore?I", "B",
 }
 
 BUILTIN(warp_mouse_global, "x,y", "FF", "B",
-    "SDL_WarpMouseGlobal(float x, float y) -> bool")
+    "Move the mouse to the given position in global screen space.\nx: the x coordinate.\ny: the y coordinate.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WarpMouseGlobal")
 (VM &vm, double x, double y) {
     (void)vm;
     auto ret_ = SDL_WarpMouseGlobal((float)x, (float)y);
@@ -9177,14 +9177,14 @@ BUILTIN(warp_mouse_global, "x,y", "FF", "B",
 }
 
 BUILTIN(warp_mouse_in_window, "window,x,y", "R:window?FF", "",
-    "SDL_WarpMouseInWindow(resource<window>? window, float x, float y)")
+    "Move the mouse cursor to the given position within the window.\nwindow: the window to move the mouse into, or nil for the current mouse focus.\nx: the x coordinate within the window.\ny: the y coordinate within the window.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WarpMouseInWindow")
 (VM &vm, LResource * window, double x, double y) {
     (void)vm;
     SDL_WarpMouseInWindow((SDL_Window *)HP(window), (float)x, (float)y);
 }
 
 BUILTIN(was_init, "flags", "I", "I",
-    "SDL_WasInit(int flags) -> int")
+    "Get a mask of the specified subsystems which are currently initialized.\nflags: any of the flags used by sdl.init(); see sdl.init for details.\nReturns a mask of all initialized subsystems if `flags` is 0, otherwise it returns the initialization status of the specified subsystems.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WasInit")
 (VM &vm, iint flags) {
     (void)vm;
     auto ret_ = SDL_WasInit((SDL_InitFlags)flags);
@@ -9192,7 +9192,7 @@ BUILTIN(was_init, "flags", "I", "I",
 }
 
 BUILTIN(window_has_surface, "window", "R:window?", "B",
-    "SDL_WindowHasSurface(resource<window>? window) -> bool")
+    "Return whether the window has a surface associated with it.\nwindow: the window to query.\nReturns true if there is a surface associated with the window, or false otherwise.\nMain thread only.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WindowHasSurface")
 (VM &vm, LResource * window) {
     (void)vm;
     auto ret_ = SDL_WindowHasSurface((SDL_Window *)HP(window));
@@ -9200,7 +9200,7 @@ BUILTIN(window_has_surface, "window", "R:window?", "B",
 }
 
 BUILTIN(window_supports_gpu_present_mode, "device,window,present_mode", "R:gpudevice?R:window?I", "B",
-    "SDL_WindowSupportsGPUPresentMode(resource<gpudevice>? device, resource<window>? window, int present_mode) -> bool")
+    "Determines whether a presentation mode is supported by the window.\ndevice: a GPU context.\nwindow: an sdl.Window.\npresent_mode: the presentation mode to check.\nReturns true if supported, false if unsupported.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WindowSupportsGPUPresentMode")
 (VM &vm, LResource * device, LResource * window, iint present_mode) {
     (void)vm;
     auto ret_ = SDL_WindowSupportsGPUPresentMode((SDL_GPUDevice *)HP(device), (SDL_Window *)HP(window), (SDL_GPUPresentMode)present_mode);
@@ -9208,7 +9208,7 @@ BUILTIN(window_supports_gpu_present_mode, "device,window,present_mode", "R:gpude
 }
 
 BUILTIN(window_supports_gpu_swapchain_composition, "device,window,swapchain_composition", "R:gpudevice?R:window?I", "B",
-    "SDL_WindowSupportsGPUSwapchainComposition(resource<gpudevice>? device, resource<window>? window, int swapchain_composition) -> bool")
+    "Determines whether a swapchain composition is supported by the window.\ndevice: a GPU context.\nwindow: an sdl.Window.\nswapchain_composition: the swapchain composition to check.\nReturns true if supported, false if unsupported.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WindowSupportsGPUSwapchainComposition")
 (VM &vm, LResource * device, LResource * window, iint swapchain_composition) {
     (void)vm;
     auto ret_ = SDL_WindowSupportsGPUSwapchainComposition((SDL_GPUDevice *)HP(device), (SDL_Window *)HP(window), (SDL_GPUSwapchainComposition)swapchain_composition);
@@ -9216,7 +9216,7 @@ BUILTIN(window_supports_gpu_swapchain_composition, "device,window,swapchain_comp
 }
 
 BUILTIN(write_io, "context,ptr", "R:iostream?S", "I",
-    "SDL_WriteIO(resource<iostream>? context, string ptr) -> int")
+    "Write to an sdl.IOStream data stream.\ncontext: a pointer to an sdl.IOStream structure.\nptr: a pointer to a buffer containing data to write.\nReturns, in order:\n  size: the number of bytes to write.\n  result: the number of bytes written, which will be less than `size` on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteIO")
 (VM &vm, LResource * context, LString * ptr) {
     (void)vm;
     auto ret_ = SDL_WriteIO((SDL_IOStream *)HP(context), (const void *)ptr->data(), (size_t)ptr->len);
@@ -9224,7 +9224,7 @@ BUILTIN(write_io, "context,ptr", "R:iostream?S", "I",
 }
 
 BUILTIN(write_s16_be, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteS16BE(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write 16 bits in native format to an sdl.IOStream as big-endian data.\ndst: the stream to which data will be written.\nvalue: the data to be written, in native format.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteS16BE")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteS16BE((SDL_IOStream *)HP(dst), (Sint16)value);
@@ -9232,7 +9232,7 @@ BUILTIN(write_s16_be, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_s16_le, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteS16LE(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write 16 bits in native format to an sdl.IOStream as little-endian data.\ndst: the stream to which data will be written.\nvalue: the data to be written, in native format.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteS16LE")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteS16LE((SDL_IOStream *)HP(dst), (Sint16)value);
@@ -9240,7 +9240,7 @@ BUILTIN(write_s16_le, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_s32_be, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteS32BE(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write 32 bits in native format to an sdl.IOStream as big-endian data.\ndst: the stream to which data will be written.\nvalue: the data to be written, in native format.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteS32BE")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteS32BE((SDL_IOStream *)HP(dst), (Sint32)value);
@@ -9248,7 +9248,7 @@ BUILTIN(write_s32_be, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_s32_le, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteS32LE(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write 32 bits in native format to an sdl.IOStream as little-endian data.\ndst: the stream to which data will be written.\nvalue: the data to be written, in native format.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteS32LE")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteS32LE((SDL_IOStream *)HP(dst), (Sint32)value);
@@ -9256,7 +9256,7 @@ BUILTIN(write_s32_le, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_s64_be, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteS64BE(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write 64 bits in native format to an sdl.IOStream as big-endian data.\ndst: the stream to which data will be written.\nvalue: the data to be written, in native format.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteS64BE")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteS64BE((SDL_IOStream *)HP(dst), (Sint64)value);
@@ -9264,7 +9264,7 @@ BUILTIN(write_s64_be, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_s64_le, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteS64LE(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write 64 bits in native format to an sdl.IOStream as little-endian data.\ndst: the stream to which data will be written.\nvalue: the data to be written, in native format.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteS64LE")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteS64LE((SDL_IOStream *)HP(dst), (Sint64)value);
@@ -9272,7 +9272,7 @@ BUILTIN(write_s64_le, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_s8, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteS8(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write a signed byte to an sdl.IOStream.\ndst: the sdl.IOStream to write to.\nvalue: the byte value to write.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteS8")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteS8((SDL_IOStream *)HP(dst), (Sint8)value);
@@ -9280,7 +9280,7 @@ BUILTIN(write_s8, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_storage_file, "storage,path,source", "R:storage?S?S", "B",
-    "SDL_WriteStorageFile(resource<storage>? storage, string? path, string source) -> bool")
+    "Synchronously write a file from client memory into a storage container.\nstorage: a storage container to write to.\npath: the relative path of the file to write.\nsource: a client-provided buffer to write from.\nReturns, in order:\n  length: the length of the source buffer.\n  ok: true if the file was written or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteStorageFile")
 (VM &vm, LResource * storage, LString * path, LString * source) {
     (void)vm;
     auto ret_ = SDL_WriteStorageFile((SDL_Storage *)HP(storage), (path ? path->data() : nullptr), (const void *)source->data(), (Uint64)source->len);
@@ -9288,7 +9288,7 @@ BUILTIN(write_storage_file, "storage,path,source", "R:storage?S?S", "B",
 }
 
 BUILTIN(write_surface_pixel, "surface,x,y,r,g,b,a", "R:surface?IIIIII", "B",
-    "SDL_WriteSurfacePixel(resource<surface>? surface, int x, int y, int r, int g, int b, int a) -> bool")
+    "Writes a single pixel to a surface.\nsurface: the surface to write.\nx: the horizontal coordinate, 0 <= x < width.\ny: the vertical coordinate, 0 <= y < height.\nr: the red channel value, 0-255.\ng: the green channel value, 0-255.\nb: the blue channel value, 0-255.\na: the alpha channel value, 0-255.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteSurfacePixel")
 (VM &vm, LResource * surface, iint x, iint y, iint r, iint g, iint b, iint a) {
     (void)vm;
     auto ret_ = SDL_WriteSurfacePixel((SDL_Surface *)HP(surface), (int)x, (int)y, (Uint8)r, (Uint8)g, (Uint8)b, (Uint8)a);
@@ -9296,7 +9296,7 @@ BUILTIN(write_surface_pixel, "surface,x,y,r,g,b,a", "R:surface?IIIIII", "B",
 }
 
 BUILTIN(write_surface_pixel_float, "surface,x,y,r,g,b,a", "R:surface?IIFFFF", "B",
-    "SDL_WriteSurfacePixelFloat(resource<surface>? surface, int x, int y, float r, float g, float b, float a) -> bool")
+    "Writes a single pixel to a surface.\nsurface: the surface to write.\nx: the horizontal coordinate, 0 <= x < width.\ny: the vertical coordinate, 0 <= y < height.\nr: the red channel value, normally in the range 0-1.\ng: the green channel value, normally in the range 0-1.\nb: the blue channel value, normally in the range 0-1.\na: the alpha channel value, normally in the range 0-1.\nReturns true on success or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteSurfacePixelFloat")
 (VM &vm, LResource * surface, iint x, iint y, double r, double g, double b, double a) {
     (void)vm;
     auto ret_ = SDL_WriteSurfacePixelFloat((SDL_Surface *)HP(surface), (int)x, (int)y, (float)r, (float)g, (float)b, (float)a);
@@ -9304,7 +9304,7 @@ BUILTIN(write_surface_pixel_float, "surface,x,y,r,g,b,a", "R:surface?IIFFFF", "B
 }
 
 BUILTIN(write_u16_be, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteU16BE(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write 16 bits in native format to an sdl.IOStream as big-endian data.\ndst: the stream to which data will be written.\nvalue: the data to be written, in native format.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteU16BE")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteU16BE((SDL_IOStream *)HP(dst), (Uint16)value);
@@ -9312,7 +9312,7 @@ BUILTIN(write_u16_be, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_u16_le, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteU16LE(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write 16 bits in native format to an sdl.IOStream as little-endian data.\ndst: the stream to which data will be written.\nvalue: the data to be written, in native format.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteU16LE")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteU16LE((SDL_IOStream *)HP(dst), (Uint16)value);
@@ -9320,7 +9320,7 @@ BUILTIN(write_u16_le, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_u32_be, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteU32BE(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write 32 bits in native format to an sdl.IOStream as big-endian data.\ndst: the stream to which data will be written.\nvalue: the data to be written, in native format.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteU32BE")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteU32BE((SDL_IOStream *)HP(dst), (Uint32)value);
@@ -9328,7 +9328,7 @@ BUILTIN(write_u32_be, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_u32_le, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteU32LE(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write 32 bits in native format to an sdl.IOStream as little-endian data.\ndst: the stream to which data will be written.\nvalue: the data to be written, in native format.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteU32LE")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteU32LE((SDL_IOStream *)HP(dst), (Uint32)value);
@@ -9336,7 +9336,7 @@ BUILTIN(write_u32_le, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_u64_be, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteU64BE(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write 64 bits in native format to an sdl.IOStream as big-endian data.\ndst: the stream to which data will be written.\nvalue: the data to be written, in native format.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteU64BE")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteU64BE((SDL_IOStream *)HP(dst), (Uint64)value);
@@ -9344,7 +9344,7 @@ BUILTIN(write_u64_be, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_u64_le, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteU64LE(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write 64 bits in native format to an sdl.IOStream as little-endian data.\ndst: the stream to which data will be written.\nvalue: the data to be written, in native format.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteU64LE")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteU64LE((SDL_IOStream *)HP(dst), (Uint64)value);
@@ -9352,7 +9352,7 @@ BUILTIN(write_u64_le, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(write_u8, "dst,value", "R:iostream?I", "B",
-    "SDL_WriteU8(resource<iostream>? dst, int value) -> bool")
+    "Use this function to write a byte to an sdl.IOStream.\ndst: the sdl.IOStream to write to.\nvalue: the byte value to write.\nReturns true on successful write or false on failure; call sdl.get_error() for more information.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_WriteU8")
 (VM &vm, LResource * dst, iint value) {
     (void)vm;
     auto ret_ = SDL_WriteU8((SDL_IOStream *)HP(dst), (Uint8)value);
@@ -9360,7 +9360,7 @@ BUILTIN(write_u8, "dst,value", "R:iostream?I", "B",
 }
 
 BUILTIN(abs, "x", "I", "I",
-    "SDL_abs(int x) -> int")
+    "Compute the absolute value of `x`.\nx: an integer value.\nReturns the absolute value of x.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_abs")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_abs((int)x);
@@ -9368,7 +9368,7 @@ BUILTIN(abs, "x", "I", "I",
 }
 
 BUILTIN(acos, "x", "F", "F",
-    "SDL_acos(float x) -> float")
+    "Compute the arc cosine of `x`.\nx: floating point value.\nReturns arc cosine of `x`, in radians.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_acos")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_acos((double)x);
@@ -9376,7 +9376,7 @@ BUILTIN(acos, "x", "F", "F",
 }
 
 BUILTIN(acosf, "x", "F", "F",
-    "SDL_acosf(float x) -> float")
+    "Compute the arc cosine of `x`.\nx: floating point value.\nReturns arc cosine of `x`, in radians.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_acosf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_acosf((float)x);
@@ -9384,7 +9384,7 @@ BUILTIN(acosf, "x", "F", "F",
 }
 
 BUILTIN(asin, "x", "F", "F",
-    "SDL_asin(float x) -> float")
+    "Compute the arc sine of `x`.\nx: floating point value.\nReturns arc sine of `x`, in radians.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_asin")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_asin((double)x);
@@ -9392,7 +9392,7 @@ BUILTIN(asin, "x", "F", "F",
 }
 
 BUILTIN(asinf, "x", "F", "F",
-    "SDL_asinf(float x) -> float")
+    "Compute the arc sine of `x`.\nx: floating point value.\nReturns arc sine of `x`, in radians.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_asinf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_asinf((float)x);
@@ -9400,7 +9400,7 @@ BUILTIN(asinf, "x", "F", "F",
 }
 
 BUILTIN(atan, "x", "F", "F",
-    "SDL_atan(float x) -> float")
+    "Compute the arc tangent of `x`.\nx: floating point value.\nReturns arc tangent of of `x` in radians, or 0 if `x = 0`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_atan")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_atan((double)x);
@@ -9408,7 +9408,7 @@ BUILTIN(atan, "x", "F", "F",
 }
 
 BUILTIN(atan2, "y,x", "FF", "F",
-    "SDL_atan2(float y, float x) -> float")
+    "Compute the arc tangent of `y / x`, using the signs of x and y to adjust the result's quadrant.\ny: floating point value of the numerator (y coordinate).\nx: floating point value of the denominator (x coordinate).\nReturns arc tangent of of `y / x` in radians, or, if `x = 0`, either `-Pi/2`, `0`, or `Pi/2`, depending on the value of `y`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_atan2")
 (VM &vm, double y, double x) {
     (void)vm;
     auto ret_ = SDL_atan2((double)y, (double)x);
@@ -9416,7 +9416,7 @@ BUILTIN(atan2, "y,x", "FF", "F",
 }
 
 BUILTIN(atan2f, "y,x", "FF", "F",
-    "SDL_atan2f(float y, float x) -> float")
+    "Compute the arc tangent of `y / x`, using the signs of x and y to adjust the result's quadrant.\ny: floating point value of the numerator (y coordinate).\nx: floating point value of the denominator (x coordinate).\nReturns arc tangent of of `y / x` in radians, or, if `x = 0`, either `-Pi/2`, `0`, or `Pi/2`, depending on the value of `y`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_atan2f")
 (VM &vm, double y, double x) {
     (void)vm;
     auto ret_ = SDL_atan2f((float)y, (float)x);
@@ -9424,7 +9424,7 @@ BUILTIN(atan2f, "y,x", "FF", "F",
 }
 
 BUILTIN(atanf, "x", "F", "F",
-    "SDL_atanf(float x) -> float")
+    "Compute the arc tangent of `x`.\nx: floating point value.\nReturns arc tangent of of `x` in radians, or 0 if `x = 0`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_atanf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_atanf((float)x);
@@ -9432,7 +9432,7 @@ BUILTIN(atanf, "x", "F", "F",
 }
 
 BUILTIN(ceil, "x", "F", "F",
-    "SDL_ceil(float x) -> float")
+    "Compute the ceiling of `x`.\nx: floating point value.\nReturns the ceiling of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ceil")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_ceil((double)x);
@@ -9440,7 +9440,7 @@ BUILTIN(ceil, "x", "F", "F",
 }
 
 BUILTIN(ceilf, "x", "F", "F",
-    "SDL_ceilf(float x) -> float")
+    "Compute the ceiling of `x`.\nx: floating point value.\nReturns the ceiling of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ceilf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_ceilf((float)x);
@@ -9448,7 +9448,7 @@ BUILTIN(ceilf, "x", "F", "F",
 }
 
 BUILTIN(copysign, "x,y", "FF", "F",
-    "SDL_copysign(float x, float y) -> float")
+    "Copy the sign of one floating-point value to another.\nx: floating point value to use as the magnitude.\ny: floating point value to use as the sign.\nReturns the floating point value with the sign of y and the magnitude of x.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_copysign")
 (VM &vm, double x, double y) {
     (void)vm;
     auto ret_ = SDL_copysign((double)x, (double)y);
@@ -9456,7 +9456,7 @@ BUILTIN(copysign, "x,y", "FF", "F",
 }
 
 BUILTIN(copysignf, "x,y", "FF", "F",
-    "SDL_copysignf(float x, float y) -> float")
+    "Copy the sign of one floating-point value to another.\nx: floating point value to use as the magnitude.\ny: floating point value to use as the sign.\nReturns the floating point value with the sign of y and the magnitude of x.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_copysignf")
 (VM &vm, double x, double y) {
     (void)vm;
     auto ret_ = SDL_copysignf((float)x, (float)y);
@@ -9464,7 +9464,7 @@ BUILTIN(copysignf, "x,y", "FF", "F",
 }
 
 BUILTIN(cos, "x", "F", "F",
-    "SDL_cos(float x) -> float")
+    "Compute the cosine of `x`.\nx: floating point value, in radians.\nReturns cosine of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_cos")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_cos((double)x);
@@ -9472,7 +9472,7 @@ BUILTIN(cos, "x", "F", "F",
 }
 
 BUILTIN(cosf, "x", "F", "F",
-    "SDL_cosf(float x) -> float")
+    "Compute the cosine of `x`.\nx: floating point value, in radians.\nReturns cosine of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_cosf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_cosf((float)x);
@@ -9480,7 +9480,7 @@ BUILTIN(cosf, "x", "F", "F",
 }
 
 BUILTIN(exp, "x", "F", "F",
-    "SDL_exp(float x) -> float")
+    "Compute the exponential of `x`.\nx: floating point value.\nReturns value of `e^x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_exp")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_exp((double)x);
@@ -9488,7 +9488,7 @@ BUILTIN(exp, "x", "F", "F",
 }
 
 BUILTIN(expf, "x", "F", "F",
-    "SDL_expf(float x) -> float")
+    "Compute the exponential of `x`.\nx: floating point value.\nReturns value of `e^x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_expf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_expf((float)x);
@@ -9496,7 +9496,7 @@ BUILTIN(expf, "x", "F", "F",
 }
 
 BUILTIN(fabs, "x", "F", "F",
-    "SDL_fabs(float x) -> float")
+    "Compute the absolute value of `x`\nx: floating point value to use as the magnitude.\nReturns the absolute value of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_fabs")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_fabs((double)x);
@@ -9504,7 +9504,7 @@ BUILTIN(fabs, "x", "F", "F",
 }
 
 BUILTIN(fabsf, "x", "F", "F",
-    "SDL_fabsf(float x) -> float")
+    "Compute the absolute value of `x`\nx: floating point value to use as the magnitude.\nReturns the absolute value of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_fabsf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_fabsf((float)x);
@@ -9512,7 +9512,7 @@ BUILTIN(fabsf, "x", "F", "F",
 }
 
 BUILTIN(floor, "x", "F", "F",
-    "SDL_floor(float x) -> float")
+    "Compute the floor of `x`.\nx: floating point value.\nReturns the floor of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_floor")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_floor((double)x);
@@ -9520,7 +9520,7 @@ BUILTIN(floor, "x", "F", "F",
 }
 
 BUILTIN(floorf, "x", "F", "F",
-    "SDL_floorf(float x) -> float")
+    "Compute the floor of `x`.\nx: floating point value.\nReturns the floor of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_floorf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_floorf((float)x);
@@ -9528,7 +9528,7 @@ BUILTIN(floorf, "x", "F", "F",
 }
 
 BUILTIN(fmod, "x,y", "FF", "F",
-    "SDL_fmod(float x, float y) -> float")
+    "Return the floating-point remainder of `x / y`\nx: the numerator.\ny: the denominator. Must not be 0.\nReturns the remainder of `x / y`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_fmod")
 (VM &vm, double x, double y) {
     (void)vm;
     auto ret_ = SDL_fmod((double)x, (double)y);
@@ -9536,7 +9536,7 @@ BUILTIN(fmod, "x,y", "FF", "F",
 }
 
 BUILTIN(fmodf, "x,y", "FF", "F",
-    "SDL_fmodf(float x, float y) -> float")
+    "Return the floating-point remainder of `x / y`\nx: the numerator.\ny: the denominator. Must not be 0.\nReturns the remainder of `x / y`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_fmodf")
 (VM &vm, double x, double y) {
     (void)vm;
     auto ret_ = SDL_fmodf((float)x, (float)y);
@@ -9544,7 +9544,7 @@ BUILTIN(fmodf, "x,y", "FF", "F",
 }
 
 BUILTIN(isalnum, "x", "I", "I",
-    "SDL_isalnum(int x) -> int")
+    "Query if a character is alphabetic (a letter) or a number.\nx: character value to check.\nReturns non-zero if x falls within the character class, zero otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isalnum")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_isalnum((int)x);
@@ -9552,7 +9552,7 @@ BUILTIN(isalnum, "x", "I", "I",
 }
 
 BUILTIN(isalpha, "x", "I", "I",
-    "SDL_isalpha(int x) -> int")
+    "Query if a character is alphabetic (a letter).\nx: character value to check.\nReturns non-zero if x falls within the character class, zero otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isalpha")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_isalpha((int)x);
@@ -9560,7 +9560,7 @@ BUILTIN(isalpha, "x", "I", "I",
 }
 
 BUILTIN(isblank, "x", "I", "I",
-    "SDL_isblank(int x) -> int")
+    "Report if a character is blank (a space or tab).\nx: character value to check.\nReturns non-zero if x falls within the character class, zero otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isblank")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_isblank((int)x);
@@ -9568,7 +9568,7 @@ BUILTIN(isblank, "x", "I", "I",
 }
 
 BUILTIN(iscntrl, "x", "I", "I",
-    "SDL_iscntrl(int x) -> int")
+    "Report if a character is a control character.\nx: character value to check.\nReturns non-zero if x falls within the character class, zero otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_iscntrl")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_iscntrl((int)x);
@@ -9576,7 +9576,7 @@ BUILTIN(iscntrl, "x", "I", "I",
 }
 
 BUILTIN(isdigit, "x", "I", "I",
-    "SDL_isdigit(int x) -> int")
+    "Report if a character is a numeric digit.\nx: character value to check.\nReturns non-zero if x falls within the character class, zero otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isdigit")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_isdigit((int)x);
@@ -9584,7 +9584,7 @@ BUILTIN(isdigit, "x", "I", "I",
 }
 
 BUILTIN(isgraph, "x", "I", "I",
-    "SDL_isgraph(int x) -> int")
+    "Report if a character is any \"printable\" except space.\nx: character value to check.\nReturns non-zero if x falls within the character class, zero otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isgraph")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_isgraph((int)x);
@@ -9592,7 +9592,7 @@ BUILTIN(isgraph, "x", "I", "I",
 }
 
 BUILTIN(isinf, "x", "F", "I",
-    "SDL_isinf(float x) -> int")
+    "Return whether the value is infinity.\nx: double-precision floating point value.\nReturns non-zero if the value is infinity, 0 otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isinf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_isinf((double)x);
@@ -9600,7 +9600,7 @@ BUILTIN(isinf, "x", "F", "I",
 }
 
 BUILTIN(isinff, "x", "F", "I",
-    "SDL_isinff(float x) -> int")
+    "Return whether the value is infinity.\nx: floating point value.\nReturns non-zero if the value is infinity, 0 otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isinff")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_isinff((float)x);
@@ -9608,7 +9608,7 @@ BUILTIN(isinff, "x", "F", "I",
 }
 
 BUILTIN(islower, "x", "I", "I",
-    "SDL_islower(int x) -> int")
+    "Report if a character is lower case.\nx: character value to check.\nReturns non-zero if x falls within the character class, zero otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_islower")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_islower((int)x);
@@ -9616,7 +9616,7 @@ BUILTIN(islower, "x", "I", "I",
 }
 
 BUILTIN(isnan, "x", "F", "I",
-    "SDL_isnan(float x) -> int")
+    "Return whether the value is NaN.\nx: double-precision floating point value.\nReturns non-zero if the value is NaN, 0 otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isnan")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_isnan((double)x);
@@ -9624,7 +9624,7 @@ BUILTIN(isnan, "x", "F", "I",
 }
 
 BUILTIN(isnanf, "x", "F", "I",
-    "SDL_isnanf(float x) -> int")
+    "Return whether the value is NaN.\nx: floating point value.\nReturns non-zero if the value is NaN, 0 otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isnanf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_isnanf((float)x);
@@ -9632,7 +9632,7 @@ BUILTIN(isnanf, "x", "F", "I",
 }
 
 BUILTIN(isprint, "x", "I", "I",
-    "SDL_isprint(int x) -> int")
+    "Report if a character is \"printable\".\nx: character value to check.\nReturns non-zero if x falls within the character class, zero otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isprint")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_isprint((int)x);
@@ -9640,7 +9640,7 @@ BUILTIN(isprint, "x", "I", "I",
 }
 
 BUILTIN(ispunct, "x", "I", "I",
-    "SDL_ispunct(int x) -> int")
+    "Report if a character is a punctuation mark.\nx: character value to check.\nReturns non-zero if x falls within the character class, zero otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ispunct")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_ispunct((int)x);
@@ -9648,7 +9648,7 @@ BUILTIN(ispunct, "x", "I", "I",
 }
 
 BUILTIN(isspace, "x", "I", "I",
-    "SDL_isspace(int x) -> int")
+    "Report if a character is whitespace.\nx: character value to check.\nReturns non-zero if x falls within the character class, zero otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isspace")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_isspace((int)x);
@@ -9656,7 +9656,7 @@ BUILTIN(isspace, "x", "I", "I",
 }
 
 BUILTIN(isupper, "x", "I", "I",
-    "SDL_isupper(int x) -> int")
+    "Report if a character is upper case.\nx: character value to check.\nReturns non-zero if x falls within the character class, zero otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isupper")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_isupper((int)x);
@@ -9664,7 +9664,7 @@ BUILTIN(isupper, "x", "I", "I",
 }
 
 BUILTIN(isxdigit, "x", "I", "I",
-    "SDL_isxdigit(int x) -> int")
+    "Report if a character is a hexadecimal digit.\nx: character value to check.\nReturns non-zero if x falls within the character class, zero otherwise.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_isxdigit")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_isxdigit((int)x);
@@ -9672,7 +9672,7 @@ BUILTIN(isxdigit, "x", "I", "I",
 }
 
 BUILTIN(itoa, "value,radix", "II", "IS",
-    "SDL_itoa(int value, int radix) -> int, string")
+    "Convert an integer into a string.\nvalue: the integer to convert.\nradix: the radix to use for string generation.\nReturns, in order:\n  str: the buffer to write the string into.\n  result: `str`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_itoa")
 (VM &vm, iint *ret0, iint value, iint radix) {
     (void)vm;
     char str_o = (char)0;
@@ -9683,7 +9683,7 @@ BUILTIN(itoa, "value,radix", "II", "IS",
 }
 
 BUILTIN(lltoa, "value,radix", "II", "IS",
-    "SDL_lltoa(int value, int radix) -> int, string")
+    "Convert a long long integer into a string.\nvalue: the long long integer to convert.\nradix: the radix to use for string generation.\nReturns, in order:\n  str: the buffer to write the string into.\n  result: `str`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_lltoa")
 (VM &vm, iint *ret0, iint value, iint radix) {
     (void)vm;
     char str_o = (char)0;
@@ -9694,7 +9694,7 @@ BUILTIN(lltoa, "value,radix", "II", "IS",
 }
 
 BUILTIN(log10, "x", "F", "F",
-    "SDL_log10(float x) -> float")
+    "Compute the base-10 logarithm of `x`.\nx: floating point value. Must be greater than 0.\nReturns the logarithm of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_log10")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_log10((double)x);
@@ -9702,7 +9702,7 @@ BUILTIN(log10, "x", "F", "F",
 }
 
 BUILTIN(log10f, "x", "F", "F",
-    "SDL_log10f(float x) -> float")
+    "Compute the base-10 logarithm of `x`.\nx: floating point value. Must be greater than 0.\nReturns the logarithm of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_log10f")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_log10f((float)x);
@@ -9710,7 +9710,7 @@ BUILTIN(log10f, "x", "F", "F",
 }
 
 BUILTIN(logf, "x", "F", "F",
-    "SDL_logf(float x) -> float")
+    "Compute the natural logarithm of `x`.\nx: floating point value. Must be greater than 0.\nReturns the natural logarithm of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_logf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_logf((float)x);
@@ -9718,7 +9718,7 @@ BUILTIN(logf, "x", "F", "F",
 }
 
 BUILTIN(lround, "x", "F", "I",
-    "SDL_lround(float x) -> int")
+    "Round `x` to the nearest integer representable as a long\nx: floating point value.\nReturns the nearest integer to `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_lround")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_lround((double)x);
@@ -9726,7 +9726,7 @@ BUILTIN(lround, "x", "F", "I",
 }
 
 BUILTIN(lroundf, "x", "F", "I",
-    "SDL_lroundf(float x) -> int")
+    "Round `x` to the nearest integer representable as a long\nx: floating point value.\nReturns the nearest integer to `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_lroundf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_lroundf((float)x);
@@ -9734,7 +9734,7 @@ BUILTIN(lroundf, "x", "F", "I",
 }
 
 BUILTIN(ltoa, "value,radix", "II", "IS",
-    "SDL_ltoa(int value, int radix) -> int, string")
+    "Convert a long integer into a string.\nvalue: the long integer to convert.\nradix: the radix to use for string generation.\nReturns, in order:\n  str: the buffer to write the string into.\n  result: `str`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ltoa")
 (VM &vm, iint *ret0, iint value, iint radix) {
     (void)vm;
     char str_o = (char)0;
@@ -9745,7 +9745,7 @@ BUILTIN(ltoa, "value,radix", "II", "IS",
 }
 
 BUILTIN(modf, "x", "F", "FF",
-    "SDL_modf(float x) -> float, float")
+    "Split `x` into integer and fractional parts\nx: floating point value.\nReturns, in order:\n  y: output pointer to store the integer part of `x`.\n  result: the fractional part of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_modf")
 (VM &vm, double *ret0, double x) {
     (void)vm;
     double y_o = (double)0;
@@ -9755,7 +9755,7 @@ BUILTIN(modf, "x", "F", "FF",
 }
 
 BUILTIN(modff, "x", "F", "FF",
-    "SDL_modff(float x) -> float, float")
+    "Split `x` into integer and fractional parts\nx: floating point value.\nReturns, in order:\n  y: output pointer to store the integer part of `x`.\n  result: the fractional part of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_modff")
 (VM &vm, double *ret0, double x) {
     (void)vm;
     float y_o = (float)0;
@@ -9765,7 +9765,7 @@ BUILTIN(modff, "x", "F", "FF",
 }
 
 BUILTIN(pow, "x,y", "FF", "F",
-    "SDL_pow(float x, float y) -> float")
+    "Raise `x` to the power `y`\nx: the base.\ny: the exponent.\nReturns `x` raised to the power `y`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_pow")
 (VM &vm, double x, double y) {
     (void)vm;
     auto ret_ = SDL_pow((double)x, (double)y);
@@ -9773,7 +9773,7 @@ BUILTIN(pow, "x,y", "FF", "F",
 }
 
 BUILTIN(powf, "x,y", "FF", "F",
-    "SDL_powf(float x, float y) -> float")
+    "Raise `x` to the power `y`\nx: the base.\ny: the exponent.\nReturns `x` raised to the power `y`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_powf")
 (VM &vm, double x, double y) {
     (void)vm;
     auto ret_ = SDL_powf((float)x, (float)y);
@@ -9781,7 +9781,7 @@ BUILTIN(powf, "x,y", "FF", "F",
 }
 
 BUILTIN(rand, "n", "I", "I",
-    "SDL_rand(int n) -> int")
+    "Generate a pseudo-random number less than n for positive n\nn: the number of possible outcomes. n must be positive.\nReturns a random value in the range of [0 .. n-1].\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_rand")
 (VM &vm, iint n) {
     (void)vm;
     auto ret_ = SDL_rand((Sint32)n);
@@ -9789,7 +9789,7 @@ BUILTIN(rand, "n", "I", "I",
 }
 
 BUILTIN(rand_bits, "", "", "I",
-    "SDL_rand_bits() -> int")
+    "Generate 32 pseudo-random bits.\nReturns a random value in the range of [0-sdl.MAX_UINT32].\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_rand_bits")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_rand_bits();
@@ -9797,7 +9797,7 @@ BUILTIN(rand_bits, "", "", "I",
 }
 
 BUILTIN(randf, "", "", "F",
-    "SDL_randf() -> float")
+    "Generate a uniform pseudo-random floating point number less than 1.0\nReturns a random value in the range of [0.0, 1.0).\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_randf")
 (VM &vm) {
     (void)vm;
     auto ret_ = SDL_randf();
@@ -9805,7 +9805,7 @@ BUILTIN(randf, "", "", "F",
 }
 
 BUILTIN(round, "x", "F", "F",
-    "SDL_round(float x) -> float")
+    "Round `x` to the nearest integer.\nx: floating point value.\nReturns the nearest integer to `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_round")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_round((double)x);
@@ -9813,7 +9813,7 @@ BUILTIN(round, "x", "F", "F",
 }
 
 BUILTIN(roundf, "x", "F", "F",
-    "SDL_roundf(float x) -> float")
+    "Round `x` to the nearest integer.\nx: floating point value.\nReturns the nearest integer to `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_roundf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_roundf((float)x);
@@ -9821,7 +9821,7 @@ BUILTIN(roundf, "x", "F", "F",
 }
 
 BUILTIN(tan, "x", "F", "F",
-    "SDL_tan(float x) -> float")
+    "Compute the tangent of `x`.\nx: floating point value, in radians.\nReturns tangent of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_tan")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_tan((double)x);
@@ -9829,7 +9829,7 @@ BUILTIN(tan, "x", "F", "F",
 }
 
 BUILTIN(tanf, "x", "F", "F",
-    "SDL_tanf(float x) -> float")
+    "Compute the tangent of `x`.\nx: floating point value, in radians.\nReturns tangent of `x`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_tanf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_tanf((float)x);
@@ -9837,7 +9837,7 @@ BUILTIN(tanf, "x", "F", "F",
 }
 
 BUILTIN(tolower, "x", "I", "I",
-    "SDL_tolower(int x) -> int")
+    "Convert low-ASCII English letters to lowercase.\nx: character value to check.\nReturns lowercase version of x, or x if no conversion available.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_tolower")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_tolower((int)x);
@@ -9845,7 +9845,7 @@ BUILTIN(tolower, "x", "I", "I",
 }
 
 BUILTIN(toupper, "x", "I", "I",
-    "SDL_toupper(int x) -> int")
+    "Convert low-ASCII English letters to uppercase.\nx: character value to check.\nReturns capitalized version of x, or x if no conversion available.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_toupper")
 (VM &vm, iint x) {
     (void)vm;
     auto ret_ = SDL_toupper((int)x);
@@ -9853,7 +9853,7 @@ BUILTIN(toupper, "x", "I", "I",
 }
 
 BUILTIN(trunc, "x", "F", "F",
-    "SDL_trunc(float x) -> float")
+    "Truncate `x` to an integer.\nx: floating point value.\nReturns `x` truncated to an integer.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_trunc")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_trunc((double)x);
@@ -9861,7 +9861,7 @@ BUILTIN(trunc, "x", "F", "F",
 }
 
 BUILTIN(truncf, "x", "F", "F",
-    "SDL_truncf(float x) -> float")
+    "Truncate `x` to an integer.\nx: floating point value.\nReturns `x` truncated to an integer.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_truncf")
 (VM &vm, double x) {
     (void)vm;
     auto ret_ = SDL_truncf((float)x);
@@ -9869,7 +9869,7 @@ BUILTIN(truncf, "x", "F", "F",
 }
 
 BUILTIN(uitoa, "value,radix", "II", "IS",
-    "SDL_uitoa(int value, int radix) -> int, string")
+    "Convert an unsigned integer into a string.\nvalue: the unsigned integer to convert.\nradix: the radix to use for string generation.\nReturns, in order:\n  str: the buffer to write the string into.\n  result: `str`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_uitoa")
 (VM &vm, iint *ret0, iint value, iint radix) {
     (void)vm;
     char str_o = (char)0;
@@ -9880,7 +9880,7 @@ BUILTIN(uitoa, "value,radix", "II", "IS",
 }
 
 BUILTIN(ulltoa, "value,radix", "II", "IS",
-    "SDL_ulltoa(int value, int radix) -> int, string")
+    "Convert an unsigned long long integer into a string.\nvalue: the unsigned long long integer to convert.\nradix: the radix to use for string generation.\nReturns, in order:\n  str: the buffer to write the string into.\n  result: `str`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ulltoa")
 (VM &vm, iint *ret0, iint value, iint radix) {
     (void)vm;
     char str_o = (char)0;
@@ -9891,7 +9891,7 @@ BUILTIN(ulltoa, "value,radix", "II", "IS",
 }
 
 BUILTIN(ultoa, "value,radix", "II", "IS",
-    "SDL_ultoa(int value, int radix) -> int, string")
+    "Convert an unsigned long integer into a string.\nvalue: the unsigned long integer to convert.\nradix: the radix to use for string generation.\nReturns, in order:\n  str: the buffer to write the string into.\n  result: `str`.\nSDL docs: https://wiki.libsdl.org/SDL3/SDL_ultoa")
 (VM &vm, iint *ret0, iint value, iint radix) {
     (void)vm;
     char str_o = (char)0;
