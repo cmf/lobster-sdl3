@@ -1,0 +1,10 @@
+/build/
+/compile_commands.json
+# Written by Lobster next to the program when the JIT fails, or on leaks.
+compiled_lobster_jit_debug.c
+compiled_lobster_jit.c
+memory_leaks.txt
+builtin_functions_names.txt
+*.bmp
+.DS_Store
+__pycache__/
