@@ -27,6 +27,9 @@ use these to check rendering without a person watching. Games open real windows.
 - Optional `im.*` tooling lives in `runtime/imgui_*.cpp`. The `dev` preset enables
   `LOBSTER_IMGUI`; `release` disables it. Keep game-only builds free of ImGui imports:
   see `tooling/{on,off}/cube_tools.lobster` for build-selected modules.
+- The SDL companion libraries live in `runtime/addon_*.cpp` with pinned dependencies in
+  `cmake/addon_*.cmake`. See `docs/sdl_image.md`, `docs/sdl_ttf.md`, and `docs/sdl_mixer.md`.
+  For the enabled companions, run `ctest --test-dir build/dev -R '^sdl_' --output-on-failure`.
 - After a change to builtins, rebuild both presets: the release binaries check that their
   builtins match the compiler's.
 - VCS is jj (colocated git).

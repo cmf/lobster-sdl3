@@ -52,7 +52,11 @@ struct Handle : Resource {
 inline Handle *H(LResource *r) { return r ? (Handle *)r->res : nullptr; }
 // The SDL pointer of a handle argument: NULL for nil, and for a handle that was destroyed,
 // which SDL then reports as an invalid parameter.
-inline void *HP(LResource *r) { return r ? H(r)->p : nullptr; }
+inline void *HP(LResource *r) {
+    auto h = H(r);
+    // A texture also becomes invalid if SDL destroyed its renderer (or its window).
+    return h && h->p && !(h->dies_with_owner && h->OwnerDead()) ? h->p : nullptr;
+}
 inline bool Handle::OwnerDead() const { return owner && !HP(owner); }
 inline void *Handle::OwnerPtr() const { return HP(owner); }
 

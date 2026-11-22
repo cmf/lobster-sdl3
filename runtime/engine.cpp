@@ -10,6 +10,15 @@ using namespace lobster;
 
 extern BuiltinGroup sdl_generated_builtins;
 extern BuiltinGroup sdl_manual_builtins;
+#ifdef LOBSTER_SDL_IMAGE
+extern BuiltinGroup addon_image_builtins;
+#endif
+#ifdef LOBSTER_SDL_TTF
+extern BuiltinGroup addon_ttf_builtins;
+#endif
+#ifdef LOBSTER_SDL_MIXER
+extern BuiltinGroup addon_mixer_builtins;
+#endif
 #ifdef LOBSTER_IMGUI
 extern BuiltinGroup imgui_backend_builtins;
 extern BuiltinGroup imgui_inspector_builtins;
@@ -24,6 +33,15 @@ FileLoader EnginePreInit(NativeRegistry &nfr) {
 #ifdef LOBSTER_IMGUI
     RegisterBuiltin(nfr, "im", "imgui_backend", imgui_backend_builtins);
     RegisterBuiltin(nfr, "im", "imgui_inspector", imgui_inspector_builtins);
+#endif
+#ifdef LOBSTER_SDL_IMAGE
+    RegisterBuiltin(nfr, "image", "sdl_image", addon_image_builtins);
+#endif
+#ifdef LOBSTER_SDL_TTF
+    RegisterBuiltin(nfr, "ttf", "sdl_ttf", addon_ttf_builtins);
+#endif
+#ifdef LOBSTER_SDL_MIXER
+    RegisterBuiltin(nfr, "mixer", "sdl_mixer", addon_mixer_builtins);
 #endif
     nfr.DoneRegistering();
     return DefaultLoadFile;

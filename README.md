@@ -4,10 +4,11 @@ The [Lobster](https://github.com/aardappel/lobster) language with its own runtim
 exposed close to the C API, instead of Lobster's built-in OpenGL engine. The bindings are
 generated from SDL's headers, with hand-written bindings for events and resource lifetimes.
 
-Samples, ported from SDL:
+Samples:
 
 - `game/snake.lobster`: `examples/demo/01-snake`, with the 2D renderer.
 - `game/gpu_cube.lobster`: `test/testgpu_spinning_cube.c`, with the GPU API (Metal on macOS).
+- `game/media.lobster`: display an image and a UTF-8 label; click or press Space to play a sound.
 
 ## Build and run
 
@@ -30,6 +31,38 @@ cmake --preset release; and cmake --build --preset release
 
 Automated runs: `--frames N` quits after N frames, `--shot file.bmp` saves the last one. For the
 JIT, put them after `--`.
+
+## SDL add-on libraries
+
+The JIT runner and native games both expose these [SDL3 companion libraries](https://wiki.libsdl.org/SDL3/FrontPage):
+
+| Lobster namespace | Use it for | CMake switch |
+|---|---|---|
+| [`image.*`](docs/sdl_image.md) | Load images into ordinary SDL surfaces or renderer textures; save images | `LOBSTER_SDL_IMAGE` |
+| [`ttf.*`](docs/sdl_ttf.md) | Open a font, measure UTF-8 text, render it to an SDL surface | `LOBSTER_SDL_TTF` |
+| [`mixer.*`](docs/sdl_mixer.md) | Load audio and play or mix tracks | `LOBSTER_SDL_MIXER` |
+
+All three are on by default, independent of ImGui. CMake downloads hash-pinned source archives
+on first configure and builds static libraries against the project's SDL. No separate SDL
+installation is required. The linked guides list the supported operations and codecs; these
+are workflow bindings, not one wrapper per upstream function. When distributing a game,
+include the license notices for the enabled libraries, codecs and any assets you ship.
+
+Try all three together from the project root with assets already downloaded by the dev build:
+
+```fish
+./build/dev/lobster-sdl3 game/media.lobster -- \
+    build/dev/_deps/sdl3_image-src/test/sample.png \
+    build/dev/ttf-test-assets/Amiri-Regular.ttf \
+    build/dev/_deps/sdl3_mixer-src/examples/spring.wav
+```
+
+Or pass your own image, font and sound filenames in that order. The native `build/release/media`
+accepts the same arguments without the `--` separator.
+
+To skip a library and its downloads, pass e.g. `-DLOBSTER_SDL_TTF=OFF` when configuring.
+Re-enable it with `-DLOBSTER_SDL_TTF=ON`. Run the enabled add-on tests with
+`ctest --test-dir build/dev -R '^sdl_(image|ttf|mixer)$' --output-on-failure`.
 
 ## Live inspector (GPU cube)
 
