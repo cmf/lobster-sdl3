@@ -15,3 +15,6 @@ def render(_cmd:resource<gpucommandbuffer>, _swapchain:resource<gputexture>):
 
 def shutdown():
     return
+
+def debug_smoke_stop(_mode:string):
+    return

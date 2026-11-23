@@ -22,6 +22,7 @@ extern BuiltinGroup addon_mixer_builtins;
 #ifdef LOBSTER_IMGUI
 extern BuiltinGroup imgui_backend_builtins;
 extern BuiltinGroup imgui_inspector_builtins;
+extern BuiltinGroup debugger_builtins;
 #endif
 
 namespace lobster {
@@ -33,6 +34,7 @@ FileLoader EnginePreInit(NativeRegistry &nfr) {
 #ifdef LOBSTER_IMGUI
     RegisterBuiltin(nfr, "im", "imgui_backend", imgui_backend_builtins);
     RegisterBuiltin(nfr, "im", "imgui_inspector", imgui_inspector_builtins);
+    RegisterBuiltin(nfr, "", "debugger", debugger_builtins);
 #endif
 #ifdef LOBSTER_SDL_IMAGE
     RegisterBuiltin(nfr, "image", "sdl_image", addon_image_builtins);

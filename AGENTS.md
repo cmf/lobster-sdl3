@@ -26,7 +26,9 @@ use these to check rendering without a person watching. Games open real windows.
   `scripts/vendor-sdl.sh` / `scripts/vendor-imgui.sh`. Changes to Lobster go in `patches/lobster/` as a patch.
 - Optional `im.*` tooling lives in `runtime/imgui_*.cpp`. The `dev` preset enables
   `LOBSTER_IMGUI`; `release` disables it. Keep game-only builds free of ImGui imports:
-  see `tooling/{on,off}/cube_tools.lobster` for build-selected modules.
+  see `tooling/{on,off}/cube_tools.lobster` for build-selected modules. The same switch
+  enables the separate debugger window (`runtime/debugger_*.cpp`). On a Mac desktop,
+  `python3 tests/debugger_gpu_smoke.py --msaa` checks stops inside a live GPU render pass.
 - The SDL companion libraries live in `runtime/addon_*.cpp` with pinned dependencies in
   `cmake/addon_*.cmake`. See `docs/sdl_image.md`, `docs/sdl_ttf.md`, and `docs/sdl_mixer.md`.
   For the enabled companions, run `ctest --test-dir build/dev -R '^sdl_' --output-on-failure`.

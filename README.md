@@ -107,6 +107,42 @@ Tooling checks:
 python3 tests/imgui_gpu_smoke.py --msaa     # macOS desktop + LLDB; edits a field via SDL input
 ```
 
+## Mac runtime debugger
+
+The `dev` preset includes a separate **Lobster Debugger** window. Run with the runtime flag
+**before** the script name. For example, stop inside the cube's GPU render pass:
+
+```fish
+cd game
+../build/dev/lobster-sdl3 --runtime-debugger gpu_cube.lobster -- --frames 4 --debug-smoke explicit
+```
+
+In your own tooling code, use `breakpoint()` or `breakpoint(condition)`; a false condition
+returns immediately. You do not need to call `im.init` or have an SDL GPU game window.
+The paused VM stays on its current call stack. The debugger pumps its own window, using a
+separate GPU device and ImGui context. It does not finish or submit the game's render pass.
+
+- **Inspect:** expand a frame to see its file, line, arguments and available locals. Globals,
+  constants and heap usage have separate sections. At an explicit stop you can edit numeric
+  fields on live objects, vector elements, and VM-backed mutable globals. Scalar locals are
+  read-only because their displayed slots can be debug copies. Fatal stops are read-only.
+- **Continue:** press **F5** or **Enter** at an explicit breakpoint. **Esc**, Quit, or closing
+  the debugger ends the program. At a runtime error, **Enter** acknowledges the error;
+  the VM still reports the failure and unwinds. It does not continue past the fault.
+- **Instrumentation:** `--runtime-debugger` records frames and stops on VM errors.
+  `--runtime-debugger-dump` also requests a `.flex` memory dump. For explicit breakpoints
+  without a window on errors, use `--runtime-stack-traces` (or `--runtime-debug` for less
+  inlining). Without stack instrumentation you can stop but may see no frames or locals.
+- **Scope:** this pauses the calling **main-thread VM**, not worker threads or the whole
+  process. Without an available display/GPU, explicit stops are skipped; VM errors still
+  report normally. There is no line stepping, editor breakpoint protocol or native-crash trap.
+- **Native builds:** CMake translates tooling-enabled AOT games with `--runtime-debugger`.
+  Normal `release` builds omit the debugger, its builtins and this instrumentation. Keep
+  explicit breakpoint calls in a tooling-only module, like `tooling/on/cube_tools.lobster`.
+
+On a logged-in Mac with Xcode LLDB, run `python3 tests/debugger_gpu_smoke.py --msaa`
+for the active-render-pass test.
+
 ## Layout
 
 | Path | What |
@@ -193,3 +229,6 @@ The Lobster patch (`patches/lobster/0001-host-engine-and-cpp-out.patch`):
 
 - `LOBSTER_HOST_ENGINE` lets the host define `EnginePreInit` with the engine off.
 - `--cpp-out FILE` writes `--cpp` output to a path you choose, not inside the Lobster tree.
+
+`patches/lobster/0002-host-debugger.patch` adds the optional pre-unwind VM error hook
+and selects the debugger runtime mode for tooling-enabled native games.

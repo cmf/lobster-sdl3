@@ -2,6 +2,7 @@
 // The field traversal is based on Lobster's imbind.cpp
 // (Copyright Wouter van Oortmerssen, Apache License 2.0).
 
+#include "debugger.h"
 #include "sdl_handles.h"
 
 #include "imgui.h"
@@ -210,7 +211,7 @@ struct Inspector {
         ImGui::TreePop();
     }
 
-    void Globals(bool constants) {
+    void Globals(bool constants, bool editable = true) {
         if (!ImGui::TreeNode(constants ? "Constants" : "Globals")) return;
         if (BeginFields()) {
             const auto &ids = vm.vma.meta->specidents;
@@ -224,7 +225,7 @@ struct Inspector {
                 if (ti.t == RTT_FUNCTION) continue;
                 auto width = RTIsStruct(ti.t) ? ti.len : 1;
                 if (width <= 0 || size_t(width) > ids.size() - i) continue;
-                Row(static_cast<int>(i), id.name, vm.fvars_ptr + i, ti, !constants, 0);
+                Row(static_cast<int>(i), id.name, vm.fvars_ptr + i, ti, editable && !constants, 0);
                 i += width - 1;
             }
             ImGui::EndTable();
@@ -234,6 +235,58 @@ struct Inspector {
 };
 
 }  // namespace
+
+void sdlrt::DrawDebuggerInspector(VM &vm, bool allow_edits) {
+    ImGui::TextUnformatted("Call stack");
+    Inspector inspector{vm, {}};
+    if (vm.fun_id_stack.empty()) {
+        const auto location = vm.DumpFileLine(vm.last.fileidx, vm.last.line);
+        if (!location.empty()) Text(location);
+        ImGui::TextWrapped("No stack frames. Compile with --runtime-stack-traces or "
+                           "--runtime-debug (less inlining) to inspect frames and locals.");
+    }
+
+    // Follow VM::DumpStackTrace: the top frame uses the current location, then
+    // each callee provides the call site in the preceding frame.
+    auto fileidx = vm.last.fileidx;
+    auto line = vm.last.line;
+    for (size_t i = vm.fun_id_stack.size(); i > 0; --i) {
+        const auto &frame = vm.fun_id_stack[i - 1];
+        const auto [name, vars] = vm.DumpStackFrameStart(frame.funstartinfo, fileidx, line);
+        const auto flags = i == vm.fun_id_stack.size() ? ImGuiTreeNodeFlags_DefaultOpen : 0;
+        ImGui::PushID(static_cast<int>(i - 1));
+        if (ImGui::TreeNodeEx("##frame", flags, "%s", name.c_str())) {
+            int rows = 0;
+            if (BeginFields()) {
+                // These slots are borrowed, and some are only debug copies of locals.
+                vm.DumpStackFrame(vars, frame.locals,
+                    [&](VM &, string_view_nt name, const TypeInfo &ti, Value *value) {
+                        // Do not write a shadow slot. Class fields and vector elements,
+                        // however, live in the same heap object as the running program's.
+                        const bool edit_contents = allow_edits && (ti.t == RTT_CLASS || ti.t == RTT_VECTOR);
+                        inspector.Row(rows++, name.data(), value, ti, edit_contents, 0);
+                    });
+                ImGui::EndTable();
+            }
+            if (!rows) ImGui::TextDisabled("No locals or arguments to show.");
+            ImGui::TreePop();
+        }
+        ImGui::PopID();
+        fileidx = frame.fileidx;
+        line = frame.line;
+    }
+
+    ImGui::Separator();
+    inspector.Globals(false, allow_edits);
+    inspector.Globals(true, false);
+    // Walking the entire VM heap can be expensive. Only do it on request.
+    if (ImGui::TreeNode("Memory usage")) {
+        const auto usage = vm.MemoryUsage(10);
+        if (usage.empty()) ImGui::TextDisabled("No tracked heap allocations.");
+        else Text(usage);
+        ImGui::TreePop();
+    }
+}
 
 BuiltinGroup imgui_inspector_builtins;
 #define BUILTIN_GROUP imgui_inspector_builtins

@@ -26,3 +26,19 @@ def render(cmd:resource<gpucommandbuffer>, swapchain:resource<gputexture>):
 
 def shutdown():
     im.shutdown()
+
+// Called only from the cube's opt-in smoke fixture, with a render pass active.
+private def debug_smoke_fault(mode:string):
+    let smoke_local = "gpu-smoke-{mode}-731"
+    assert mode != "error"
+    print smoke_local
+
+def debug_smoke_stop(mode:string):
+    if mode == "explicit":
+        breakpoint()
+    elif mode == "true":
+        breakpoint(true)
+    elif mode == "false":
+        breakpoint(false)
+    elif mode == "error":
+        debug_smoke_fault(mode)

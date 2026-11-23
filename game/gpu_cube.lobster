@@ -98,6 +98,8 @@ let args = command_line_arguments()
 var msaa = false
 var frames_left = -1
 var shot = ""
+// Opt-in debugger smoke fixture; an empty mode leaves the normal game unchanged.
+var debug_smoke = ""
 var ai = 0
 while ai < args.length:
     if args[ai] == "--msaa": msaa = true
@@ -108,6 +110,9 @@ while ai < args.length:
     if args[ai] == "--shot" and ai + 1 < args.length:
         ai++
         shot = args[ai]
+    if args[ai] == "--debug-smoke" and ai + 1 < args.length:
+        ai++
+        debug_smoke = args[ai]
     ai++
 
 // --- init_render_state ---
@@ -271,6 +276,8 @@ def render():
     let pass = sdl.ok(sdl.begin_gpu_render_pass(cmd, [ color_target ], depth_target), "pass")
     sdl.bind_gpu_graphics_pipeline(pass, pipeline)
     sdl.bind_gpu_vertex_buffers(pass, 0, [ sdl.GPUBufferBinding { buffer: buf_vertex } ])
+    if debug_smoke.length and frames_left == 1:
+        cube_tools.debug_smoke_stop(debug_smoke)
     sdl.draw_gpu_primitives(pass, 36, 1, 0, 0)
     sdl.end_gpu_render_pass(pass)
 
@@ -281,12 +288,14 @@ def render():
             destination: sdl.GPUBlitRegion { texture: swapchain, w: dw, h: dh },
             load_op: sdl.GPU_LOADOP_DONT_CARE, filter: sdl.GPU_FILTER_LINEAR })
 
-    // The overlay, when enabled, loads the single-sample swapchain contents.
-    cube_tools.render(cmd, swapchain)
-
-    // For automated runs: copy the frame back and save it.
+    // The overlay loads the single-sample swapchain contents. Debugger smoke shots
+    // copy the cube before the overlay, so window focus cannot change the pixels.
+    let capture_frame = frames_left == 1 and shot.length
     var download:resource<gputransferbuffer>? = nil
-    if frames_left == 1 and shot.length:
+    if capture_frame and debug_smoke.length:
+        download = save_frame_begin(cmd, swapchain, dw, dh)
+    cube_tools.render(cmd, swapchain)
+    if capture_frame and not debug_smoke.length:
         download = save_frame_begin(cmd, swapchain, dw, dh)
     sdl.ok(sdl.submit_gpu_command_buffer(cmd), "submit")
     if download: save_frame_end(download, dw, dh)

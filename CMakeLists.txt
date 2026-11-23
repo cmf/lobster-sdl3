@@ -86,7 +86,7 @@ foreach(addon IN ITEMS image ttf mixer)
 endforeach()
 
 # Optional tooling. Neither the ImGui sources nor the im.* registrations enter a game-only build.
-option(LOBSTER_IMGUI "Build the SDL GPU Dear ImGui inspector" OFF)
+option(LOBSTER_IMGUI "Build the SDL GPU inspector and runtime debugger" OFF)
 if(LOBSTER_IMGUI)
     set(IMGUI_DIR "${CMAKE_SOURCE_DIR}/third_party/imgui")
     add_library(game_imgui STATIC
@@ -96,7 +96,11 @@ if(LOBSTER_IMGUI)
     target_include_directories(game_imgui PUBLIC ${IMGUI_DIR})
     target_link_libraries(game_imgui PUBLIC SDL3::SDL3-static)
     target_compile_definitions(game_imgui INTERFACE LOBSTER_IMGUI=1)
-    list(APPEND RUNTIME_SRCS runtime/imgui_backend.cpp runtime/imgui_inspector.cpp)
+    target_compile_definitions(lobster_settings INTERFACE LOBSTER_HOST_DEBUGGER=1)
+    list(APPEND RUNTIME_SRCS runtime/imgui_backend.cpp runtime/imgui_inspector.cpp
+         runtime/debugger_hooks.cpp runtime/debugger_window.cpp)
+    # A native tooling game needs shadow locals/stack frames emitted at translation time.
+    set(AOT_DEBUG_FLAGS --runtime-debugger)
     set(SDL_RUNTIME_LIB game_imgui) # Carries SDL3 transitively.
     set(TOOLING_VARIANT on)
 else()
@@ -133,7 +137,10 @@ stage_lobster_files(lobster-sdl3)
 option(BUILD_GAME_AOT "Also build GAME_MAINS ahead of time into their own executables" OFF)
 if(BUILD_GAME_AOT)
     add_lobster_core(lobster_core_aot OFF)
-    set_property(TARGET lobster_core_aot PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
+    # Keep native tooling symbols available to LLDB; enable LTO for shipping games.
+    if(NOT LOBSTER_IMGUI)
+        set_property(TARGET lobster_core_aot PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
+    endif()
     # The runtime once, shared by all games.
     add_library(sdl_runtime_aot STATIC ${RUNTIME_SRCS})
     target_link_libraries(sdl_runtime_aot PUBLIC lobster_core_aot ${SDL_RUNTIME_LIB} ${ADDON_LIBS})
@@ -150,7 +157,7 @@ if(BUILD_GAME_AOT)
         set(GAME_CPP "${CMAKE_BINARY_DIR}/${GAME_NAME}_compiled.cpp")
         add_custom_command(
             OUTPUT "${GAME_CPP}"
-            COMMAND lobster-sdl3 --silent --cpp-out "${GAME_CPP}" "${GAME_MAIN}"
+            COMMAND lobster-sdl3 --silent ${AOT_DEBUG_FLAGS} --cpp-out "${GAME_CPP}" "${GAME_MAIN}"
             DEPENDS ${GAME_LOBSTER_DEPS} "${CMAKE_BINARY_DIR}/modules/cube_tools.lobster" lobster-sdl3
             COMMENT "Lobster -> C++: ${GAME_MAIN}"
             VERBATIM)
@@ -158,7 +165,9 @@ if(BUILD_GAME_AOT)
         # The builtins are only referenced by name from the generated code: force them in.
         target_link_libraries(${GAME_NAME} PRIVATE $<LINK_LIBRARY:WHOLE_ARCHIVE,sdl_runtime_aot>)
         set_source_files_properties("${GAME_CPP}" PROPERTIES COMPILE_OPTIONS "-Wno-unused-function")
-        set_property(TARGET ${GAME_NAME} PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
+        if(NOT LOBSTER_IMGUI)
+            set_property(TARGET ${GAME_NAME} PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
+        endif()
     endforeach()
 endif()
 
