@@ -1,9 +1,7 @@
-include(FetchContent)
-
 # Keep SDL_image options (especially BUILD_SHARED_LIBS) local to this add-on.
 function(lobster_add_image)
     if(NOT TARGET SDL3::SDL3-static OR TARGET SDL3::SDL3-shared OR NOT TARGET SDL3::Headers)
-        message(FATAL_ERROR "Include addon_image.cmake after adding the vendored static SDL3")
+        message(FATAL_ERROR "Include addon_image.cmake after adding the pinned static SDL3")
     endif()
 
     set(BUILD_SHARED_LIBS OFF)
@@ -28,10 +26,6 @@ function(lobster_add_image)
     set(SDLIMAGE_PNG_SAVE ON)
     set(SDLIMAGE_JPG_SAVE ON)
 
-    FetchContent_Declare(sdl3_image
-        URL https://github.com/libsdl-org/SDL_image/releases/download/release-3.4.8/SDL3_image-3.4.8.tar.gz
-        URL_HASH SHA256=e8223b424bc7541cf84ffff5cf7e4f24ec3711c60462cb1bd6dc1d7bd7f25477
-        DOWNLOAD_EXTRACT_TIMESTAMP FALSE)
     FetchContent_MakeAvailable(sdl3_image)
 
     add_library(addon_image INTERFACE)

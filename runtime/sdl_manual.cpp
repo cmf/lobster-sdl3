@@ -186,6 +186,17 @@ BUILTIN(get_texture_info, "texture", "R:texture", "III", "texture->w, h, format"
     return (iint)tex->format;
 }
 
+BUILTIN(get_surface_pixels, "surface", "R:surface", "S?",
+    "a copy of surface->pixels (rows of surface->pitch bytes), e.g. to upload a GPU texture;"
+    " nil on error")
+(VM &vm, LResource *s) {
+    auto surf = (SDL_Surface *)HP(s);
+    if (!surf || !SDL_LockSurface(surf)) return (LString *)nullptr;
+    auto pixels = vm.NewString(string_view((const char *)surf->pixels, (size_t)surf->pitch * surf->h));
+    SDL_UnlockSurface(surf);
+    return pixels;
+}
+
 BUILTIN(set_surface_pixels, "surface,pixels", "R:surfaceS", "B",
     "copies `pixels` (rows of surface->pitch bytes) into surface->pixels; false if the size"
     " doesn't match")

@@ -38,8 +38,9 @@ void ExplicitBreakpoint(VM &vm, std::string_view reason) {
 namespace lobster {
 
 void HostDebuggerOnError(VM &vm, bool dump) {
-    // All results leave a fatal VM error fatal: the caller reports it and unwinds.
-    DispatchDebugger(vm, vm.errmsg, true, dump);
+    // The caller reports the error and unwinds. Only Quit bypasses a session restart.
+    if (DispatchDebugger(vm, vm.errmsg, true, dump) == DebugAction::Quit && vm.hot_reload_hook)
+        vm.hot_reload_quit = true;
 }
 
 void HostDebuggerVMClosed(VM &vm) {

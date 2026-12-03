@@ -15,7 +15,10 @@ def expect(cond, what:string):
 
 // Scalars and strings.
 expect(sdl.get_version() >= 3004000, "get_version {sdl.get_version()}")
-expect(sdl.get_platform() == "macOS", "get_platform {sdl.get_platform()}")
+let platform = sdl.get_platform()
+let args = command_line_arguments()
+if args.length: expect(platform == args[0], "get_platform: expected {args[0]}, got {platform}")
+else: expect(platform.length > 0, "get_platform returned an empty name")
 sdl.ok(sdl.init(sdl.INIT_EVENTS), "init")
 expect(sdl.was_init(sdl.INIT_EVENTS) & sdl.INIT_EVENTS, "was_init")
 expect(sdl.get_scancode_name(sdl.SCANCODE_ESCAPE) == "Escape", "scancode name")
@@ -45,17 +48,24 @@ expect(r == 0xFF and g == 0x80 and bl == 0x40, "get_rgb {r} {g} {bl}")
 
 // Handles: an owned surface, freed by the last reference; a dead handle after destroy.
 let surface = sdl.ok(sdl.create_surface(16, 8, sdl.PIXELFORMAT_RGBA8888), "create_surface")
-let w, h, _pitch, format = sdl.get_surface_info(surface)
+let w, h, pitch, format = sdl.get_surface_info(surface)
 expect(w == 16 and h == 8 and format == sdl.PIXELFORMAT_RGBA8888, "surface info")
 expect(sdl.fill_surface_rect(surface, sdl.Rect { x: 2, y: 2, w: 4, h: 4 },
                              sdl.map_surface_rgb(surface, 255, 0, 0)), "fill_surface_rect")
 let pr, pg, pb, pa, pok = sdl.read_surface_pixel(surface, 3, 3)
 expect(pok and pr == 255 and pg == 0 and pb == 0 and pa == 255, "read_surface_pixel")
+let pixels = sdl.ok(sdl.get_surface_pixels(surface), "get_surface_pixels")
+expect(pixels.length == pitch * h, "get_surface_pixels size")
+expect(sdl.fill_surface_rect(surface, nil, sdl.map_surface_rgb(surface, 0, 255, 0)), "overwrite surface")
+expect(sdl.set_surface_pixels(surface, pixels), "set_surface_pixels round trip")
+let rr, rg, rb, ra, rok = sdl.read_surface_pixel(surface, 3, 3)
+expect(rok and rr == 255 and rg == 0 and rb == 0 and ra == 255, "restored surface pixel")
 let scaled = sdl.ok(sdl.scale_surface(surface, 32, 16, sdl.SCALEMODE_NEAREST), "scale_surface")
 let sw, sh, _sp, _sf = sdl.get_surface_info(scaled)
 expect(sw == 32 and sh == 16, "scale_surface size")
 sdl.destroy_surface(scaled)
 expect(not sdl.is_alive(scaled), "destroyed handle is dead")
+expect(not sdl.get_surface_pixels(scaled), "get_surface_pixels on a dead handle")
 expect(sdl.is_alive(surface), "other handle alive")
 
 // Properties: strings, ints.

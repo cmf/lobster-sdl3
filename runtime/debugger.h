@@ -5,7 +5,7 @@
 namespace lobster { struct VM; }
 
 namespace sdlrt {
-enum class DebugAction { Resume, Quit, Unavailable };
+enum class DebugAction { Resume, Restart, Quit, Unavailable };
 
 // Runs synchronously on the main thread; all VM frames are still live.
 DebugAction RunDebugger(lobster::VM &vm, std::string_view reason, bool fatal, bool dump);

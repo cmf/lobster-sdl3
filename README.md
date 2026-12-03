@@ -160,10 +160,8 @@ for the active-render-pass test.
 | `docs/lobster_threads.md` | Worker threads |
 | `game/` | Lobster code, and `shaders/` for the cube |
 | `tests/` | `bindings_test.lobster` |
-| `third_party/lobster` | Vendored Lobster: language core and `modules/` only, patched |
-| `third_party/SDL` | Vendored SDL3 release |
-| `patches/lobster` | Our changes to Lobster, reapplied on every update |
-| `scripts/` | Vendoring and code generation |
+| `cmake/pins.cmake` | Hash-pinned dependency archives, including the Lobster fork and SDL3 |
+| `scripts/` | Updating pins and generating bindings |
 
 ## Mapping SDL to Lobster
 
@@ -205,6 +203,7 @@ SDL's own doc comments come along with the bindings, with C names turned into th
 ## Changing the bindings
 
 ```fish
+cmake --preset dev                       # fetches the pinned SDL source
 python3 -I scripts/gen_sdl_bindings.py    # regenerates runtime/sdl_generated.cpp, lib/, docs/
 ```
 
@@ -219,16 +218,12 @@ The JIT and the release build always see the same builtins, since both get them 
 ## Updating dependencies
 
 ```fish
-scripts/vendor-lobster.sh ~/dev/lobster          # copies the core, reapplies patches/
-scripts/vendor-sdl.sh 3.4.20 <sha256>             # from the SDL release page
-scripts/vendor-imgui.sh                          # pinned Dear ImGui core + SDL3 GPU backends
+scripts/pin.sh lobster cmf-2026.12.04
+scripts/pin.sh sdl 3.4.20
+scripts/pin.sh imgui 1.92.5
+cmake --preset dev
 python3 -I scripts/gen_sdl_bindings.py
 ```
 
-The Lobster patch (`patches/lobster/0001-host-engine-and-cpp-out.patch`):
-
-- `LOBSTER_HOST_ENGINE` lets the host define `EnginePreInit` with the engine off.
-- `--cpp-out FILE` writes `--cpp` output to a path you choose, not inside the Lobster tree.
-
-`patches/lobster/0002-host-debugger.patch` adds the optional pre-unwind VM error hook
-and selects the debugger runtime mode for tooling-enabled native games.
+The pinned Lobster fork provides `LOBSTER_HOST_ENGINE`, `--cpp-out FILE`, and
+`LOBSTER_HOST_DEBUGGER`.

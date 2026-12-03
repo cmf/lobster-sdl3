@@ -4,7 +4,7 @@
     python3 -I scripts/gen_sdl_bindings.py
 
 Reads:
-  third_party/SDL/src/dynapi/SDL_dynapi_procs.h  which functions SDL exports
+  src/dynapi/SDL_dynapi_procs.h in the SDL source tree  which functions SDL exports
   the SDL headers, thru `clang -ast-dump=json`  exact types, struct layouts, enums
 Writes:
   runtime/sdl_generated.cpp       one BUILTIN per function
@@ -20,6 +20,7 @@ The mapping (see README.md for the user-facing version):
   T *out (scalar/struct)  an extra return value
   void *data, size_t len  string (bytes)
 """
+import argparse
 import json
 import re
 import subprocess
@@ -28,8 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SDL_INC = ROOT / "third_party/SDL/include"
-DYNAPI = ROOT / "third_party/SDL/src/dynapi/SDL_dynapi_procs.h"
+DEFAULT_SDL = ROOT / "build/dev/_deps/sdl-src"
 
 # Functions we never bind: C library / memory / threading / callbacks plumbing, which make no
 # sense from Lobster, and the ones written by hand in runtime/sdl_manual.cpp.
@@ -1131,6 +1131,19 @@ def enum_values(m):
 
 
 def main():
+    global SDL_INC, DYNAPI
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--sdl-source", type=Path, default=DEFAULT_SDL,
+                        help="SDL source directory (default: build/dev/_deps/sdl-src)")
+    source = parser.parse_args().sdl_source.resolve()
+    SDL_INC = source / "include"
+    DYNAPI = source / "src/dynapi/SDL_dynapi_procs.h"
+    if not DYNAPI.is_file():
+        parser.error(f"SDL sources not found at {source}; configure the dev preset first or use --sdl-source")
+    version_header = (SDL_INC / "SDL3/SDL_version.h").read_text()
+    sdl_version = ".".join(re.search(rf"^#define SDL_{part}_VERSION\s+(\d+)",
+                                    version_header, re.M)[1] for part in ("MAJOR", "MINOR", "MICRO"))
+
     manual = manual_builtins()
     ast = run_clang()
     exported = exported_functions()
@@ -1241,7 +1254,7 @@ def main():
     (ROOT / "lib/sdl3_constants.lobster").write_text(gen_constants(m, g))
 
     doc = ["# SDL3 bindings", "",
-           f"Generated from SDL {(ROOT / 'third_party/SDL/VENDORED_FROM').read_text().split()[0]}"
+           f"Generated from SDL {sdl_version}"
            f" by `scripts/gen_sdl_bindings.py`. {len(g.bound)} functions bound,"
            f" {len(g.skipped)} skipped, {len(order)} structs, "
            f"{len(g.resource_types)} handle types.", "",

@@ -6,22 +6,23 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# The Lobster programs the AOT build compiles to native executables (see the `release` preset),
-# one executable per file, named after it.
-set(GAME_MAINS "" CACHE STRING "Main Lobster files (empty: build the available samples)")
+if(WIN32 AND NOT (MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SIZEOF_VOID_P EQUAL 8))
+    message(FATAL_ERROR "Use native x64 MinGW-w64 GCC (MSYS2 UCRT64) to build lobster-sdl3 on Windows.")
+endif()
 
-set(LOBSTER "${CMAKE_SOURCE_DIR}/third_party/lobster")
+include(cmake/pins.cmake)
+FetchContent_MakeAvailable(lobster sdl)
+set(LOBSTER "${lobster_SOURCE_DIR}")
 
-# --- SDL3, static, built from the vendored source ---
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
 set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
-add_subdirectory(third_party/SDL EXCLUDE_FROM_ALL)
+add_subdirectory("${sdl_SOURCE_DIR}" "${sdl_BINARY_DIR}" EXCLUDE_FROM_ALL)
 
 # --- The Lobster language core, built once per VM_JIT_MODE ---
 set(LOBSTER_CORE_CPP
-    builtindoc builtins compiler file tcp lobsterreader pakfile platform simplex stdafx vm vmdata)
+    builtindoc builtins compiler file hotreload tcp lobsterreader pakfile platform simplex stdafx vm vmdata)
 list(TRANSFORM LOBSTER_CORE_CPP PREPEND "${LOBSTER}/dev/src/")
 list(TRANSFORM LOBSTER_CORE_CPP APPEND ".cpp")
 file(GLOB LOBSTER_FLATBUFFERS_CPP "${LOBSTER}/dev/external/flatbuffers/src/*.cpp")
@@ -30,12 +31,19 @@ file(GLOB LOBSTER_FLATBUFFERS_CPP "${LOBSTER}/dev/external/flatbuffers/src/*.cpp
 add_library(lobster_settings INTERFACE)
 target_include_directories(lobster_settings INTERFACE
     "${LOBSTER}/dev/src" "${LOBSTER}/dev/include")
+target_compile_features(lobster_settings INTERFACE cxx_std_20 c_std_11)
 target_compile_definitions(lobster_settings INTERFACE
     LOBSTER_ENGINE=0 LOBSTER_HOST_ENGINE=1)
 # -fwrapv: Lobster integers wrap on overflow, which the generated code writes as plain signed
 # arithmetic, which C++ otherwise treats as undefined behavior.
 target_compile_options(lobster_settings INTERFACE
-    -fwrapv $<$<COMPILE_LANGUAGE:CXX>:-Wno-switch -Wno-multichar -Wno-unused-value>)
+    -fwrapv "$<$<COMPILE_LANGUAGE:CXX>:-Wno-switch;-Wno-multichar;-Wno-unused-value>")
+if(MINGW)
+    # Static compiler/thread runtimes and the stack size used by the Lobster compiler.
+    target_link_options(lobster_settings INTERFACE -static "LINKER:--stack,64000000")
+    target_compile_options(lobster_settings INTERFACE -Wa,-mbig-obj)
+    target_link_libraries(lobster_settings INTERFACE ws2_32 sapi ole32 oleaut32)
+endif()
 
 function(add_lobster_core name jit)
     set(srcs ${LOBSTER_CORE_CPP} ${LOBSTER_FLATBUFFERS_CPP})
@@ -85,107 +93,89 @@ foreach(addon IN ITEMS image ttf mixer)
     endif()
 endforeach()
 
-# Optional tooling. Neither the ImGui sources nor the im.* registrations enter a game-only build.
-option(LOBSTER_IMGUI "Build the SDL GPU inspector and runtime debugger" OFF)
+option(LOBSTER_OZZ "Enable ozz-animation and cgltf Lobster builtins" OFF)
+if(LOBSTER_OZZ)
+    include(cmake/addon_ozz.cmake)
+    target_compile_definitions(addon_ozz INTERFACE LOBSTER_OZZ=1)
+    list(APPEND RUNTIME_SRCS runtime/addon_ozz.cpp)
+    list(APPEND ADDON_LIBS addon_ozz)
+endif()
+
+# Optional tooling. Neither ImGui nor the im.* builtins enter a game-only build.
+option(LOBSTER_IMGUI "Build the SDL inspector and runtime debugger" OFF)
 if(LOBSTER_IMGUI)
-    set(IMGUI_DIR "${CMAKE_SOURCE_DIR}/third_party/imgui")
+    FetchContent_MakeAvailable(imgui)
+    set(IMGUI_DIR "${imgui_SOURCE_DIR}")
     add_library(game_imgui STATIC
         ${IMGUI_DIR}/imgui.cpp ${IMGUI_DIR}/imgui_draw.cpp
         ${IMGUI_DIR}/imgui_tables.cpp ${IMGUI_DIR}/imgui_widgets.cpp
-        ${IMGUI_DIR}/backends/imgui_impl_sdl3.cpp ${IMGUI_DIR}/backends/imgui_impl_sdlgpu3.cpp)
-    target_include_directories(game_imgui PUBLIC ${IMGUI_DIR})
+        ${IMGUI_DIR}/backends/imgui_impl_sdl3.cpp ${IMGUI_DIR}/backends/imgui_impl_sdlgpu3.cpp
+        ${IMGUI_DIR}/backends/imgui_impl_sdlrenderer3.cpp)
+    target_include_directories(game_imgui PUBLIC "${IMGUI_DIR}")
     target_link_libraries(game_imgui PUBLIC SDL3::SDL3-static)
     target_compile_definitions(game_imgui INTERFACE LOBSTER_IMGUI=1)
     target_compile_definitions(lobster_settings INTERFACE LOBSTER_HOST_DEBUGGER=1)
     list(APPEND RUNTIME_SRCS runtime/imgui_backend.cpp runtime/imgui_inspector.cpp
          runtime/debugger_hooks.cpp runtime/debugger_window.cpp)
-    # A native tooling game needs shadow locals/stack frames emitted at translation time.
-    set(AOT_DEBUG_FLAGS --runtime-debugger)
     set(SDL_RUNTIME_LIB game_imgui) # Carries SDL3 transitively.
-    set(TOOLING_VARIANT on)
 else()
     set(SDL_RUNTIME_LIB SDL3::SDL3-static)
-    set(TOOLING_VARIANT off)
 endif()
-set(CUBE_TOOLS "${CMAKE_SOURCE_DIR}/tooling/${TOOLING_VARIANT}/cube_tools.lobster")
-configure_file("${CUBE_TOOLS}" "${CMAKE_BINARY_DIR}/modules/cube_tools.lobster" COPYONLY)
 
-# Keep our wrappers current even when an edit does not cause the compiler to relink.
-file(GLOB_RECURSE HOST_MODULES CONFIGURE_DEPENDS RELATIVE "${CMAKE_SOURCE_DIR}/lib" "${CMAKE_SOURCE_DIR}/lib/*.lobster")
-foreach(module IN LISTS HOST_MODULES)
-    configure_file("lib/${module}" "${CMAKE_BINARY_DIR}/modules/${module}" COPYONLY)
-endforeach()
-
-# Puts upstream Lobster modules next to the executable, where the compiler looks
-# for imports: it searches modules/ relative to the exe's directory.
-function(stage_lobster_files target)
-    add_custom_command(TARGET ${target} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${target}>/modules"
-        COMMAND ${CMAKE_COMMAND} -E copy_directory "${LOBSTER}/modules"
-                "$<TARGET_FILE_DIR:${target}>/modules"
-        VERBATIM)
-endfunction()
-
-# Dev: the full compiler with our builtins, JIT-runs .lobster files, and does --cpp-out.
 add_lobster_core(lobster_core_jit ON)
-add_executable(lobster-sdl3 "${LOBSTER}/dev/src/main.cpp" ${RUNTIME_SRCS})
-target_link_libraries(lobster-sdl3 PRIVATE lobster_core_jit ${SDL_RUNTIME_LIB} ${ADDON_LIBS})
-stage_lobster_files(lobster-sdl3)
+add_library(lobster_sdl3_runtime_jit OBJECT ${RUNTIME_SRCS})
+target_link_libraries(lobster_sdl3_runtime_jit PUBLIC lobster_core_jit ${SDL_RUNTIME_LIB} ${ADDON_LIBS})
 
-# Release: each of GAME_MAINS translated to C++ by the lobster-sdl3 built above, then compiled
-# into its own executable. No JIT in those.
-option(BUILD_GAME_AOT "Also build GAME_MAINS ahead of time into their own executables" OFF)
+option(BUILD_GAME_AOT "Build native games in addition to the dev runners" OFF)
 if(BUILD_GAME_AOT)
     add_lobster_core(lobster_core_aot OFF)
     # Keep native tooling symbols available to LLDB; enable LTO for shipping games.
     if(NOT LOBSTER_IMGUI)
         set_property(TARGET lobster_core_aot PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
     endif()
-    # The runtime once, shared by all games.
-    add_library(sdl_runtime_aot STATIC ${RUNTIME_SRCS})
-    target_link_libraries(sdl_runtime_aot PUBLIC lobster_core_aot ${SDL_RUNTIME_LIB} ${ADDON_LIBS})
-    file(GLOB_RECURSE GAME_LOBSTER_DEPS CONFIGURE_DEPENDS
-        "${CMAKE_SOURCE_DIR}/game/*.lobster" "${CMAKE_SOURCE_DIR}/lib/*.lobster")
-    if(NOT GAME_MAINS)
-        set(GAME_MAINS "${CMAKE_SOURCE_DIR}/game/snake.lobster" "${CMAKE_SOURCE_DIR}/game/gpu_cube.lobster")
-        if(TARGET addon_image AND TARGET addon_ttf AND TARGET addon_mixer)
-            list(APPEND GAME_MAINS "${CMAKE_SOURCE_DIR}/game/media.lobster")
-        endif()
-    endif()
-    foreach(GAME_MAIN ${GAME_MAINS})
-        get_filename_component(GAME_NAME "${GAME_MAIN}" NAME_WE)
-        set(GAME_CPP "${CMAKE_BINARY_DIR}/${GAME_NAME}_compiled.cpp")
-        add_custom_command(
-            OUTPUT "${GAME_CPP}"
-            COMMAND lobster-sdl3 --silent ${AOT_DEBUG_FLAGS} --cpp-out "${GAME_CPP}" "${GAME_MAIN}"
-            DEPENDS ${GAME_LOBSTER_DEPS} "${CMAKE_BINARY_DIR}/modules/cube_tools.lobster" lobster-sdl3
-            COMMENT "Lobster -> C++: ${GAME_MAIN}"
-            VERBATIM)
-        add_executable(${GAME_NAME} "${GAME_CPP}")
-        # The builtins are only referenced by name from the generated code: force them in.
-        target_link_libraries(${GAME_NAME} PRIVATE $<LINK_LIBRARY:WHOLE_ARCHIVE,sdl_runtime_aot>)
-        set_source_files_properties("${GAME_CPP}" PROPERTIES COMPILE_OPTIONS "-Wno-unused-function")
-        if(NOT LOBSTER_IMGUI)
-            set_property(TARGET ${GAME_NAME} PROPERTY INTERPROCEDURAL_OPTIMIZATION ON)
-        endif()
-    endforeach()
+    # Link all runtime objects: generated code refers to some builtins only by name.
+    add_library(lobster_sdl3_runtime_aot OBJECT ${RUNTIME_SRCS})
+    target_link_libraries(lobster_sdl3_runtime_aot PUBLIC lobster_core_aot ${SDL_RUNTIME_LIB} ${ADDON_LIBS})
 endif()
 
-include(CTest)
-if(BUILD_TESTING)
-    foreach(addon IN ITEMS image ttf mixer)
-        if(TARGET addon_${addon})
-            add_test(NAME sdl_${addon} COMMAND lobster-sdl3 "${CMAKE_SOURCE_DIR}/tests/${addon}_test.lobster")
-            set_tests_properties(sdl_${addon} PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+include(cmake/add_game.cmake)
+
+if(PROJECT_IS_TOP_LEVEL)
+    lobster_sdl3_add_game(snake MAIN game/snake.lobster DEV_NAME lobster-sdl3)
+    lobster_sdl3_add_game(gpu_cube MAIN game/gpu_cube.lobster DEV_NAME lobster-sdl3
+        TOOLING_MODULES tooling SHADERS game/shaders)
+    if(TARGET addon_image AND TARGET addon_ttf AND TARGET addon_mixer)
+        lobster_sdl3_add_game(media MAIN game/media.lobster DEV_NAME lobster-sdl3)
+    endif()
+
+    include(CTest)
+    if(BUILD_TESTING)
+        set(sdl_platform_name "${CMAKE_SYSTEM_NAME}")
+        if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+            set(sdl_platform_name macOS)
         endif()
-    endforeach()
-    if(TARGET addon_mixer)
-        set_tests_properties(sdl_mixer PROPERTIES ENVIRONMENT "SDL_AUDIODRIVER=dummy")
+        add_test(NAME sdl_bindings COMMAND lobster-sdl3
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/bindings_test.lobster" -- "${sdl_platform_name}")
+        foreach(addon IN ITEMS image ttf mixer)
+            if(TARGET addon_${addon})
+                add_test(NAME sdl_${addon} COMMAND lobster-sdl3
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/${addon}_test.lobster")
+                set_tests_properties(sdl_${addon} PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+            endif()
+        endforeach()
+        if(TARGET addon_mixer)
+            set_tests_properties(sdl_mixer PROPERTIES ENVIRONMENT "SDL_AUDIODRIVER=dummy")
+        endif()
+        if(LOBSTER_OZZ)
+            add_test(NAME ozz COMMAND lobster-sdl3 "${CMAKE_CURRENT_SOURCE_DIR}/tests/ozz_test.lobster")
+            set_tests_properties(ozz PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+        endif()
+        if(LOBSTER_IMGUI)
+            add_test(NAME imgui_type_subclasses COMMAND lobster-sdl3
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/imgui_type_subclasses_test.lobster")
+            add_test(NAME imgui_renderer COMMAND lobster-sdl3
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/imgui_renderer_test.lobster")
+            set_tests_properties(imgui_renderer PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_RENDER_DRIVER=software")
+        endif()
     endif()
 endif()
-
-# Data the games load at runtime (shaders), next to the executables, which is where they look.
-add_custom_target(game_data ALL
-    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/game/shaders"
-            "${CMAKE_BINARY_DIR}/shaders"
-    VERBATIM)

@@ -1,11 +1,14 @@
-// Dear ImGui platform and renderer backends for SDL3. SDL owns the window,
-// device, command buffer and render pass; ImGui owns its context and GPU objects.
+// Dear ImGui platform and renderer backends for SDL3. The game owns the SDL
+// window and renderer or GPU device. ImGui owns its context and UI textures.
 
 #include "sdl_handles.h"
 
 #include "imgui.h"
 #include "backends/imgui_impl_sdl3.h"
 #include "backends/imgui_impl_sdlgpu3.h"
+#include "backends/imgui_impl_sdlrenderer3.h"
+
+#include <cmath>
 
 using namespace lobster;
 using namespace sdlrt;
@@ -17,6 +20,7 @@ struct ImGuiState {
     VM *vm = nullptr;
     SDL_Window *window = nullptr;
     SDL_GPUDevice *device = nullptr;
+    SDL_Renderer *renderer = nullptr;
     bool frame_open = false;
     int window_depth = 0;
     SDL_GPUCommandBuffer *prepared_command = nullptr;
@@ -31,7 +35,7 @@ bool TryUseContext(VM &vm) {
 }
 
 void UseContext(VM &vm) {
-    if (!TryUseContext(vm)) vm.BuiltinError("im.init must succeed on the main thread before use");
+    if (!TryUseContext(vm)) vm.BuiltinError("im.init or im.init_renderer must succeed on the main thread before use");
 }
 
 void UseWindow(VM &vm) {
@@ -48,7 +52,8 @@ void Shutdown() {
         }
         ImGui::EndFrame();
     }
-    ImGui_ImplSDLGPU3_Shutdown();
+    if (state.renderer) ImGui_ImplSDLRenderer3_Shutdown();
+    else ImGui_ImplSDLGPU3_Shutdown();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext(state.context);
     state = {};
@@ -70,8 +75,8 @@ void sdlrt::ImGuiProcessEvent(const SDL_Event &event) {
 void sdlrt::ImGuiBeforeDestroy(void *object) {
     // SDL handles unrelated to ImGui can be released by worker VMs. Only the
     // main thread can access the backend state or tear down its platform data.
-    if (!SDL_IsMainThread() || !state.context) return;
-    if (object == state.window || object == state.device) Shutdown();
+    if (!object || !SDL_IsMainThread() || !state.context) return;
+    if (object == state.window || object == state.device || object == state.renderer) Shutdown();
 }
 
 BuiltinGroup imgui_backend_builtins;
@@ -115,15 +120,53 @@ BUILTIN(init, "window,device,format", "R:windowR:gpudeviceI", "B",
     return true;
 }
 
+BUILTIN(init_renderer, "window,renderer", "R:windowR:renderer", "B",
+    "Initialize ImGui for an SDL window and its 2D renderer. Returns false on failure."
+    " Call im.shutdown before explicitly destroying the renderer.")
+(VM &vm, LResource *window, LResource *renderer) {
+    if (!SDL_IsMainThread()) return SDL_SetError("im.init_renderer must run on the main thread");
+    if (state.context) return SDL_SetError("ImGui is already initialized");
+    auto sdl_window = (SDL_Window *)HP(window);
+    auto sdl_renderer = (SDL_Renderer *)HP(renderer);
+    if (!sdl_window || !sdl_renderer || SDL_GetRenderWindow(sdl_renderer) != sdl_window)
+        return SDL_SetError("im.init_renderer requires a live window and its renderer");
+
+    IMGUI_CHECKVERSION();
+    auto context = ImGui::CreateContext();
+    ImGui::GetIO().IniFilename = nullptr;
+    ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    ImGui::GetStyle().FontSizeBase = 16.0f;
+    if (!ImGui_ImplSDL3_InitForSDLRenderer(sdl_window, sdl_renderer)) {
+        ImGui::DestroyContext(context);
+        return SDL_SetError("ImGui SDL3 platform initialization failed");
+    }
+    if (!ImGui_ImplSDLRenderer3_Init(sdl_renderer)) {
+        ImGui_ImplSDL3_Shutdown();
+        ImGui::DestroyContext(context);
+        return SDL_SetError("ImGui SDL 2D renderer initialization failed");
+    }
+    state = {context, &vm, sdl_window, nullptr, sdl_renderer};
+    return true;
+}
+
 BUILTIN(new_frame, "", "", "", "Start an ImGui frame after polling SDL events.")
 (VM &vm) {
     UseContext(vm);
-    if (state.window_depth) vm.BuiltinError("im.window_end must match each im.window_begin");
+    if (state.window_depth) vm.BuiltinError("im.window_end must match each ImGui window");
     // A minimized window may not get a swapchain texture or submit UI draw data.
     if (state.frame_open) ImGui::EndFrame();
     state.prepared_command = nullptr;
-    ImGui_ImplSDLGPU3_NewFrame();
+    if (state.renderer) ImGui_ImplSDLRenderer3_NewFrame();
+    else ImGui_ImplSDLGPU3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
+    auto &io = ImGui::GetIO();
+    if (state.renderer && io.DisplaySize.x > 0 && io.DisplaySize.y > 0) {
+        // Keep ImGui's layout and mouse in window coordinates; size its font
+        // atlas and render into the actual output pixels, not game coordinates.
+        int w, h;
+        if (SDL_GetRenderOutputSize(state.renderer, &w, &h) && w > 0 && h > 0)
+            io.DisplayFramebufferScale = ImVec2(w / io.DisplaySize.x, h / io.DisplaySize.y);
+    }
     ImGui::NewFrame();
     state.frame_open = true;
 }
@@ -147,6 +190,22 @@ BUILTIN(window_begin, "title", "S", "B",
     return ImGui::Begin(title->data());
 }
 
+BUILTIN(window_begin_overlay, "title,width,height", "SFF", "B",
+    "Begin a fixed top-right overlay in window coordinates. Always call im.window_end.")
+(VM &vm, LString *title, double width, double height) {
+    ImGuiRequireFrame(vm);
+    if (!title->data()[0] || !std::isfinite(width) || !std::isfinite(height) || width < 32 || height < 32)
+        vm.BuiltinError("im.window_begin_overlay requires a title and dimensions of at least 32");
+    constexpr float margin = 16.0f;
+    const auto size = ImGui::GetIO().DisplaySize;
+    ImGui::SetNextWindowPos(ImVec2(size.x - margin, margin), ImGuiCond_Always, ImVec2(1, 0));
+    ImGui::SetNextWindowSize(ImVec2(std::clamp(size.x - 2 * margin, 32.0f, float(width)),
+                                   std::clamp(size.y - 2 * margin, 32.0f, float(height))));
+    ++state.window_depth;
+    return ImGui::Begin(title->data(), nullptr,
+                        ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
+}
+
 BUILTIN(window_end, "", "", "", "End the current ImGui window.")
 (VM &vm) {
     UseContext(vm);
@@ -161,10 +220,63 @@ BUILTIN(text, "text", "S", "", "Draw unformatted text in the current ImGui windo
     ImGui::TextUnformatted(text->data(), text->data() + text->len);
 }
 
+BUILTIN(text_wrapped, "text", "S", "", "Draw unformatted text wrapped to the window width.")
+(VM &vm, LString *text) {
+    UseWindow(vm);
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextUnformatted(text->data(), text->data() + text->len);
+    ImGui::PopTextWrapPos();
+}
+
 BUILTIN(button, "label", "S", "B", "Draw a button. Returns whether it was activated.")
 (VM &vm, LString *label) {
     UseWindow(vm);
     return ImGui::Button(label->data());
+}
+
+BUILTIN(slider_float, "label,value,minimum,maximum", "SFFF", "F",
+    "Draw a bounded slider and return its current value.")
+(VM &vm, LString *label, double value, double minimum, double maximum) {
+    UseWindow(vm);
+    const auto previous = value;
+    ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x * 0.5f);
+    if (!ImGui::SliderScalar(label->data(), ImGuiDataType_Double, &value, &minimum, &maximum,
+                             "%.2f", ImGuiSliderFlags_AlwaysClamp) || !std::isfinite(value))
+        return previous;
+    return value;
+}
+
+BUILTIN(same_line, "", "", "", "Place the next widget on the same line.")
+(VM &vm) {
+    UseWindow(vm);
+    ImGui::SameLine();
+}
+
+BUILTIN(render_renderer, "renderer", "R:renderer", "",
+    "Finish the ImGui frame and overlay it on the SDL renderer window before present.")
+(VM &vm, LResource *renderer) {
+    UseContext(vm);
+    if (!state.frame_open || state.window_depth)
+        vm.BuiltinError("im.render_renderer requires an open frame and no open ImGui windows");
+    auto sdl_renderer = (SDL_Renderer *)HP(renderer);
+    if (!sdl_renderer || sdl_renderer != state.renderer || SDL_GetRenderTarget(sdl_renderer))
+        vm.BuiltinError("im.render_renderer requires the ImGui SDL renderer targeting its window");
+    ImGui::Render();
+    state.frame_open = false;
+    auto data = ImGui::GetDrawData();
+    if (data->CmdListsCount == 0 || data->DisplaySize.x <= 0 || data->DisplaySize.y <= 0) return;
+
+    int w, h;
+    SDL_RendererLogicalPresentation mode;
+    float sx, sy;
+    SDL_GetRenderLogicalPresentation(sdl_renderer, &w, &h, &mode);
+    SDL_GetRenderScale(sdl_renderer, &sx, &sy);
+    SDL_SetRenderLogicalPresentation(sdl_renderer, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
+    // This backend expects SDL_Renderer to scale geometry on high-density displays.
+    SDL_SetRenderScale(sdl_renderer, data->FramebufferScale.x, data->FramebufferScale.y);
+    ImGui_ImplSDLRenderer3_RenderDrawData(data, sdl_renderer);
+    SDL_SetRenderScale(sdl_renderer, sx, sy);
+    SDL_SetRenderLogicalPresentation(sdl_renderer, w, h, mode);
 }
 
 BUILTIN(prepare, "cmd", "R:gpucommandbuffer", "",
@@ -174,7 +286,7 @@ BUILTIN(prepare, "cmd", "R:gpucommandbuffer", "",
     if (!state.frame_open || state.window_depth)
         vm.BuiltinError("im.prepare requires an open frame and no open ImGui windows");
     auto command = (SDL_GPUCommandBuffer *)HP(cmd);
-    if (!command || H(cmd)->deps.empty() || HP(H(cmd)->deps.front()) != state.device)
+    if (!state.device || !command || H(cmd)->deps.empty() || HP(H(cmd)->deps.front()) != state.device)
         vm.BuiltinError("im.prepare requires a live command buffer from the ImGui GPU device");
     ImGui::Render();
     state.frame_open = false;

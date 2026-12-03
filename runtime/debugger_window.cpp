@@ -231,7 +231,7 @@ public:
         return SDL_ShowWindow(window);
     }
 
-    std::optional<DebugAction> Event(const SDL_Event &event, bool fatal) {
+    std::optional<DebugAction> Event(const SDL_Event &event, bool fatal, DebugAction acknowledge) {
         if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_TERMINATING)
             return DebugAction::Quit;
         if (SDL_GetWindowFromEvent(&event) != window) {
@@ -252,7 +252,7 @@ public:
                     break;
                 case SDL_SCANCODE_RETURN:
                 case SDL_SCANCODE_KP_ENTER:
-                    return fatal ? DebugAction::Quit : DebugAction::Resume;
+                    return fatal ? acknowledge : DebugAction::Resume;
                 default:
                     break;
             }
@@ -261,7 +261,8 @@ public:
         return {};
     }
 
-    std::optional<DebugAction> Frame(lobster::VM &vm, std::string_view reason, bool fatal) {
+    std::optional<DebugAction> Frame(lobster::VM &vm, std::string_view reason, bool fatal,
+                                     DebugAction acknowledge) {
         if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED) return {};
         ImGui_ImplSDLGPU3_NewFrame();
         ImGui_ImplSDL3_NewFrame();
@@ -279,7 +280,9 @@ public:
                 ImGui::PopTextWrapPos();
             }
             if (fatal) {
-                if (ImGui::Button("Acknowledge and quit (Enter)")) action = DebugAction::Quit;
+                const auto label = acknowledge == DebugAction::Restart
+                    ? "Acknowledge and restart (Enter)" : "Acknowledge and quit (Enter)";
+                if (ImGui::Button(label)) action = acknowledge;
             } else {
                 if (ImGui::Button("Continue (F5 / Enter)")) action = DebugAction::Resume;
                 ImGui::SameLine();
@@ -326,14 +329,15 @@ public:
 DebugAction RunModal(lobster::VM &vm, std::string_view reason, bool fatal) {
     DebuggerWindow debugger;
     if (!debugger.Init()) return DebugAction::Unavailable;
+    const auto acknowledge = vm.hot_reload_hook ? DebugAction::Restart : DebugAction::Quit;
     for (;;) {
-        if (auto action = debugger.Frame(vm, reason, fatal)) return *action;
+        if (auto action = debugger.Frame(vm, reason, fatal, acknowledge)) return *action;
         SDL_Event event;
         if (SDL_WaitEventTimeout(&event, 16)) {
-            if (auto action = debugger.Event(event, fatal)) return *action;
+            if (auto action = debugger.Event(event, fatal, acknowledge)) return *action;
             // Limit each batch so event floods cannot starve rendering.
             for (int n = 0; n < 127 && SDL_PollEvent(&event); ++n)
-                if (auto action = debugger.Event(event, fatal)) return *action;
+                if (auto action = debugger.Event(event, fatal, acknowledge)) return *action;
         }
     }
 }

@@ -1,26 +1,24 @@
-include(FetchContent)
+include("${CMAKE_CURRENT_LIST_DIR}/stage_files.cmake")
 
 function(lobster_fetch_ttf)
-    # SDL_ttf's release archive omits its submodules. Populate the source tree
-    # first, then put the pinned dependencies where upstream expects them.
-    FetchContent_Declare(sdl3_ttf
-        URL https://github.com/libsdl-org/SDL_ttf/releases/download/release-3.2.2/SDL3_ttf-3.2.2.tar.gz
-        URL_HASH SHA256=63547d58d0185c833213885b635a2c0548201cc8f301e6587c0be1a67e1e045d
-        SOURCE_SUBDIR _skip_cmake)
-    FetchContent_MakeAvailable(sdl3_ttf)
+    FetchContent_MakeAvailable(sdl3_ttf sdl_ttf_freetype sdl_ttf_harfbuzz)
 
-    # Use a newer FreeType release than the original SDL_ttf gitlink.
-    FetchContent_Declare(sdl_ttf_freetype
-        URL https://codeload.github.com/freetype/freetype/tar.gz/0a0221a1347e2f1e07c395263540026e9a0aa7c7
-        URL_HASH SHA256=11cd478953fc1d382f20a233b8e2aed6c31b47cbf0568c4bdb3334bcc1550698
-        SOURCE_DIR "${sdl3_ttf_SOURCE_DIR}/external/freetype"
-        SOURCE_SUBDIR _skip_cmake)
-    FetchContent_Declare(sdl_ttf_harfbuzz
-        URL https://codeload.github.com/libsdl-org/harfbuzz/tar.gz/564bf9818a18709776856533829c0c04950773d6
-        URL_HASH SHA256=a448dd6c22d8e1e1cf39438c662251c1f97f810b8780eed4a6d6ada948c99ddc
-        SOURCE_DIR "${sdl3_ttf_SOURCE_DIR}/external/harfbuzz"
-        SOURCE_SUBDIR _skip_cmake)
-    FetchContent_MakeAvailable(sdl_ttf_freetype sdl_ttf_harfbuzz)
+    # SDL_ttf expects FreeType and HarfBuzz as submodules at fixed paths. Stage
+    # its build inputs and point those subdirectories at the separate pins.
+    # Do not modify any of the fetched or locally overridden source trees.
+    set(ttf_source "${CMAKE_CURRENT_BINARY_DIR}/sdl_ttf_project")
+    file(GLOB_RECURSE files CONFIGURE_DEPENDS RELATIVE "${sdl3_ttf_SOURCE_DIR}"
+        "${sdl3_ttf_SOURCE_DIR}/CMakeLists.txt" "${sdl3_ttf_SOURCE_DIR}/REVISION.txt"
+        "${sdl3_ttf_SOURCE_DIR}/cmake/*" "${sdl3_ttf_SOURCE_DIR}/src/*" "${sdl3_ttf_SOURCE_DIR}/include/*")
+    set(sources ${files})
+    list(TRANSFORM sources PREPEND "${sdl3_ttf_SOURCE_DIR}/")
+    list(TRANSFORM files PREPEND "${ttf_source}/")
+    lobster_sdl3_stage_files("${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/lobster-ttf-staged.txt"
+        "${sources}" "${files}" "")
+    foreach(dep IN ITEMS freetype harfbuzz)
+        file(CONFIGURE OUTPUT "${ttf_source}/external/${dep}/CMakeLists.txt"
+            CONTENT "add_subdirectory(\"${sdl_ttf_${dep}_SOURCE_DIR}\" build)\n")
+    endforeach()
 
     # SDL_ttf 3.2.2's CMake policy predates CMP0077; enable it so that the
     # normal variables stay scoped here instead of changing other addons.
@@ -35,12 +33,7 @@ function(lobster_fetch_ttf)
     # own HarfBuzz auto-hinting integration (which can dlopen a host library).
     set(FT_DISABLE_HARFBUZZ ON)
     set(FT_DYNAMIC_HARFBUZZ OFF)
-    add_subdirectory("${sdl3_ttf_SOURCE_DIR}" "${sdl3_ttf_BINARY_DIR}" EXCLUDE_FROM_ALL)
-
-    # HarfBuzz ships this OFL-licensed font for its own tests. Reuse it so
-    # the Lobster test needs no system fonts or downloads at runtime.
-    configure_file("${sdl_ttf_harfbuzz_SOURCE_DIR}/perf/fonts/Amiri-Regular.ttf"
-        "${CMAKE_BINARY_DIR}/ttf-test-assets/Amiri-Regular.ttf" COPYONLY)
+    add_subdirectory("${ttf_source}" "${sdl3_ttf_BINARY_DIR}" EXCLUDE_FROM_ALL)
 endfunction()
 
 lobster_fetch_ttf()

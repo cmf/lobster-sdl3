@@ -1,7 +1,7 @@
 // Our replacement for Lobster's default engine: registers the builtins this runtime adds to the
 // language. Lobster's main() (JIT) and RunCompiledCodeMain() (AOT) both call this, so the JIT
 // and the AOT build always see the same builtins, which the compiled code checks at startup.
-// Needs LOBSTER_HOST_ENGINE, see patches/lobster.
+// Needs LOBSTER_HOST_ENGINE from the pinned Lobster fork.
 
 #include "lobster/stdafx.h"
 #include "lobster/compiler.h"
@@ -18,6 +18,9 @@ extern BuiltinGroup addon_ttf_builtins;
 #endif
 #ifdef LOBSTER_SDL_MIXER
 extern BuiltinGroup addon_mixer_builtins;
+#endif
+#ifdef LOBSTER_OZZ
+extern BuiltinGroup addon_ozz_builtins;
 #endif
 #ifdef LOBSTER_IMGUI
 extern BuiltinGroup imgui_backend_builtins;
@@ -44,6 +47,9 @@ FileLoader EnginePreInit(NativeRegistry &nfr) {
 #endif
 #ifdef LOBSTER_SDL_MIXER
     RegisterBuiltin(nfr, "mixer", "sdl_mixer", addon_mixer_builtins);
+#endif
+#ifdef LOBSTER_OZZ
+    RegisterBuiltin(nfr, "ozz", "ozz", addon_ozz_builtins);
 #endif
     nfr.DoneRegistering();
     return DefaultLoadFile;
