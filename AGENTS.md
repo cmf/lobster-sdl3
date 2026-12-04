@@ -35,6 +35,7 @@ use these to check rendering without a person watching. Games open real windows.
   See `docs/sdl_image.md`, `docs/sdl_ttf.md`, `docs/sdl_mixer.md`, and `docs/ozz.md`.
   Run `ctest --test-dir build/dev --output-on-failure`. Enable ozz with `-DLOBSTER_OZZ=ON`.
 - Games and the top-level samples use `lobster_sdl3_add_game` in `cmake/add_game.cmake`.
+  See `README.md` for the pinning workflow and the new-game template.
 - After a change to builtins, rebuild both presets: the release binaries check that their
   builtins match the compiler's.
 - VCS is jj (colocated git).

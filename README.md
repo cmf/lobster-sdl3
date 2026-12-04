@@ -29,8 +29,10 @@ cmake --preset release; and cmake --build --preset release
 ./build/dev/lobster-sdl3 tests/bindings_test.lobster
 ```
 
-Automated runs: `--frames N` quits after N frames, `--shot file.bmp` saves the last one. For the
-JIT, put them after `--`.
+For automated runs, `snake`, `gpu_cube`, and `media` accept `--frames N` to quit after N frames.
+In `snake` and `gpu_cube`, add `--shot file.bmp` to save the last frame. For the JIT, put these
+flags after `--`. New games must read `command_line_arguments()` and handle these flags
+explicitly, as the samples do.
 
 ## SDL add-on libraries
 
@@ -159,8 +161,9 @@ for the active-render-pass test.
 | `docs/lobster_serialization.md` | Saving and loading data: text, JSON, binary, byte buffers |
 | `docs/lobster_threads.md` | Worker threads |
 | `game/` | Lobster code, and `shaders/` for the cube |
-| `tests/` | `bindings_test.lobster` |
+| `tests/` | Host tests: bindings, add-ons, and tooling |
 | `cmake/pins.cmake` | Hash-pinned dependency archives, including the Lobster fork and SDL3 |
+| `cmake/add_game.cmake` | Shared game targets, file staging, and install rules |
 | `scripts/` | Updating pins and generating bindings |
 
 ## Mapping SDL to Lobster
@@ -215,15 +218,271 @@ hand in `runtime/sdl_manual.cpp` is skipped by the generator automatically.
 The JIT and the release build always see the same builtins, since both get them from
 `EnginePreInit`.
 
+## How pinning works
+
+1. The [Lobster fork](https://github.com/cmf/lobster) mirrors upstream on `master`.
+   `hot-reload` adds hot reload, and `host` adds `LOBSTER_HOST_ENGINE`, `--cpp-out FILE`,
+   and `LOBSTER_HOST_DEBUGGER`. Fork release tags point to `host`.
+2. `lobster-sdl3` provides the SDL runtime, add-ons, tooling, and CMake game targets.
+   [`cmake/pins.cmake`](cmake/pins.cmake) gives CMake `FetchContent` an archive URL and SHA256
+   for each dependency, including the fork. `scripts/pin.sh NAME VERSION` downloads the
+   archive, computes its SHA256, and updates that pin.
+3. Each game owns its code, assets, and tests. Its `FetchContent_Declare(lobster_sdl3 ...)`
+   pins a `lobster-sdl3` tag archive with `URL_HASH SHA256=...`. It does not copy host sources.
+
+To work across layers without publishing, use the `CMakeUserPresets.json.example` below.
+`FETCHCONTENT_SOURCE_DIR_LOBSTER_SDL3` and `FETCHCONTENT_SOURCE_DIR_LOBSTER` replace the
+corresponding downloads with local source directories. Set either or both. CI and release
+checks should use the pins. The local and pinned presets share build directories, so use
+`cmake --fresh --preset dev` or `cmake --fresh --preset release` to clear cached overrides
+when switching back.
+
 ## Updating dependencies
 
-```fish
-scripts/pin.sh lobster cmf-2026.12.04
-scripts/pin.sh sdl 3.4.20
-scripts/pin.sh imgui 1.92.5
-cmake --preset dev
-python3 -I scripts/gen_sdl_bindings.py
+### Upstream Lobster → fork
+
+Use jj 0.45 or newer and a clean checkout of `cmf/lobster`. `origin` must point to that
+fork. If `upstream` is missing, run `jj git remote add upstream https://github.com/aardappel/lobster`.
+Check the remote URLs before you push. Never push to `upstream`.
+
+```sh
+jj git remote list
+jj git fetch --remote origin -b 'master | hot-reload | host'
+jj bookmark track master@origin hot-reload@origin host@origin
+jj git fetch --remote upstream -b master
+jj bookmark move master --to master@upstream
+jj --ignore-immutable rebase -b host -o master --skip-emptied
+jj log -r 'master::host'
 ```
 
-The pinned Lobster fork provides `LOBSTER_HOST_ENGINE`, `--cpp-out FILE`, and
-`LOBSTER_HOST_DEBUGGER`.
+The rebase moves both stack bookmarks. Check that `master` matches `master@upstream`,
+`hot-reload` is on `master`, and `host` is on `hot-reload`. If upstream has integrated hot
+reload and those commits become empty, `host` is directly on `master`. `--ignore-immutable`
+allows the rewrite of published branch commits. Fix any conflicts before you build.
+If nothing changed, you do not need a new tag.
+
+Build the engine-off runner. On Linux, omit the `CMAKE_EXE_LINKER_FLAGS` argument;
+macOS needs it to link CoreFoundation without the engine.
+
+```sh
+jj new host -m "Test fork update"
+cmake -S dev -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLOBSTER_ENGINE=OFF \
+    -DCMAKE_EXE_LINKER_FLAGS='-framework CoreFoundation'
+cmake --build build
+sh tests/hotreload/run.sh bin/lobster
+bin/lobster tests/unittest.lobster
+```
+
+After both gates pass, push to the fork. `jj git push` uses a lease for the non-fast-forward
+updates of rebased branches: it refuses if `origin` has moved since the fetch. Replace
+`cmf-YYYY.MM.DD` with the new date tag (add `.N` for another release on the same day).
+Published tags keep old pins working after a rebase. Never move or delete one.
+
+```sh
+jj git push --remote origin -b master -b hot-reload -b host
+jj tag set -r host cmf-YYYY.MM.DD
+jj git push --remote origin -t cmf-YYYY.MM.DD
+```
+
+### Fork → lobster-sdl3
+
+In a clean change on `main`, pin the new fork tag. For SDL, ImGui, or an add-on, use the
+same script with the name from `cmake/pins.cmake`, for example `scripts/pin.sh sdl 3.4.20`
+or `scripts/pin.sh imgui 1.92.5`. If SDL changes, [regenerate the bindings](#changing-the-bindings).
+
+```sh
+scripts/pin.sh lobster cmf-YYYY.MM.DD
+cmake --preset dev && cmake --build --preset dev
+ctest --test-dir build/dev --output-on-failure
+cmake --preset release && cmake --build --preset release
+ctest --test-dir build/release --output-on-failure
+```
+
+Use `--fresh` at configure time if a build directory has a cached local override.
+Review the change, then commit and publish it under an unused `vX.Y.Z` tag.
+`origin` must point to `cmf/lobster-sdl3`.
+
+```sh
+jj commit -m "Update dependency pins"
+jj bookmark move main --to @-
+jj tag set -r main vX.Y.Z
+jj git push --remote origin -b main -t vX.Y.Z
+```
+
+### lobster-sdl3 → game
+
+Replace `vX.Y.Z` with the new host tag. Use the archive URL and the first field printed by
+`shasum` to update the game's `URL` and `URL_HASH` together.
+
+```sh
+mkdir -p build
+curl -fL -o build/lobster-sdl3.tar.gz https://github.com/cmf/lobster-sdl3/archive/refs/tags/vX.Y.Z.tar.gz &&
+    shasum -a 256 build/lobster-sdl3.tar.gz
+```
+
+Build both presets and run the game's tests with no local overrides. Then commit the pin
+change with `jj commit -m "Update lobster-sdl3 pin"`.
+
+## Starting a new game
+
+Start in an empty directory. Use your game's name in place of `hello`.
+Add the following files. Keep the game's code, assets, and tests in this repository.
+
+**`CMakeLists.txt`**
+
+```cmake
+cmake_minimum_required(VERSION 3.25)
+project(hello LANGUAGES C CXX)
+
+include(CTest)
+include(FetchContent)
+FetchContent_Declare(lobster_sdl3
+    URL https://github.com/cmf/lobster-sdl3/archive/refs/tags/v0.1.0.tar.gz
+    URL_HASH SHA256=8c94ec3466f45aa683dc85860f5fdc137ed6dfbe1f251fc9a75ed5c59fadf026
+    DOWNLOAD_EXTRACT_TIMESTAMP FALSE)
+
+# Set host options before fetching. This game needs only the core SDL bindings.
+set(LOBSTER_SDL_IMAGE OFF)
+set(LOBSTER_SDL_TTF OFF)
+set(LOBSTER_SDL_MIXER OFF)
+FetchContent_MakeAvailable(lobster_sdl3)
+
+lobster_sdl3_add_game(hello MAIN game/hello.lobster)
+
+if(BUILD_TESTING)
+    add_test(NAME hello_jit COMMAND hello-dev "${CMAKE_CURRENT_SOURCE_DIR}/game/hello.lobster")
+    set_tests_properties(hello_jit PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy")
+    if(TARGET hello)
+        add_test(NAME hello_native COMMAND hello)
+        set_tests_properties(hello_native PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy")
+    endif()
+endif()
+```
+
+Paths in `lobster_sdl3_add_game` are relative to the calling `CMakeLists.txt`:
+
+| Argument | Purpose |
+|---|---|
+| `MAIN file` | Required entry point for the native `<name>` target when `BUILD_GAME_AOT` is on |
+| `DEV_NAME name` | JIT runner target; defaults to `<name>-dev` |
+| `ASSETS dirs...` | Copy directories beside the executables, keeping their names |
+| `SHADERS dir` | Copy a directory's contents into `shaders/` beside the executables |
+| `TOOLING_MODULES dir` | Stage modules from `dir/on/` with ImGui or `dir/off/` without it |
+| `IMPORT_DIRS dirs...` | Extra import paths for AOT; pass `--import` separately to the JIT runner |
+| `EXTRA_MAINS files...` | Extra native targets, named after their file stems, for tools or tests |
+
+For optional tooling, add `TOOLING_MODULES tooling` to the call. Put modules with the
+same interface in `tooling/on/<module>.lobster` and `tooling/off/<module>.lobster`.
+Import `<module>` in the game. Keep `im.*` calls in the `on` version only.
+
+The CTest block adds a smoke test for each runner. Add game-specific tests with `add_test`
+in that block. For example, run a script from `tests/` with `hello-dev`, or test a native
+executable when its target exists. The host's own tests do not run in your game build.
+
+**`CMakePresets.json`**
+
+```json
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "dev",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/dev",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "LOBSTER_IMGUI": "ON" }
+    },
+    {
+      "name": "release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_GAME_AOT": "ON",
+        "LOBSTER_IMGUI": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "dev", "configurePreset": "dev" },
+    { "name": "release", "configurePreset": "release" }
+  ]
+}
+```
+
+**`CMakeUserPresets.json.example`**
+
+```json
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "local-sources",
+      "hidden": true,
+      "cacheVariables": {
+        "FETCHCONTENT_SOURCE_DIR_LOBSTER_SDL3": "$env{HOME}/dev/lobster-sdl3",
+        "FETCHCONTENT_SOURCE_DIR_LOBSTER": "$env{HOME}/dev/lobster"
+      }
+    },
+    { "name": "dev-local", "inherits": ["dev", "local-sources"] },
+    { "name": "release-local", "inherits": ["release", "local-sources"] }
+  ]
+}
+```
+
+**`.gitignore`**
+
+```gitignore
+/build/
+/CMakeUserPresets.json
+compiled_lobster_jit_debug.c
+compiled_lobster_jit.c
+memory_leaks.txt
+builtin_functions_names.txt
+```
+
+**`game/hello.lobster`**
+
+```lobster
+import sdl3
+
+sdl.ok(sdl.init(sdl.INIT_VIDEO), "init video")
+let window, renderer, created = sdl.create_window_and_renderer("Hello", 320, 240, 0)
+assert created and window and renderer
+sdl.ok(sdl.set_render_draw_color(renderer, 20, 40, 80, 255), "set draw color")
+sdl.ok(sdl.render_clear(renderer), "clear")
+sdl.ok(sdl.render_present(renderer), "present")
+print "hello: drew one frame"
+```
+
+Build and test both presets, then run one frame without a display:
+
+```sh
+cmake --preset dev && cmake --build --preset dev
+ctest --test-dir build/dev --output-on-failure
+cmake --preset release && cmake --build --preset release
+ctest --test-dir build/release --output-on-failure
+SDL_VIDEODRIVER=dummy ./build/dev/hello-dev game/hello.lobster
+SDL_VIDEODRIVER=dummy ./build/release/hello
+```
+
+Both runs print `hello: drew one frame`.
+The `hello` example does not handle `--frames` or `--shot`; see the [sample games](game/).
+
+For local sources, copy `CMakeUserPresets.json.example` to `CMakeUserPresets.json` and
+replace the paths with your actual checkouts (the Lobster checkout must contain the host
+hooks). Configure with `cmake --preset dev-local` or `cmake --preset release-local`, then
+build with `cmake --build --preset dev` or `cmake --build --preset release`, respectively.
+
+To publish the game, initialize jj and commit. Check the listed files for private assets
+or other files that must stay local. Verify the GitHub repository is `PRIVATE` before pushing.
+
+```sh
+jj git init
+jj commit -m "Start hello"
+jj bookmark create main -r @-
+jj file list -r main
+gh repo create cmf/hello --private
+gh repo view cmf/hello --json visibility --jq .visibility
+jj git remote add origin https://github.com/cmf/hello
+jj git push --remote origin -b main
+```
