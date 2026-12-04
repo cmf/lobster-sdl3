@@ -12,7 +12,7 @@ Samples:
 
 ## Build and run
 
-Needs CMake 3.24+, Ninja (`brew install ninja`) and a C++20 compiler.
+Needs CMake 3.25+, Ninja (`brew install ninja`) and a C++20 compiler.
 
 ```fish
 # Dev: a Lobster compiler/JIT with the sdl.* builtins. Runs .lobster files directly.
