@@ -1,7 +1,9 @@
 # Lobster for agents
 
 A complete but compact guide to writing Lobster code. Condensed from the official language
-reference, spec, type system and memory docs (in `~/dev/lobster/docs/source/`, for details).
+reference, spec, type system and memory docs (in Lobster's `docs/source/`: online at
+<https://github.com/cmf/lobster/tree/host/docs/source>, or in the fetched copy at
+`build/dev/_deps/lobster-src/docs/source/` after a build).
 Examples were checked against the compiler in this repo.
 
 Lobster is statically typed with Python-like syntax: indentation blocks, few type annotations,
