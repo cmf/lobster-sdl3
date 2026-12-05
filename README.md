@@ -29,10 +29,10 @@ cmake --preset release; and cmake --build --preset release
 ./build/dev/lobster-sdl3 tests/bindings_test.lobster
 ```
 
-For automated runs, `snake`, `gpu_cube`, and `media` accept `--frames N` to quit after N frames.
-In `snake` and `gpu_cube`, add `--shot file.bmp` to save the last frame. For the JIT, put these
-flags after `--`. New games must read `command_line_arguments()` and handle these flags
-explicitly, as the samples do.
+For automated runs, `snake`, `gpu_cube`, `media`, and the [new-game template](#starting-a-new-game)
+accept `--frames N` to quit after N frames. In `snake`, `gpu_cube`, and the template, add
+`--shot file.bmp` to save the last frame. For the JIT, put these flags after `--`. The samples
+and template read `command_line_arguments()` and handle their flags explicitly.
 
 ## SDL add-on libraries
 
@@ -350,11 +350,13 @@ FetchContent_MakeAvailable(lobster_sdl3)
 lobster_sdl3_add_game(hello MAIN game/hello.lobster)
 
 if(BUILD_TESTING)
-    add_test(NAME hello_jit COMMAND hello-dev "${CMAKE_CURRENT_SOURCE_DIR}/game/hello.lobster")
-    set_tests_properties(hello_jit PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy")
+    add_test(NAME hello_jit COMMAND hello-dev "${CMAKE_CURRENT_SOURCE_DIR}/game/hello.lobster" -- --frames 3)
+    set_tests_properties(hello_jit PROPERTIES
+        ENVIRONMENT "SDL_VIDEODRIVER=dummy" PASS_REGULAR_EXPRESSION "hello: 3 frames" TIMEOUT 10)
     if(TARGET hello)
-        add_test(NAME hello_native COMMAND hello)
-        set_tests_properties(hello_native PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy")
+        add_test(NAME hello_native COMMAND hello --frames 3)
+        set_tests_properties(hello_native PROPERTIES
+            ENVIRONMENT "SDL_VIDEODRIVER=dummy" PASS_REGULAR_EXPRESSION "hello: 3 frames" TIMEOUT 10)
     endif()
 endif()
 ```
@@ -443,38 +445,135 @@ builtin_functions_names.txt
 **`game/hello.lobster`**
 
 ```lobster
+import std
 import sdl3
 
-sdl.ok(sdl.init(sdl.INIT_VIDEO), "init video")
-let window, renderer, created = sdl.create_window_and_renderer("Hello", 320, 240, 0)
-assert created and window and renderer
-sdl.ok(sdl.set_render_draw_color(renderer, 20, 40, 80, 255), "set draw color")
-sdl.ok(sdl.render_clear(renderer), "clear")
-sdl.ok(sdl.render_present(renderer), "present")
-print "hello: drew one frame"
+class app:
+    window:resource<window>
+    renderer:resource<renderer>
+    frames_left:int
+    shot:string
+    frame = 0
+    running = true
+    x = 0
+
+def init(args:[string]):
+    var frames_left = -1
+    var shot = ""
+    guard args.length % 2 == 0: fatal_exit("Usage: hello [--frames N] [--shot file.bmp]")
+    for(args.length / 2) i:
+        let flag, value = args[2 * i], args[2 * i + 1]
+        switch flag:
+            case "--frames":
+                let n, parsed = string_to_int(value)
+                guard parsed and n > 0: fatal_exit("--frames must be a positive integer")
+                frames_left = n
+            case "--shot": shot = value
+            default: fatal_exit("Unknown option: {flag}")
+    sdl.ok(sdl.init(sdl.INIT_VIDEO), "init video")
+    let window, renderer, created = sdl.create_window_and_renderer("Hello", 320, 240, 0)
+    guard created and window and renderer: fatal_exit("Could not open Hello: {sdl.get_error()}")
+    return app { window, renderer, frames_left, shot }
+
+def run(a:app):
+    let r = a.renderer
+    while a.running:
+        if hot_reload(): return
+        while a.running:
+            let event = sdl.poll_event()
+            switch event:
+                case 0: break
+                case sdl.EVENT_QUIT, sdl.EVENT_WINDOW_CLOSE_REQUESTED: a.running = false
+                case sdl.EVENT_KEY_DOWN:
+                    if sdl.event_key().scancode == sdl.SCANCODE_ESCAPE: a.running = false
+                default: pass()
+
+        a.x = (a.x + 2) % 289
+        sdl.ok(sdl.set_render_draw_color(r, 20, 40, 80, 255), "set background color")
+        sdl.ok(sdl.render_clear(r), "clear")
+        sdl.ok(sdl.set_render_draw_color(r, 255, 208, 64, 255), "set square color")
+        sdl.ok(sdl.render_fill_rect(r, sdl.FRect { x: float(a.x), y: 104.0, w: 32.0, h: 32.0 }), "draw square")
+        if a.frames_left > 0: a.frames_left--
+        if a.frames_left == 0: a.running = false
+        if not a.running and a.shot.length:
+            // Read the final frame before present, which invalidates the back buffer.
+            let surface = sdl.ok(sdl.render_read_pixels(r, nil), "read pixels")
+            sdl.ok(sdl.save_bmp(surface, a.shot), "save screenshot")
+        sdl.ok(sdl.render_present(r), "present")
+        a.frame++
+        if a.frames_left < 0 and a.running: sdl.delay(16)
+
+def shutdown(a:app):
+    print "hello: {a.frame} frames"
+
+let app = init(command_line_arguments())
+run(app)
+shutdown(app)
 ```
 
-Build and test both presets, then run one frame without a display:
+**`AGENTS.md`**
+
+````markdown
+# Hello
+
+This repository builds a Lobster game on the lobster-sdl3 host. The entry point is
+`game/hello.lobster`.
+
+## Build, run, test
+
+```sh
+cmake --preset dev && cmake --build --preset dev
+cmake --preset release && cmake --build --preset release
+./build/dev/hello-dev --hot-reload game/hello.lobster
+./build/release/hello
+SDL_VIDEODRIVER=dummy ./build/dev/hello-dev game/hello.lobster -- --frames 60 --shot build/dev/hello.bmp
+SDL_VIDEODRIVER=dummy ./build/release/hello --frames 60 --shot build/release/hello.bmp
+ctest --test-dir build/dev --output-on-failure
+ctest --test-dir build/release --output-on-failure
+```
+
+Without `--frames`, the game runs until the window closes or you press Escape.
+`--frames N` quits after N frames; `--shot file.bmp` saves the last frame.
+
+With `--hot-reload`, type `:reload` or send `SIGUSR1` to the printed PID to apply edits.
+Type `:restart` to start over. Other lines evaluate Lobster code between frames, for
+example `app.x`. Keep live state in `app`. The loop must keep calling `hot_reload()`
+between frames and return when it reports `true`.
+
+## Rules
+
+- Use the `lobster` skill before writing Lobster code. Without it, read the host's
+  `docs/lobster_language.md` in `build/dev/_deps/lobster_sdl3-src/`.
+- Find the host code, `AGENTS.md`, and `docs/` in that fetched directory or in the local
+  checkout set by `FETCHCONTENT_SOURCE_DIR_LOBSTER_SDL3` in `CMakeUserPresets.json`.
+- Make SDL and runtime changes in lobster-sdl3, not the fetched copy. Make language
+  changes in the Lobster fork. Keep only the game's own code, assets, and tests here.
+- Use jj for version control.
+````
+
+Build and test both presets, then capture the last frame of each headless run:
 
 ```sh
 cmake --preset dev && cmake --build --preset dev
 ctest --test-dir build/dev --output-on-failure
 cmake --preset release && cmake --build --preset release
 ctest --test-dir build/release --output-on-failure
-SDL_VIDEODRIVER=dummy ./build/dev/hello-dev game/hello.lobster
-SDL_VIDEODRIVER=dummy ./build/release/hello
+SDL_VIDEODRIVER=dummy ./build/dev/hello-dev game/hello.lobster -- --frames 60 --shot build/dev/hello.bmp
+SDL_VIDEODRIVER=dummy ./build/release/hello --frames 60 --shot build/release/hello.bmp
 ```
 
-Both runs print `hello: drew one frame`.
-The `hello` example does not handle `--frames` or `--shot`; see the [sample games](game/).
+Both runs print `hello: 60 frames`. To play, omit the flags and `SDL_VIDEODRIVER=dummy`.
+For hot reload, run `./build/dev/hello-dev --hot-reload game/hello.lobster`.
 
-For local sources, copy `CMakeUserPresets.json.example` to `CMakeUserPresets.json` and
-replace the paths with your actual checkouts (the Lobster checkout must contain the host
-hooks). Configure with `cmake --preset dev-local` or `cmake --preset release-local`, then
+For local sources, copy `CMakeUserPresets.json.example` to `CMakeUserPresets.json`. Replace
+each path with your checkout, and remove the entry for each dependency that CMake should
+still download: most game work needs only `FETCHCONTENT_SOURCE_DIR_LOBSTER_SDL3`. A Lobster
+checkout must contain the host hooks (the `host` branch of `cmf/lobster`). Configure with `cmake --preset dev-local` or `cmake --preset release-local`, then
 build with `cmake --build --preset dev` or `cmake --build --preset release`, respectively.
 
 To publish the game, initialize jj and commit. Check the listed files for private assets
 or other files that must stay local. Verify the GitHub repository is `PRIVATE` before pushing.
+Replace `cmf` with the account or organization that owns the game's repository.
 
 ```sh
 jj git init
