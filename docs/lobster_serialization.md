@@ -1,8 +1,10 @@
 # Lobster serialization
 
+<!-- Public copy of the `lobster` agent skill (references/serialization.md). Change the skill, then update this copy. -->
+
 Turning values into strings or bytes and back: for save files, config, JSON and network or
-thread messages. All of this is core language (no import needed). Checked against this
-repo's build.
+thread messages. All of this is core language (no import needed). Checked against the
+`cmf/lobster` fork.
 
 ## Which format
 
@@ -78,7 +80,7 @@ let m, err = lobster_binary_to_value(typeof Msg, bin)
 - Every class involved needs `attribute serializable` (runtime error otherwise). Optionally
   give a stable id: `attribute serializable = 10`.
 - The format depends on the program's types: only read it back with the same program version.
-  This is what threads use internally (see `lobster_threads.md`).
+  This is what threads use internally (see [lobster_threads.md](lobster_threads.md)).
 
 ## Raw bytes
 

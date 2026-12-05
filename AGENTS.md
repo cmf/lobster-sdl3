@@ -42,11 +42,10 @@ use these to check rendering without a person watching. Games open real windows.
 
 ## Writing Lobster
 
-Read `docs/lobster_language.md` before writing Lobster code: the language in brief, the
-standard library, and common errors. When needed, also read:
-
-- `docs/lobster_serialization.md`: save files, JSON, binary formats, byte buffers.
-- `docs/lobster_threads.md`: worker threads.
+Use the `lobster` skill before writing Lobster code: the language in brief, the standard
+library, serialization, threads, and common errors. Without the skill, read the public copy in
+`docs/lobster_language.md` (with `docs/lobster_serialization.md` and `docs/lobster_threads.md`).
+The skill is the source: change it first, then update these copies.
 
 Project specifics:
 

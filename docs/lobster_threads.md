@@ -1,7 +1,9 @@
 # Lobster threads
 
-Lobster's multi-threading is worker-based: no shared memory, no locks. Checked against this
-repo's build. Part of the core language (no import needed).
+<!-- Public copy of the `lobster` agent skill (references/threads.md). Change the skill, then update this copy. -->
+
+Lobster's multi-threading is worker-based: no shared memory, no locks. Checked against the
+`cmf/lobster` fork. Part of the core language (no import needed).
 
 ## The model
 

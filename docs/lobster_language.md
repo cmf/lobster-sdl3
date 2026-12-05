@@ -1,10 +1,12 @@
-# Lobster for agents
+# Lobster
+
+<!-- Public copy of the `lobster` agent skill (SKILL.md). Change the skill, then update this copy. -->
 
 A complete but compact guide to writing Lobster code. Condensed from the official language
-reference, spec, type system and memory docs (in Lobster's `docs/source/`: online at
-<https://github.com/cmf/lobster/tree/host/docs/source>, or in the fetched copy at
-`build/dev/_deps/lobster-src/docs/source/` after a build).
-Examples were checked against the compiler in this repo.
+reference, spec, type system and memory docs: for details, read Lobster's `docs/source/`
+(online at <https://github.com/cmf/lobster/tree/host/docs/source>, or in a local Lobster
+checkout or a project's fetched copy, such as `build/dev/_deps/lobster-src/docs/source/`).
+Examples were checked against the `cmf/lobster` fork (tag `cmf-2026.12.04`).
 
 Lobster is statically typed with Python-like syntax: indentation blocks, few type annotations,
 generic by default. Functions are specialized per argument types at compile time, so untyped code
@@ -261,7 +263,8 @@ import .helper           // relative to this file's directory
 
 ## Standard library essentials
 
-Builtins (no import): see `lobster-sdl3 --gen-builtins-html` for the full list.
+Builtins (no import): run the project's Lobster binary with `--gen-builtins-html` for the full
+list (for example `lobster --gen-builtins-html`, or `lobster-sdl3` in an SDL3 game).
 
 - Output: `print x`, `string(x)` (anything to string; enums print their name).
 - Vectors: `v.length`, `v.push(x)`, `v.pop()`, `v.top()`, `v.insert(i, x)`, `v.remove(i)`
@@ -296,10 +299,12 @@ Modules (import as needed):
 
 ## More
 
-- `docs/lobster_serialization.md`: saving and loading data: Lobster text (`string` and
-  `parse_data`), JSON and FlexBuffers, Lobster binary, raw byte buffers, files.
-- `docs/lobster_threads.md`: worker threads, which share no memory and exchange copied
-  messages.
+Read these when the task needs them:
+
+- [lobster_serialization.md](lobster_serialization.md): saving and loading data: Lobster
+  text (`string` and `parse_data`), JSON and FlexBuffers, Lobster binary, raw byte buffers, files.
+- [lobster_threads.md](lobster_threads.md): worker threads, which share no memory and
+  exchange copied messages.
 
 ## Common errors and fixes
 
