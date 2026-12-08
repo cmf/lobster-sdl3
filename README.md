@@ -12,7 +12,17 @@ Samples:
 
 ## Build and run
 
-Needs CMake 3.25+, Ninja (`brew install ninja`) and a C++20 compiler.
+Needs CMake 3.25+, Ninja (`brew install ninja`) and a C++20 compiler. On Windows, use
+Visual Studio's x64 clang-cl (the **C++ Clang Compiler for Windows** component) from a
+Developer PowerShell, with its `lld-link` and `llvm-lib`:
+
+```powershell
+$llvm = "$env:VCINSTALLDIR\Tools\Llvm\x64\bin"
+cmake --preset release -DCMAKE_C_COMPILER="$llvm\clang-cl.exe" -DCMAKE_CXX_COMPILER="$llvm\clang-cl.exe" `
+    -DCMAKE_LINKER="$llvm\lld-link.exe" -DCMAKE_AR="$llvm\llvm-lib.exe"
+```
+
+Windows builds link the C runtime statically, so games need no Visual C++ redistributable.
 
 ```fish
 # Dev: a Lobster compiler/JIT with the sdl.* builtins. Runs .lobster files directly.

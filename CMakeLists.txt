@@ -6,8 +6,19 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-if(WIN32 AND NOT (MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SIZEOF_VOID_P EQUAL 8))
-    message(FATAL_ERROR "Use native x64 MinGW-w64 GCC (MSYS2 UCRT64) to build lobster-sdl3 on Windows.")
+if(WIN32)
+    # One Windows toolchain: Visual Studio's clang-cl with the Microsoft C runtime and STL.
+    # The Xbox GDK supports the same toolset.
+    if(NOT (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
+            AND CMAKE_C_COMPILER_ID STREQUAL "Clang" AND CMAKE_SIZEOF_VOID_P EQUAL 8))
+        message(FATAL_ERROR "Use Visual Studio's x64 clang-cl for C and C++ to build lobster-sdl3 on Windows.")
+    endif()
+    # Link the C runtime statically, so a game needs no Visual C++ redistributable. This is a
+    # cache entry so that it also reaches game targets created outside this directory.
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STRING
+        "MSVC runtime for lobster-sdl3 and its games")
+    # Dependencies that declare an older CMake minimum would otherwise use /MD in their flags.
+    set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
 endif()
 
 include(cmake/pins.cmake)
@@ -26,6 +37,11 @@ set(LOBSTER_CORE_CPP
 list(TRANSFORM LOBSTER_CORE_CPP PREPEND "${LOBSTER}/dev/src/")
 list(TRANSFORM LOBSTER_CORE_CPP APPEND ".cpp")
 file(GLOB LOBSTER_FLATBUFFERS_CPP "${LOBSTER}/dev/external/flatbuffers/src/*.cpp")
+if(WIN32)
+    # With the Microsoft runtime, Lobster's entry points install its crash handler.
+    list(APPEND LOBSTER_CORE_CPP "${LOBSTER}/dev/include/StackWalker/StackWalker.cpp"
+        "${LOBSTER}/dev/include/StackWalker/StackWalkerHelpers.cpp")
+endif()
 
 # Settings everything that includes Lobster headers needs: our runtime too.
 add_library(lobster_settings INTERFACE)
@@ -38,10 +54,10 @@ target_compile_definitions(lobster_settings INTERFACE
 # arithmetic, which C++ otherwise treats as undefined behavior.
 target_compile_options(lobster_settings INTERFACE
     -fwrapv "$<$<COMPILE_LANGUAGE:CXX>:-Wno-switch;-Wno-multichar;-Wno-unused-value>")
-if(MINGW)
-    # Static compiler/thread runtimes and the stack size used by the Lobster compiler.
-    target_link_options(lobster_settings INTERFACE -static "LINKER:--stack,64000000")
-    target_compile_options(lobster_settings INTERFACE -Wa,-mbig-obj)
+if(WIN32)
+    # The stack size used by the Lobster compiler, and room for large generated sources.
+    target_link_options(lobster_settings INTERFACE "LINKER:/STACK:64000000")
+    target_compile_options(lobster_settings INTERFACE "$<$<COMPILE_LANGUAGE:CXX>:/bigobj>")
     target_link_libraries(lobster_settings INTERFACE ws2_32 sapi ole32 oleaut32)
 endif()
 
