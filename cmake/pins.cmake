@@ -6,7 +6,7 @@ function(lobster_sdl3_pin name version url sha256)
         DOWNLOAD_EXTRACT_TIMESTAMP FALSE ${ARGN})
 endfunction()
 
-lobster_sdl3_pin(lobster cmf-2026.12.04 https://github.com/cmf/lobster/archive/refs/tags/cmf-2026.12.04.tar.gz 12c6e7e74e828bcd8df7eede69151be1c8f54f352030e7f93426cc45150f0c7d SOURCE_SUBDIR _skip_cmake)
+lobster_sdl3_pin(lobster cmf-2026.12.12 https://github.com/cmf/lobster/archive/refs/tags/cmf-2026.12.12.tar.gz b49c0b016085c6ada5b4a1800b8e96cba734f6a63bd75ff9d44ad40c4639ceb1 SOURCE_SUBDIR _skip_cmake)
 lobster_sdl3_pin(sdl 3.4.20 https://github.com/libsdl-org/SDL/releases/download/release-3.4.20/SDL3-3.4.20.tar.gz f3bb06f55bed9557227a700af2ea62e49497ebdf58037732a731a5fb3ef8581f SOURCE_SUBDIR _skip_cmake)
 lobster_sdl3_pin(imgui 1.92.5 https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v1.92.5 0eb50fe9aeba1a51f96b5843c7f630a32ed2e9362d693c61b87e4fa870cf826d SOURCE_SUBDIR _skip_cmake)
 lobster_sdl3_pin(sdl3_image 3.4.8 https://github.com/libsdl-org/SDL_image/releases/download/release-3.4.8/SDL3_image-3.4.8.tar.gz e8223b424bc7541cf84ffff5cf7e4f24ec3711c60462cb1bd6dc1d7bd7f25477)
