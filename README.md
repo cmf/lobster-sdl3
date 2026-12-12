@@ -147,9 +147,12 @@ A false condition does not stop.
 | `:c`, `:quit` | Stopped | Continue or quit. On an error, `:c` acknowledges it instead of continuing past the fault. |
 | `:reload`, `:restart` | Running or stopped | Queue a reload or restart immediately. The core only applies a reload after the old frames unwind. |
 
-Borrowed reference locals and parameters show as `<borrowed>` in `:locals`. In the
-[new-game template](#starting-a-new-game), `run(a:app)` borrows `a`. When stopped in
-`run`, send `:frame 1`, then `:p app.x` to read the field through the top-level owner.
+A function frame sees globals declared before the function in the source, as the code does.
+A condition runs in the frame that hits the breakpoint. `:frame N` does not apply to conditions.
+
+In the [new-game template](#starting-a-new-game), `app` is declared before `run`, so a
+breakpoint in `run` can use `if app.frame`. The parameter `a` shows as `<borrowed>` in
+`:locals`. Use `:p app.x` directly in `run` to read through the global owner.
 
 The window uses a separate GPU device and ImGui context. It does not submit the game's
 render pass. Expand frames to see their locations and available locals. At an explicit
@@ -177,6 +180,17 @@ Look for `crash_stack_trace_memory_dump_*.flex` next to the source (JIT) or exec
 If that directory is not writable, the runtime tries the working directory, then the system
 temp directory. It prints the full path of the file it writes. These are VM error dumps,
 not native crash traps.
+
+To print the dump as JSON, save this as `read_dump.lobster` and run
+`lobster-sdl3 read_dump.lobster -- /full/path/to/dump.flex` with your JIT runner:
+
+```lobster
+let data = read_file(command_line_arguments()[0], true)
+assert data
+let json, err = flexbuffers_binary_to_json(data, true, "  ")
+assert not err
+print json
+```
 
 On a logged-in Mac with Xcode LLDB, run `python3 tests/debugger_gpu_smoke.py --msaa`
 for the active-render-pass test.
@@ -511,6 +525,8 @@ def init(args:[string]):
     guard created and window and renderer: fatal_exit("Could not open Hello: {sdl.get_error()}")
     return app { window, renderer, frames_left, shot }
 
+let app = init(command_line_arguments())
+
 def run(a:app):
     let r = a.renderer
     while a.running:
@@ -542,7 +558,6 @@ def run(a:app):
 def shutdown(a:app):
     print "hello: {a.frame} frames"
 
-let app = init(command_line_arguments())
 run(app)
 shutdown(app)
 ```
