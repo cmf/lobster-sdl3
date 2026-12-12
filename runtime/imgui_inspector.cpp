@@ -57,6 +57,7 @@ LString *DrawString(VM &vm, LString *old, bool owned) {
 struct Inspector {
     VM &vm;
     vector<const RefObj *> ancestors;
+    bool check_global_readability = false;
 
     void Row(int id, const char *name, void *slots, const TypeInfo &ti, bool editable, int depth) {
         ImGui::TableNextRow();
@@ -64,7 +65,8 @@ struct Inspector {
         Text(name);
         if (!ImGui::TableSetColumnIndex(1)) return;
         ImGui::PushID(id);
-        Draw(slots, ti, editable, depth);
+        if (slots) Draw(slots, ti, editable, depth);
+        else Text("<borrowed>");
         ImGui::PopID();
     }
 
@@ -225,7 +227,8 @@ struct Inspector {
                 if (ti.t == RTT_FUNCTION) continue;
                 auto width = RTIsStruct(ti.t) ? ti.len : 1;
                 if (width <= 0 || size_t(width) > ids.size() - i) continue;
-                Row(static_cast<int>(i), id.name, vm.fvars_ptr + i, ti, editable && !constants, 0);
+                if (!check_global_readability || DebugGlobalReadable(vm, static_cast<int>(i)).value_or(true))
+                    Row(static_cast<int>(i), id.name, vm.fvars_ptr + i, ti, editable && !constants, 0);
                 i += width - 1;
             }
             ImGui::EndTable();
@@ -238,7 +241,7 @@ struct Inspector {
 
 void sdlrt::DrawDebuggerInspector(VM &vm, bool allow_edits) {
     ImGui::TextUnformatted("Call stack");
-    Inspector inspector{vm, {}};
+    Inspector inspector{vm, {}, true};
     if (vm.fun_id_stack.empty()) {
         const auto location = vm.DumpFileLine(vm.last.fileidx, vm.last.line);
         if (!location.empty()) Text(location);
@@ -258,14 +261,23 @@ void sdlrt::DrawDebuggerInspector(VM &vm, bool allow_edits) {
         if (ImGui::TreeNodeEx("##frame", flags, "%s", name.c_str())) {
             int rows = 0;
             if (BeginFields()) {
-                // These slots are borrowed, and some are only debug copies of locals.
-                vm.DumpStackFrame(vars, frame.locals,
-                    [&](VM &, string_view_nt name, const TypeInfo &ti, Value *value) {
-                        // Do not write a shadow slot. Class fields and vector elements,
-                        // however, live in the same heap object as the running program's.
-                        const bool edit_contents = allow_edits && (ti.t == RTT_CLASS || ti.t == RTT_VECTOR);
-                        inspector.Row(rows++, name.data(), value, ti, edit_contents, 0);
-                    });
+                auto draw = [&](VM &, string_view_nt name, const TypeInfo &ti, Value *value) {
+                    // Do not write a shadow slot. Class fields and vector elements,
+                    // however, live in the same heap object as the running program's.
+                    const bool edit_contents = allow_edits && (ti.t == RTT_CLASS || ti.t == RTT_VECTOR);
+                    inspector.Row(rows++, name.data(), value, ti, edit_contents, 0);
+                };
+                if (vm.vma.debug_session || RuntimeErrorDump(vm.vma.runtime_checks)) {
+                    // Use the core's visibility and borrow checks when those records exist.
+                    if (vm.DebugFrameLocals(vm.fun_id_stack.size() - i, draw)) {
+                        ImGui::TableNextRow();
+                        ImGui::TableSetColumnIndex(0);
+                        ImGui::TextDisabled("Locals unavailable: shadowed slot");
+                        ++rows;
+                    }
+                } else {
+                    vm.DumpStackFrame(vars, frame.locals, draw);
+                }
                 ImGui::EndTable();
             }
             if (!rows) ImGui::TextDisabled("No locals or arguments to show.");

@@ -16,6 +16,14 @@
 namespace sdlrt {
 namespace {
 
+using lobster::DebugAction;
+using lobster::DebugStopKind;
+
+DebugAction Dismiss(lobster::VM &vm, bool fatal) {
+    // Outside hot reload, dismissing an error still reports the original fault.
+    return fatal && !vm.hot_reload_hook ? DebugAction::Acknowledge : DebugAction::Quit;
+}
+
 bool debugger_active = false;  // Main thread only.
 
 struct SavedHint {
@@ -231,28 +239,28 @@ public:
         return SDL_ShowWindow(window);
     }
 
-    std::optional<DebugAction> Event(const SDL_Event &event, bool fatal, DebugAction acknowledge) {
+    std::optional<DebugAction> Event(lobster::VM &vm, const SDL_Event &event, bool fatal) {
         if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_TERMINATING)
-            return DebugAction::Quit;
+            return Dismiss(vm, fatal);
         if (SDL_GetWindowFromEvent(&event) != window) {
             if (KeepEvent(event.type) && deferred_count < static_cast<int>(deferred.size()))
                 deferred[deferred_count++] = event;
             if (previous_focus && event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED &&
                 event.window.windowID == previous_focus)
-                return DebugAction::Quit;
+                return Dismiss(vm, fatal);
             return {};
         }
-        if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) return DebugAction::Quit;
+        if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) return Dismiss(vm, fatal);
         if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
             switch (event.key.scancode) {
                 case SDL_SCANCODE_ESCAPE:
-                    return DebugAction::Quit;
+                    return Dismiss(vm, fatal);
                 case SDL_SCANCODE_F5:
-                    if (!fatal) return DebugAction::Resume;
+                    if (!fatal) return DebugAction::Continue;
                     break;
                 case SDL_SCANCODE_RETURN:
                 case SDL_SCANCODE_KP_ENTER:
-                    return fatal ? acknowledge : DebugAction::Resume;
+                    return fatal ? DebugAction::Acknowledge : DebugAction::Continue;
                 default:
                     break;
             }
@@ -261,16 +269,15 @@ public:
         return {};
     }
 
-    std::optional<DebugAction> Frame(lobster::VM &vm, std::string_view reason, bool fatal,
-                                     DebugAction acknowledge) {
-        if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED) return {};
+    bool Frame(lobster::VM &vm, std::string_view reason, bool fatal,
+               std::optional<DebugAction> &action) {
+        if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED) return true;
         ImGui_ImplSDLGPU3_NewFrame();
         ImGui_ImplSDL3_NewFrame();
         ImGui::NewFrame();
         auto viewport = ImGui::GetMainViewport();
         ImGui::SetNextWindowPos(viewport->WorkPos);
         ImGui::SetNextWindowSize(viewport->WorkSize);
-        std::optional<DebugAction> action;
         if (ImGui::Begin("Debugger", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
                                               ImGuiWindowFlags_NoSavedSettings)) {
             ImGui::TextUnformatted(fatal ? "Runtime error" : "Breakpoint");
@@ -280,11 +287,11 @@ public:
                 ImGui::PopTextWrapPos();
             }
             if (fatal) {
-                const auto label = acknowledge == DebugAction::Restart
+                const auto label = vm.hot_reload_hook
                     ? "Acknowledge and restart (Enter)" : "Acknowledge and quit (Enter)";
-                if (ImGui::Button(label)) action = acknowledge;
+                if (ImGui::Button(label)) action = DebugAction::Acknowledge;
             } else {
-                if (ImGui::Button("Continue (F5 / Enter)")) action = DebugAction::Resume;
+                if (ImGui::Button("Continue (F5 / Enter)")) action = DebugAction::Continue;
                 ImGui::SameLine();
                 if (ImGui::Button("Quit (Esc)")) action = DebugAction::Quit;
             }
@@ -294,19 +301,19 @@ public:
         }
         ImGui::End();
         ImGui::Render();
-        if (action) return action;
+        if (action) return true;
 
         auto command = SDL_AcquireGPUCommandBuffer(device);
-        if (!command) return DebugAction::Unavailable;
+        if (!command) return false;
         SDL_GPUTexture *swapchain = nullptr;
         if (!SDL_AcquireGPUSwapchainTexture(command, window, &swapchain, nullptr, nullptr)) {
             SDL_CancelGPUCommandBuffer(command);
-            return DebugAction::Unavailable;
+            return false;
         }
         if (!swapchain) {
             // The window may be occluded, or the GPU may still be presenting.
             SDL_CancelGPUCommandBuffer(command);
-            return {};
+            return true;
         }
         auto draw_data = ImGui::GetDrawData();
         ImGui_ImplSDLGPU3_PrepareDrawData(draw_data, command);
@@ -321,37 +328,37 @@ public:
             SDL_EndGPURenderPass(pass);
         }
         // SDL forbids cancellation after a swapchain texture is acquired.
-        if (!SDL_SubmitGPUCommandBuffer(command) || !pass) return DebugAction::Unavailable;
-        return {};
+        return SDL_SubmitGPUCommandBuffer(command) && pass;
     }
 };
 
-DebugAction RunModal(lobster::VM &vm, std::string_view reason, bool fatal) {
-    DebuggerWindow debugger;
-    if (!debugger.Init()) return DebugAction::Unavailable;
-    const auto acknowledge = vm.hot_reload_hook ? DebugAction::Restart : DebugAction::Quit;
-    for (;;) {
-        if (auto action = debugger.Frame(vm, reason, fatal, acknowledge)) return *action;
-        SDL_Event event;
-        if (SDL_WaitEventTimeout(&event, 16)) {
-            if (auto action = debugger.Event(event, fatal, acknowledge)) return *action;
-            // Limit each batch so event floods cannot starve rendering.
-            for (int n = 0; n < 127 && SDL_PollEvent(&event); ++n)
-                if (auto action = debugger.Event(event, fatal, acknowledge)) return *action;
-        }
-    }
-}
-
 }  // namespace
 
-DebugAction RunDebugger(lobster::VM &vm, std::string_view reason, bool fatal, bool dump) {
+std::optional<DebugAction> RunDebugger(lobster::VM &vm, std::string_view reason,
+                                        DebugStopKind kind, bool /*also_flex_dump*/) {
     // SDL_IsMainThread can report true before any SDL subsystem is initialized.
-    if (vm.is_worker || !SDL_IsMainThread() || debugger_active) return DebugAction::Unavailable;
-    const auto action = RunModal(vm, reason, fatal);
-    // Honor --runtime-debugger-dump even if a headless machine cannot open a window.
-    // The debugger's SDL objects are gone, but the VM frames are still live.
-    if (dump) vm.DumpStackTraceMemory(std::string(reason));
-    return action;
+    if (vm.is_worker || !SDL_IsMainThread() || debugger_active) return {};
+    DebuggerWindow debugger;
+    if (!debugger.Init()) return {};
+
+    const bool fatal = kind == DebugStopKind::Error;
+    if (fatal) reason = vm.errmsg;
+    else if (reason == "breakpoint()") reason = "Breakpoint hit";
+    else if (reason == "breakpoint(cond)") reason = "Conditional breakpoint hit";
+
+    for (;;) {
+        std::optional<DebugAction> action;
+        if (!debugger.Frame(vm, reason, fatal, action)) return {};
+        if (action) return action;
+        SDL_Event event;
+        if (SDL_WaitEventTimeout(&event, 16)) {
+            if (auto key = debugger.Event(vm, event, fatal)) return key;
+            // Limit each batch so event floods cannot starve rendering.
+            for (int n = 0; n < 127 && SDL_PollEvent(&event); ++n)
+                if (auto key = debugger.Event(vm, event, fatal)) return key;
+        }
+        if (auto text = lobster::DebugPoll(vm, kind)) return text;
+    }
 }
 
 }  // namespace sdlrt

@@ -13,6 +13,7 @@ import argparse
 import os
 from pathlib import Path
 import re
+import shlex
 import struct
 import subprocess
 import sys
@@ -23,21 +24,31 @@ JIT = ROOT / "build/dev/lobster-sdl3"
 NATIVE = ROOT / "build/dev/gpu_cube"
 
 
-def lldb_commands(mode):
+def lldb_commands(mode, commands):
     if mode == "false":
         # An accidental stop must fail even if the debugger window cannot open.
         return ["breakpoint set -n sdlrt::RunDebugger", "run"]
-    # SDL_scancode.h: F5 = 62, Return = 40. LLDB DWARF imports the types, not the names.
-    resume_key = 40 if mode == "error" else 62
-    return [
+    setup = [f"settings set target.input-path {shlex.quote(str(commands))}"] if mode in ("text", "globals") else []
+    depth = 1 if mode == "globals" else 0
+    log_start = f"expression -l c++ -- (void)ImGui::LogToTTY({depth})"
+    log_end = "expression -l c++ -- (void)ImGui::LogFinish()"
+    render = [
         "breakpoint set -n sdlrt::DrawDebuggerInspector", "run",
         # Turn on ImGui's text log in the debugger context, before it draws the live stack.
-        "expression -l c++ -- (void)ImGui::LogToTTY(0)",
-        "breakpoint set -n SDL_EndGPURenderPass", "continue",
+        log_start, "breakpoint set -n SDL_EndGPURenderPass", "continue",
         # This excludes the ImGui font upload copy pass and proves the window rendered.
-        "bt -c 8",
-        "expression -l c++ -- (void)ImGui::LogFinish()",
-        "breakpoint disable 2",
+        "bt -c 8", log_end, "breakpoint disable 2",
+    ]
+    if mode == "globals":
+        return setup + render + [
+            "continue", log_start, "breakpoint enable 2", "continue", log_end,
+            "breakpoint disable 1 2", "continue",
+        ]
+    if mode == "text":
+        return setup + render + ["breakpoint disable 1", "continue"]
+    # SDL_scancode.h: Return = 40, F5 = 62. LLDB DWARF imports the types, not the names.
+    resume_key = 62 if mode == "true" else 40
+    return render + [
         "breakpoint set -n SDL_WaitEventTimeout", "continue",
         "expression -l c++ -- SDL_Window **$windows = SDL_GetWindows((int *)0)",
         "expression -l c++ -- unsigned $id = 0; "
@@ -54,14 +65,19 @@ def lldb_commands(mode):
 
 def run(exe, native, msaa, mode, shot):
     args = [str(exe)]
+    commands = shot.with_suffix(".in")
+    if mode == "text":
+        commands.write_text(":bt\n:c\n")
+        args.append("--hot-reload")
     if not native:
         args += ["--runtime-debugger", "gpu_cube.lobster", "--"]
-    args += ["--frames", "4", "--shot", str(shot), "--debug-smoke", mode]
+    smoke = "explicit" if mode == "text" else mode
+    args += ["--frames", "4", "--shot", str(shot), "--debug-smoke", smoke]
     if msaa:
         args.append("--msaa")
     if mode != "baseline":
         args = ["xcrun", "lldb", "--batch", "--no-lldbinit"] + [
-            arg for command in lldb_commands(mode) for arg in ("-o", command)
+            arg for command in lldb_commands(mode, commands) for arg in ("-o", command)
         ] + ["--"] + args
     try:
         result = subprocess.run(
@@ -92,10 +108,15 @@ def run(exe, native, msaa, mode, shot):
             require("stop reason = breakpoint" not in output, "the false condition paused the VM")
         else:
             hits = re.findall(r"^Process \d+ stopped\s*$", output, re.MULTILINE)
-            require(len(hits) == 3, "expected one inspector frame, render pass, and event wait")
+            require(len(hits) == (2 if mode == "text" else 3), "unexpected LLDB stops")
             require("DebuggerWindow::Frame" in output, "the debugger did not render its own pass")
-            require(re.search(r"^\(bool\) \$\d+ = true$", output, re.MULTILINE),
-                    "the debugger window did not receive the synthetic SDL key")
+            if mode == "text":
+                require(re.search(r"^#0 .*debug_smoke_stop .*cube_tools\.lobster:\d+$", output, re.MULTILINE)
+                        and re.search(r"^\(debug\)\n\(debug\)$", output, re.MULTILINE),
+                        "the debugger window did not process :bt and :c from stdin")
+            else:
+                require(re.search(r"^\(bool\) \$\d+ = true$", output, re.MULTILINE),
+                        "the debugger window did not receive the synthetic SDL key")
             # Read rendered inspector text, not the fatal trace printed after dismissal.
             inspector = output.split("(lldb) bt -c 8", 1)[0]
             require(re.search(r"^Call stack$", inspector, re.MULTILINE) and
@@ -103,11 +124,57 @@ def run(exe, native, msaa, mode, shot):
                     "the debugger did not display the live cube call stack")
             expected = "debug_smoke_fault" if mode == "error" else "debug_smoke_stop"
             require(expected in inspector, f"the live stack did not show {expected}")
+            if mode == "text":
+                require("mode | <borrowed>" in inspector,
+                        "the debugger window did not refuse a borrowed parameter")
             if mode == "error":
                 require("smoke_local" in inspector and "gpu-smoke-error-731" in inspector,
                         "the debugger did not display the live fatal local")
     require(shot.is_file() == (mode != "error"), "unexpected frame readback result")
     return shot.read_bytes() if mode != "error" else None
+
+
+def check_globals(exe, directory):
+    script = directory / "global_states.lobster"
+    script.write_text('''breakpoint()
+import .global_states_part
+var future = 807
+let name = "ready"
+def use():
+    future++
+    print "result: {future} {name} {global_states_part.imported}"
+breakpoint()
+use()
+''')
+    (directory / "global_states_part.lobster").write_text(
+        "namespace global_states_part\nlet imported = string(613)\n")
+    commands = script.with_suffix(".in")
+    commands.write_text(":c\n:p future\n:p name\n:p global_states_part.imported\n:set future = 911\n:c\n")
+    args = ["xcrun", "lldb", "--batch", "--no-lldbinit"] + [
+        arg for command in lldb_commands("globals", commands) for arg in ("-o", command)
+    ] + ["--", str(exe), "--hot-reload", "--runtime-debugger", script.name]
+    result = subprocess.run(args, cwd=directory, env={**os.environ, "SDL_GPU_DRIVER": "metal"},
+                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, timeout=45)
+    output = result.stdout
+    sections = re.findall(r"^> Globals\n(.*?)^> Memory usage$", output, re.MULTILINE | re.DOTALL)
+
+    def require(condition, message):
+        if not condition:
+            print(output)
+            raise SystemExit(f"FAIL (globals): {message}")
+
+    require(len(sections) == 2, "expected the global sections at both stops")
+    before, after = sections
+    rows = ("| future |", "| name |", "| global_states_part.imported |")
+    require(not any(row in before for row in rows), "displayed an uninitialized global")
+    require(all(row in after for row in ("| future | { 807 } |", "| name | ready |",
+                                        "| global_states_part.imported | 613 |")),
+            "initialized globals not displayed or mutable global not editable")
+    require(result.returncode == 0 and "exited with status = 0" in output
+            and "result: 912 ready 613" in output,
+            "initialized global edit did not reach the program")
+    print("PASS: window omitted uninitialized globals and displayed initialized globals")
 
 
 def check_baseline(bitmap):
@@ -142,12 +209,19 @@ def main():
         shots = Path(directory)
         baseline = run(exe, args.native, args.msaa, "baseline", shots / "baseline.bmp")
         check_baseline(baseline)
-        for mode in ("explicit", "true", "false"):
+        modes = ("explicit", "true", "false")
+        if not args.native:
+            modes += ("text",)
+        for mode in modes:
             actual = run(exe, args.native, args.msaa, mode, shots / f"{mode}.bmp")
             if actual != baseline:
                 raise SystemExit(f"FAIL ({mode}): captured GPU frame differs from baseline")
         run(exe, args.native, args.msaa, "error", shots / "error.bmp")
-    print("PASS: F5 resumed both stops; false did not stop; all GPU frames match baseline")
+        if not args.native:
+            check_globals(exe, shots)
+    print("PASS: Enter and F5 resumed; false did not stop; all GPU frames match baseline")
+    if not args.native:
+        print("PASS: :bt and :c worked on stdin with the debugger window open")
     print("PASS: fatal debugger displayed the live stack and local, then exited on Enter")
 
 

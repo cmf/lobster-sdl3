@@ -119,38 +119,58 @@ Tooling checks:
 python3 tests/imgui_gpu_smoke.py --msaa     # macOS desktop + LLDB; edits a field via SDL input
 ```
 
-## Mac runtime debugger
+## Runtime debugger
 
-The `dev` preset includes a separate **Lobster Debugger** window. Run with the runtime flag
-**before** the script name. For example, stop inside the cube's GPU render pass:
+On macOS and Linux, run the JIT with both flags **before** the script name:
 
 ```fish
 cd game
-../build/dev/lobster-sdl3 --runtime-debugger gpu_cube.lobster -- --frames 4 --debug-smoke explicit
+../build/dev/lobster-sdl3 --hot-reload --runtime-debugger gpu_cube.lobster -- --frames 4 --debug-smoke explicit
 ```
 
-In your own tooling code, use `breakpoint()` or `breakpoint(condition)`; a false condition
-returns immediately. You do not need to call `im.init` or have an SDL GPU game window.
-The paused VM stays on its current call stack. The debugger pumps its own window, using a
-separate GPU device and ImGui context. It does not finish or submit the game's render pass.
+The `dev` preset opens a separate **Lobster Debugger** window and accepts commands on
+stdin at the same stop. Without ImGui or an available window, the core uses stdin alone.
+Debugger replies go to stderr and end with `(debug)`. Keep stdin open while stopped;
+a closed pipe continues the program. Terminal input works when the program is in the
+foreground. Use `breakpoint()` or `breakpoint(condition)` in code to stop even before
+`hot_reload()` first runs. A false condition does not stop.
 
-- **Inspect:** expand a frame to see its file, line, arguments and available locals. Globals,
-  constants and heap usage have separate sections. At an explicit stop you can edit numeric
-  fields on live objects, vector elements, and VM-backed mutable globals. Scalar locals are
-  read-only because their displayed slots can be debug copies. Fatal stops are read-only.
-- **Continue:** press **F5** or **Enter** at an explicit breakpoint. **Esc**, Quit, or closing
-  the debugger ends the program. At a runtime error, **Enter** acknowledges the error;
-  the VM still reports the failure and unwinds. It does not continue past the fault.
-- **Instrumentation:** `--runtime-debugger` records frames and stops on VM errors.
-  `--runtime-debugger-dump` also requests a `.flex` memory dump. For explicit breakpoints
-  without a window on errors, use `--runtime-stack-traces` (or `--runtime-debug` for less
-  inlining). Without stack instrumentation you can stop but may see no frames or locals.
-- **Scope:** this pauses the calling **main-thread VM**, not worker threads or the whole
-  process. Without an available display/GPU, explicit stops are skipped; VM errors still
-  report normally. There is no line stepping, editor breakpoint protocol or native-crash trap.
-- **Native builds:** CMake translates tooling-enabled AOT games with `--runtime-debugger`.
-  Normal `release` builds omit the debugger, its builtins and this instrumentation. Keep
-  explicit breakpoint calls in a tooling-only module, like `tooling/on/cube_tools.lobster`.
+| Command | When | Action |
+|---|---|---|
+| `:break FILE:LINE` or `:break FILE:LINE if PATH` | Running or stopped | Set a line breakpoint, optionally conditional. Use a path suffix if the filename is ambiguous. |
+| `:breaks`, `:clear N`, `:clear all` | Running or stopped | List or remove breakpoints. |
+| `:pause` | Running | Stop at the next statement after the session reads the command. |
+| `:bt`, `:frame N`, `:locals` | Stopped | Show the stack, select a frame (default `0`), or show its locals. |
+| `:p PATH`, `:set PATH = VALUE` | Stopped | Read a value or change a scalar int, float, or enum (including bool). Paths can include fields and indices, such as `app.p.x` or `items[0]`. |
+| `:step`, `:next`, `:finish` | Stopped | Run to the next statement, step over a call, or run to a caller. |
+| `:c`, `:quit` | Stopped | Continue or quit. On an error, `:c` acknowledges it instead of continuing past the fault. |
+| `:reload`, `:restart` | Running or stopped | Queue a reload or restart immediately. The core only applies a reload after the old frames unwind. |
+
+The window uses a separate GPU device and ImGui context. It does not submit the game's
+render pass. Expand frames to see their locations and available locals. At an explicit
+stop you can edit numeric fields on live objects, vector elements, and VM-backed mutable
+globals. Scalar locals are read-only in the window. Fatal stops are read-only in the window.
+
+Press **F5** or **Enter** to continue a non-error stop. **Esc**, Quit, or closing the window
+ends the program. On an error, **Enter** acknowledges it. The VM unwinds and reports the
+failure; with hot reload, it restarts or waits for a fix. Only the calling main-thread VM
+stops, not worker threads or the whole process.
+
+Without hot reload, the window still works for explicit stops and for errors with
+`--runtime-debugger`; stdin commands are not active. If you only need frames for explicit
+stops, use `--runtime-stack-traces` (or `--runtime-debug` for less inlining). CMake translates
+ImGui-enabled native games with `--runtime-debugger`. AOT games do not have a text-debug
+session. The normal `release` preset omits the window and debug instrumentation, but its
+JIT runner still supports text debugging with both flags.
+
+**Tester builds:** use `--runtime-debug-dump` for a `.flex` memory dump on a Lobster error,
+without an interactive stop. Pass it to the JIT runner before the script, or to the Lobster
+compiler when translating a native build, not to the native executable. The dump works
+without ImGui. `--runtime-debugger-dump` writes the dump before the error stop. Look for
+`crash_stack_trace_memory_dump_*.flex` next to the source (JIT) or executable (native).
+If that directory is not writable, the runtime tries the working directory, then the system
+temp directory. It prints the full path of the file it writes. These are VM error dumps,
+not native crash traps.
 
 On a logged-in Mac with Xcode LLDB, run `python3 tests/debugger_gpu_smoke.py --msaa`
 for the active-render-pass test.
@@ -549,6 +569,13 @@ With `--hot-reload`, type `:reload` or send `SIGUSR1` to the printed PID to appl
 Type `:restart` to start over. Other lines evaluate Lobster code between frames, for
 example `app.x`. Keep live state in `app`. The loop must keep calling `hot_reload()`
 between frames and return when it reports `true`.
+
+With a host that includes the core debugger, add `--runtime-debugger` to `--hot-reload`.
+Send commands on stdin, including when running headless. Use `:break FILE:LINE [if PATH]`,
+`:breaks`, `:clear N|all`, and `:pause` to choose a stop. At the stop use `:bt`, `:frame N`,
+`:locals`, `:p PATH`, or `:set PATH = VALUE`. Use `:c`, `:step`, `:next`, `:finish`, or
+`:quit` to leave the stop. `:reload` queues edits until the stack unwinds; `:restart`
+starts over immediately. Wait for `(debug)` on stderr before sending the next command.
 
 ## Rules
 

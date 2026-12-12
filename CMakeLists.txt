@@ -130,9 +130,8 @@ if(LOBSTER_IMGUI)
     target_include_directories(game_imgui PUBLIC "${IMGUI_DIR}")
     target_link_libraries(game_imgui PUBLIC SDL3::SDL3-static)
     target_compile_definitions(game_imgui INTERFACE LOBSTER_IMGUI=1)
-    target_compile_definitions(lobster_settings INTERFACE LOBSTER_HOST_DEBUGGER=1)
     list(APPEND RUNTIME_SRCS runtime/imgui_backend.cpp runtime/imgui_inspector.cpp
-         runtime/debugger_hooks.cpp runtime/debugger_window.cpp)
+         runtime/debugger_window.cpp)
     set(SDL_RUNTIME_LIB game_imgui) # Carries SDL3 transitively.
 else()
     set(SDL_RUNTIME_LIB SDL3::SDL3-static)
@@ -172,6 +171,12 @@ if(PROJECT_IS_TOP_LEVEL)
         endif()
         add_test(NAME sdl_bindings COMMAND lobster-sdl3
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/bindings_test.lobster" -- "${sdl_platform_name}")
+        if(UNIX)
+            add_test(NAME debugger_text COMMAND ${CMAKE_COMMAND}
+                "-Drunner=$<TARGET_FILE:lobster-sdl3>"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/debugger_text.cmake")
+            set_tests_properties(debugger_text PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy" TIMEOUT 15)
+        endif()
         foreach(addon IN ITEMS image ttf mixer)
             if(TARGET addon_${addon})
                 add_test(NAME sdl_${addon} COMMAND lobster-sdl3
