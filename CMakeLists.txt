@@ -156,15 +156,27 @@ endif()
 include(cmake/add_game.cmake)
 
 if(PROJECT_IS_TOP_LEVEL)
-    lobster_sdl3_add_game(snake MAIN game/snake.lobster DEV_NAME lobster-sdl3)
+    include(CTest)
+    set(native_probe)
+    if(BUILD_TESTING)
+        set(native_probe tests/native_runtime_checks.lobster)
+    endif()
+    lobster_sdl3_add_game(snake MAIN game/snake.lobster DEV_NAME lobster-sdl3 EXTRA_MAINS ${native_probe})
     lobster_sdl3_add_game(gpu_cube MAIN game/gpu_cube.lobster DEV_NAME lobster-sdl3
         TOOLING_MODULES tooling SHADERS game/shaders)
     if(TARGET addon_image AND TARGET addon_ttf AND TARGET addon_mixer)
         lobster_sdl3_add_game(media MAIN game/media.lobster DEV_NAME lobster-sdl3)
     endif()
 
-    include(CTest)
     if(BUILD_TESTING)
+        if(TARGET native_runtime_checks)
+            add_test(NAME native_runtime_checks COMMAND ${CMAKE_COMMAND}
+                "-Dgame=$<TARGET_FILE:native_runtime_checks>"
+                "-Dlevel=${LOBSTER_SDL3_RUNTIME_CHECKS}" "-Dimgui=${LOBSTER_IMGUI}"
+                "-Dgenerator=${CMAKE_GENERATOR}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/native_runtime_checks.cmake")
+            set_tests_properties(native_runtime_checks PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy")
+        endif()
         set(sdl_platform_name "${CMAKE_SYSTEM_NAME}")
         if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
             set(sdl_platform_name macOS)

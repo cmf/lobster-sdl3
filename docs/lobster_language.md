@@ -299,27 +299,31 @@ Modules (import as needed):
 
 ## Debugging with an agent
 
-1. Start the POSIX JIT runner: `lobster --hot-reload --runtime-debugger main.lobster`.
-   In an SDL3 game, use its dev runner. Keep stdin open and read replies on stderr.
-2. Send `:break FILE:LINE [if PATH]` or `:pause`. Running code reads them at
-   `hot_reload()`. You can also put `breakpoint()` in code.
+1. Start `lobster --hot-reload --runtime-debugger main.lobster` on POSIX. For SDL3,
+   use the game's dev runner and set `SDL_VIDEODRIVER=dummy` for headless runs that
+   support it. Keep stdin open and read replies on stderr.
+2. Send `:break FILE:LINE [if PATH]` or `:pause`. Running code reads them at `hot_reload()`.
 3. At a stop, wait for `(debug)` before each command. Use `:bt`, `:frame N`, and `:locals`.
 4. Use `:p PATH` to read and `:set PATH = VALUE` to write a scalar int, float, or enum.
    Paths can include fields and indices, such as `app.items[0].x`.
-5. Use `:c` to continue or acknowledge an error. Use `:step` for the next statement,
+5. Use `:c` to continue or acknowledge an error, `:step` for the next statement,
    `:next` to step over calls, `:finish` to run to the caller, or `:quit` to quit.
 
-A function frame sees globals declared before the function in the source, as the code does.
-A condition runs in the frame that hits the breakpoint. `:frame N` does not apply to conditions.
-For a `<borrowed>` local or parameter, use `:p` on the owner's path in a frame that can see it.
+A condition runs in the frame that hits the breakpoint, not the frame selected with
+`:frame N`. It takes a path only. For a comparison, put `breakpoint(app.frame == 5)` in code.
+A function frame sees globals declared before the function in the source. For a
+`<borrowed>` local or parameter, use `:p` on the owner's path in a frame that can see it.
 
 Use `:breaks` to list breakpoints and `:clear N` or `:clear all` to remove them.
-`:reload` waits for old frames to unwind after you resume. `:restart` starts over immediately.
-Both keep breakpoints by file and line.
+At a stop `:reload` replies `debug: reload requested`. Resume to apply it after old frames
+unwind. Success prints `hot reload: reloaded`. If an edit fails to compile, the session
+prints `hot reload compile error:` and the diagnostic, and the old code keeps running.
+`:restart` starts over immediately. Both keep breakpoints by file and line.
 
-Use [`--runtime-debug-dump`](https://github.com/cmf/lobster/blob/debugger/docs/source/command_line_usage.md#dumps-for-tester-builds)
-for a `.flex` file on a Lobster error. Pass the flag when translating a native build to C++.
-Save this as `read_dump.lobster` and run `lobster read_dump.lobster -- /full/path/to/dump.flex`:
+See the [debugger guide](https://github.com/cmf/lobster/blob/host/docs/source/command_line_usage.md#debugger).
+Use `--runtime-debug-dump` for a `.flex` file on a Lobster error. Pass it at translation
+for a native build. Save this as `read_dump.lobster` and run
+`lobster read_dump.lobster -- /full/path/to/dump.flex`:
 ```lobster
 let data = read_file(command_line_arguments()[0], true)
 assert data

@@ -130,6 +130,8 @@ cd game
 
 The `dev` preset opens a separate **Lobster Debugger** window and accepts commands on
 stdin at the same stop. Without ImGui or an available window, the core uses stdin alone.
+For headless runs, set `SDL_VIDEODRIVER=dummy` and use a game that can run with that driver,
+such as the new-game template. The GPU cube needs a GPU-capable video driver.
 Debugger replies go to stderr and end with `(debug)`. At a stop, wait for it before
 sending the next command. Keep stdin open while stopped; a closed pipe continues the
 program. Terminal input works when the program is in the foreground. Use `breakpoint()`
@@ -149,10 +151,17 @@ A false condition does not stop.
 
 A function frame sees globals declared before the function in the source, as the code does.
 A condition runs in the frame that hits the breakpoint. `:frame N` does not apply to conditions.
+Conditions in `:break` take paths only, not expressions. For a comparison, put
+`breakpoint(app.frame == 5)` in the code.
 
 In the [new-game template](#starting-a-new-game), `app` is declared before `run`, so a
 breakpoint in `run` can use `if app.frame`. The parameter `a` shows as `<borrowed>` in
 `:locals`. Use `:p app.x` directly in `run` to read through the global owner.
+
+At a stop, `:reload` replies `debug: reload requested`. Resume so the game can apply it.
+On success, the session prints `hot reload: reloaded`. If an edit fails to compile while
+reloading a running game, it prints `hot reload compile error:` and the diagnostic.
+The old code keeps running.
 
 The window uses a separate GPU device and ImGui context. It does not submit the game's
 render pass. Expand frames to see their locations and available locals. At an explicit
@@ -166,16 +175,25 @@ stops, not worker threads or the whole process.
 
 Without hot reload, the window still works for explicit stops and for errors with
 `--runtime-debugger`; stdin commands are not active. If you only need frames for explicit
-stops, use `--runtime-stack-traces` (or `--runtime-debug` for less inlining). CMake translates
-ImGui-enabled native games with `--runtime-debugger`. AOT games do not have a text-debug
-session. The normal `release` preset omits the window and debug instrumentation, but its
-JIT runner still supports text debugging with both flags.
+stops, use `--runtime-stack-traces` (or `--runtime-debug` for less inlining). AOT games do not
+have a text-debug session. The normal `release` preset omits the window and debug
+instrumentation, but its JIT runner still supports text debugging with both flags.
 
-**Tester builds:** use `--runtime-debug-dump` for a `.flex` memory dump on a Lobster error,
-without an interactive stop. Pass it to the JIT runner before the script. For a native
-tester build, add it to the `--cpp-out` translation command, not to the command that runs
-the executable. The normal `release` preset does not add it. The dump works without ImGui.
-`--runtime-debugger-dump` also stops if a debugger is available, after it writes the dump.
+**Tester builds:** configure a separate native build that writes a `.flex` memory dump on a
+Lobster error, without an interactive stop:
+
+```sh
+cmake --preset release -B build/tester -DLOBSTER_SDL3_RUNTIME_CHECKS=debug-dump
+cmake --build build/tester
+```
+
+`LOBSTER_SDL3_RUNTIME_CHECKS` sets the translation level for every native game. The values
+are `asserts`, `stack-traces`, `debug`, `debug-dump`, `debugger`, and `debugger-dump`. Leave it
+empty (the default) to use `--runtime-debugger` with ImGui and no extra flag without ImGui.
+For JIT runs, pass `--runtime-debug-dump` before the script instead. The dump works without
+ImGui. `debugger-dump` (`--runtime-debugger-dump` in the JIT) also stops if a debugger is
+available, after it writes the dump.
+
 Look for `crash_stack_trace_memory_dump_*.flex` next to the source (JIT) or executable (native).
 If that directory is not writable, the runtime tries the working directory, then the system
 temp directory. It prints the full path of the file it writes. These are VM error dumps,
@@ -592,11 +610,12 @@ example `app.x`. Keep live state in `app`. The loop must keep calling `hot_reloa
 between frames and return when it reports `true`.
 
 With a host that includes the core debugger, add `--runtime-debugger` to `--hot-reload`.
-Send commands on stdin, including when running headless. Use `:break FILE:LINE [if PATH]`,
-`:breaks`, `:clear N|all`, and `:pause` to choose a stop. At the stop use `:bt`, `:frame N`,
-`:locals`, `:p PATH`, or `:set PATH = VALUE`. Use `:c`, `:step`, `:next`, `:finish`, or
-`:quit` to leave the stop. `:reload` queues edits until the stack unwinds; `:restart`
-starts over immediately. Wait for `(debug)` on stderr before sending the next command.
+Set `SDL_VIDEODRIVER=dummy` for headless runs. Send commands on stdin. Use
+`:break FILE:LINE [if PATH]`, `:breaks`, `:clear N|all`, and `:pause` to choose a stop.
+At the stop, use `:bt`, `:frame N`, `:locals`, `:p PATH`, or `:set PATH = VALUE`. Use
+`:c`, `:step`, `:next`, `:finish`, or `:quit` to leave the stop. `:reload` queues edits
+until the stack unwinds; `:restart` starts over immediately. Wait for `(debug)` on stderr
+before sending the next command.
 
 ## Rules
 
