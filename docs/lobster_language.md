@@ -297,6 +297,32 @@ Modules (import as needed):
 - `exception`: `try(): body` with `fn err, trace: handler`, `throw(v)` (built on `return from`).
 - `color`: `color` struct and `color_red` etc. Also `astar`, `quaternion`, `mat4x4`, `testing`.
 
+## Debugging with an agent
+
+1. Start the POSIX JIT runner: `lobster --hot-reload --runtime-debugger main.lobster`.
+   In an SDL3 game, use its dev runner. Keep stdin open and read replies on stderr.
+2. Send `:break FILE:LINE` (or add `if PATH`) or `:pause` to stop. Running code must
+   call `hot_reload()` to read these commands. You can also put `breakpoint()` in code.
+3. At a stop, wait for `(debug)`. Send one command per line and wait for `(debug)`
+   before sending the next. Use `:bt`, `:frame N`, and `:locals` to find the state.
+4. Use `:p PATH` to read a value and `:set PATH = VALUE` to write a scalar int,
+   float, or enum. Paths can include fields and indices, such as `app.items[0].x`.
+5. Use `:c` to continue (`:c` acknowledges an error), or `:quit` to quit.
+   `:step` runs to the next statement, `:next` steps over calls, and `:finish`
+   runs to the caller. Wait for a new stop before inspecting again.
+
+Use `:breaks` to list breakpoints and `:clear N` or `:clear all` to remove them.
+At a stop, `:reload` queues an edit until the old frames unwind after you resume.
+`:restart` starts over immediately. Both keep the breakpoints by file and line.
+
+`:locals` marks borrowed reference locals and parameters as `<borrowed>`.
+Use `:frame N` to select a frame that owns the value and `:p` on the owner's path.
+
+For tester builds, use `--runtime-debug-dump` to write a `.flex` file on a Lobster
+runtime error. For a native build, pass the flag when translating to C++.
+See the [fork's debugger guide](https://github.com/cmf/lobster/blob/debugger/docs/source/command_line_usage.md#debugger)
+for command details and dump locations.
+
 ## More
 
 Read these when the task needs them:

@@ -130,10 +130,11 @@ cd game
 
 The `dev` preset opens a separate **Lobster Debugger** window and accepts commands on
 stdin at the same stop. Without ImGui or an available window, the core uses stdin alone.
-Debugger replies go to stderr and end with `(debug)`. Keep stdin open while stopped;
-a closed pipe continues the program. Terminal input works when the program is in the
-foreground. Use `breakpoint()` or `breakpoint(condition)` in code to stop even before
-`hot_reload()` first runs. A false condition does not stop.
+Debugger replies go to stderr and end with `(debug)`. At a stop, wait for it before
+sending the next command. Keep stdin open while stopped; a closed pipe continues the
+program. Terminal input works when the program is in the foreground. Use `breakpoint()`
+or `breakpoint(condition)` in code to stop even before `hot_reload()` first runs.
+A false condition does not stop.
 
 | Command | When | Action |
 |---|---|---|
@@ -145,6 +146,10 @@ foreground. Use `breakpoint()` or `breakpoint(condition)` in code to stop even b
 | `:step`, `:next`, `:finish` | Stopped | Run to the next statement, step over a call, or run to a caller. |
 | `:c`, `:quit` | Stopped | Continue or quit. On an error, `:c` acknowledges it instead of continuing past the fault. |
 | `:reload`, `:restart` | Running or stopped | Queue a reload or restart immediately. The core only applies a reload after the old frames unwind. |
+
+Borrowed reference locals and parameters show as `<borrowed>` in `:locals`. In the
+[new-game template](#starting-a-new-game), `run(a:app)` borrows `a`. When stopped in
+`run`, send `:frame 1`, then `:p app.x` to read the field through the top-level owner.
 
 The window uses a separate GPU device and ImGui context. It does not submit the game's
 render pass. Expand frames to see their locations and available locals. At an explicit
@@ -164,10 +169,11 @@ session. The normal `release` preset omits the window and debug instrumentation,
 JIT runner still supports text debugging with both flags.
 
 **Tester builds:** use `--runtime-debug-dump` for a `.flex` memory dump on a Lobster error,
-without an interactive stop. Pass it to the JIT runner before the script, or to the Lobster
-compiler when translating a native build, not to the native executable. The dump works
-without ImGui. `--runtime-debugger-dump` writes the dump before the error stop. Look for
-`crash_stack_trace_memory_dump_*.flex` next to the source (JIT) or executable (native).
+without an interactive stop. Pass it to the JIT runner before the script. For a native
+tester build, add it to the `--cpp-out` translation command, not to the command that runs
+the executable. The normal `release` preset does not add it. The dump works without ImGui.
+`--runtime-debugger-dump` also stops if a debugger is available, after it writes the dump.
+Look for `crash_stack_trace_memory_dump_*.flex` next to the source (JIT) or executable (native).
 If that directory is not writable, the runtime tries the working directory, then the system
 temp directory. It prints the full path of the file it writes. These are VM error dumps,
 not native crash traps.
